@@ -53,9 +53,17 @@ export async function finishRobloxLogin(search: URLSearchParams) {
     body: { code, code_verifier: verifier, redirect_uri: process.env.NEXT_PUBLIC_ROBLOX_REDIRECT_URI },
   });
   if (error || !data?.token_hash) {
-    let reason = data?.error;
-    try { reason = reason ?? (await (error as { context?: Response })?.context?.json())?.error; } catch {}
-    throw new Error(ERRORS[reason] ?? "Не удалось войти через Roblox.");
+    let reason: string | undefined = data?.error;
+    let detail: string | undefined = data?.detail;
+    try {
+      const body = await (error as { context?: Response })?.context?.json();
+      reason = reason ?? body?.error; detail = detail ?? body?.detail;
+    } catch {}
+    if (!reason && error) detail = detail ?? (error as Error).message;
+    console.error("roblox login failed", reason, detail);
+    // код и пояснение сервера показываем, чтобы по скриншоту было видно причину
+    const extra = [reason, detail].filter(Boolean).join(": ").slice(0, 300);
+    throw new Error((reason && ERRORS[reason]) ?? `Не удалось войти через Roblox.${extra ? ` (${extra})` : ""}`);
   }
 
   const { error: otpErr } = await supabase.auth.verifyOtp({ token_hash: data.token_hash, type: "magiclink" });
