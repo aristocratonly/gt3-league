@@ -118,6 +118,9 @@ Deno.serve(async (req) => {
     return json({ token_hash: link.properties.hashed_token });
   } catch (e) {
     console.error(e);
-    return json({ error: "internal", detail: String(e) }, 500);
+    // ошибки PostgREST — простые объекты: String(e) дал бы «[object Object]»
+    const o = e as { message?: string; code?: string; details?: string; hint?: string };
+    const detail = o?.message ? [o.code, o.message, o.details, o.hint].filter(Boolean).join(" | ") : String(e);
+    return json({ error: "internal", detail }, 500);
   }
 });
