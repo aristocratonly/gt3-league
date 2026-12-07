@@ -44,7 +44,7 @@ export default function TracksPage() {
           ))}
         </div>
       )}
-      <p className="mt-10 text-xs text-white/30">Схемы трасс построены по данным © участников OpenStreetMap (лицензия ODbL). Точки торможения и скорости рассчитаны моделью по геометрии трассы и ориентировочны.</p>
+      <p className="mt-10 text-xs text-white/30">Схемы трасс построены по данным © участников OpenStreetMap (ODbL) и схемам с Wikimedia Commons (CC BY-SA). Точки торможения и скорости рассчитаны моделью по геометрии трассы и ориентировочны.</p>
       {open && <TrackDetail track={open} onClose={() => setOpen(null)} />}
     </Page>
   );
