@@ -45,7 +45,7 @@ export function DriversAdmin() {
               <td className="py-2">
                 <div className="flex items-center gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.avatar_url ?? ""} alt="" className="h-7 w-7 rounded-full bg-white/10" />
+                  <img src={p.avatar_url ?? undefined} alt="" className="h-7 w-7 rounded-full bg-white/10" />
                   <div>
                     <div className="font-semibold">{flag(p.country)} {driverName(p)} {p.is_banned && <span className="text-red-500">БАН</span>}</div>
                     <div className="text-xs text-white/40">@{p.username}{!p.onboarded && " · анкета не заполнена"}</div>

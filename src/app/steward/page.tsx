@@ -1,18 +1,21 @@
 "use client";
 
 import { PanelShell } from "@/components/panel/PanelShell";
-import { Empty } from "@/components/ui";
+import { EntriesControl } from "@/components/steward/EntriesControl";
+import { ResultsEntry } from "@/components/steward/ResultsEntry";
+import { PenaltiesList, ProtestsReview } from "@/components/steward/ProtestsReview";
 
 export default function StewardPage() {
   return (
     <PanelShell
       title="Судейская"
-      subtitle="Протесты, штрафы и допуск участников"
-      roles={["steward", "race_director", "admin", "moderator"]}
+      subtitle="Допуск, результаты, протесты и штрафы"
+      roles={["steward", "race_director", "admin"]}
       tabs={[
-        { key: "protests", label: "Протесты", render: () => <Empty>Рассмотрение протестов появится на этапе 5</Empty> },
-        { key: "penalties", label: "Штрафы", render: () => <Empty>Выдача штрафов появится на этапе 5</Empty> },
-        { key: "entries", label: "Допуск на этап", roles: ["race_director", "admin"], render: () => <Empty>Подтверждение участников директором гонки появится на этапе 5</Empty> },
+        { key: "entries", label: "Допуск на этап", roles: ["race_director", "admin"], render: () => <EntriesControl /> },
+        { key: "results", label: "Результаты", roles: ["race_director", "admin"], render: () => <ResultsEntry /> },
+        { key: "protests", label: "Протесты", roles: ["steward", "admin"], render: () => <ProtestsReview /> },
+        { key: "penalties", label: "Штрафы", roles: ["steward", "admin"], render: () => <PenaltiesList /> },
       ]}
     />
   );

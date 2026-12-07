@@ -40,7 +40,7 @@ export function LicenseRequestsAdmin({ onChange }: { onChange?: () => void }) {
         <div key={r.id} className="rounded-xl border border-white/10 p-5">
           <div className="flex flex-wrap items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={r.profiles.avatar_url ?? ""} alt="" className="h-10 w-10 rounded-full bg-white/10" />
+            <img src={r.profiles.avatar_url ?? undefined} alt="" className="h-10 w-10 rounded-full bg-white/10" />
             <Link href={`/drivers/view/?id=${r.profile_id}`} className="font-bold hover:text-red-500">{driverName(r.profiles)}</Link>
             <LicenseBadge license={r.current_license} /><span className="text-white/30">→</span><LicenseBadge license={r.requested_license} />
             <span className="text-sm text-white/50">SR {Number(r.profiles.safety_rating).toFixed(2)} · рейтинг {r.profiles.rating}</span>

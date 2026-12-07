@@ -32,11 +32,8 @@ export function Header() {
           {hasRole("team_owner", "admin", "moderator", "steward") && (
             <Link href="/team-panel/" className="text-red-500 hover:text-red-400">{hasRole("team_owner") ? "Моя команда" : "Кабинет команд"}</Link>
           )}
-          {hasRole("steward", "race_director", "admin", "moderator") && (
+          {hasRole("steward", "race_director", "admin") && (
             <Link href="/steward/" className="text-red-500 hover:text-red-400">Судейская</Link>
-          )}
-          {hasRole("journalist", "moderator", "admin") && (
-            <Link href="/press/" className="text-red-500 hover:text-red-400">Редакция</Link>
           )}
           {hasRole("admin", "moderator") && (
             <Link href="/admin/" className="text-red-500 hover:text-red-400">Админка</Link>

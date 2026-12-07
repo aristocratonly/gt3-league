@@ -5,14 +5,16 @@ import { driverName } from "@/lib/name";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { supabase, type Profile } from "@/lib/supabase";
-import type { RaceEvent, Result, Season, Team } from "@/lib/types";
+import type { RaceEvent, RaceType, Result, Season, Team } from "@/lib/types";
 import { must, useQuery } from "@/lib/useQuery";
 import { Empty, LicenseBadge, Loading, Page, PageHeader, TeamDot } from "@/components/ui";
 
 type Tab = "drivers" | "teams" | "rating";
+type CrewPts = { event_id: string; team_id: string | null; points: number; finish_position: number | null };
 
 export default function StandingsPage() {
   const [tab, setTab] = useState<Tab>("drivers");
+  const [kind, setKind] = useState<"all" | RaceType>("all");
   const [picked, setSeasonId] = useState<string | null>(null);
 
   const base = useQuery(async () => {
@@ -27,18 +29,30 @@ export default function StandingsPage() {
 
 
   const season = useQuery(async () => {
-    if (!seasonId) return { events: [] as RaceEvent[], results: [] as Result[] };
+    if (!seasonId) return { events: [] as RaceEvent[], results: [] as Result[], crews: [] as CrewPts[] };
     const events = await must(supabase.from("events").select("*").eq("season_id", seasonId).eq("status", "finished").order("round")) as RaceEvent[];
-    const results = events.length
-      ? await must(supabase.from("results").select("*").in("event_id", events.map((e) => e.id))) as Result[]
-      : [];
-    return { events, results };
+    if (!events.length) return { events, results: [] as Result[], crews: [] as CrewPts[] };
+    const ids = events.map((e) => e.id);
+    // driver_points: спринт + выносливость (очки экипажа тем, кто выполнил норму)
+    const [results, crews] = await Promise.all([
+      must(supabase.from("driver_points").select("*").in("event_id", ids)) as Promise<Result[]>,
+      must(supabase.from("crew_results").select("event_id, team_id, points, finish_position").in("event_id", ids)) as Promise<CrewPts[]>,
+    ]);
+    return { events, results, crews };
   }, [seasonId]);
 
   const tables = useMemo(() => {
     if (!base.data || !season.data) return null;
     const { teams, profiles } = base.data;
-    const { events, results } = season.data;
+    const evType = new Map(season.data.events.map((e) => [e.id, e.race_type]));
+    const pick = (id: string) => kind === "all" || evType.get(id) === kind;
+    const events = season.data.events.filter((e) => pick(e.id));
+    const results = season.data.results.filter((r) => pick(r.event_id));
+    // для команд: спринт — сумма пилотов, выносливость — очки экипажа один раз
+    const teamPts = [
+      ...results.filter((r) => evType.get(r.event_id) === "sprint"),
+      ...season.data.crews.filter((c) => pick(c.event_id)),
+    ] as { event_id: string; team_id: string | null; points: number; finish_position: number | null }[];
     const teamById = new Map(teams.map((t) => [t.id, t]));
     const profById = new Map(profiles.map((p) => [p.id, p]));
 
@@ -57,7 +71,7 @@ export default function StandingsPage() {
 
     const teamRows = teams
       .map((t) => {
-        const rs = results.filter((r) => r.team_id === t.id);
+        const rs = teamPts.filter((r) => r.team_id === t.id);
         return {
           t,
           pts: rs.reduce((s, r) => s + Number(r.points), 0),
@@ -69,7 +83,7 @@ export default function StandingsPage() {
 
     const ratingRows = [...profiles].sort((a, b) => b.rating - a.rating);
     return { driverRows, teamRows, ratingRows, events, teamById };
-  }, [base.data, season.data]);
+  }, [base.data, season.data, kind]);
 
   const err = base.error ?? season.error;
   const podiumColor = (i: number) => (i === 0 ? "text-yellow-400" : i === 1 ? "text-zinc-300" : i === 2 ? "text-amber-600" : "");
@@ -89,6 +103,13 @@ export default function StandingsPage() {
           <button key={k} onClick={() => setTab(k)}
             className={`rounded px-4 py-2 text-sm font-bold uppercase ${tab === k ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>{l}</button>
         ))}
+        {tab !== "rating" && (
+          <div className="ml-auto flex gap-1 rounded-lg bg-white/5 p-1">
+            {([["all", "Общий"], ["sprint", "Спринт"], ["endurance", "Выносливость"]] as const).map(([k, l]) => (
+              <button key={k} onClick={() => setKind(k)} className={`rounded px-3 py-1 text-xs font-bold uppercase ${kind === k ? (k === "endurance" ? "bg-sky-400 text-black" : k === "sprint" ? "bg-red-600" : "bg-white text-black") : "text-white/60 hover:text-white"}`}>{l}</button>
+            ))}
+          </div>
+        )}
       </div>
 
       {err ? <Empty>Ошибка: {err}</Empty> : !tables ? <Loading /> : (
@@ -98,7 +119,7 @@ export default function StandingsPage() {
               <thead className="text-left text-xs uppercase text-white/40">
                 <tr>
                   <th className="w-12 py-2">#</th><th>Пилот</th><th>Команда</th>
-                  {tables.events.map((e) => <th key={e.id} className="w-12 text-center" title={e.title}>R{e.round}</th>)}
+                  {tables.events.map((e) => <th key={e.id} className={`w-12 text-center ${e.race_type === "endurance" ? "text-sky-300" : ""}`} title={`${e.title} · ${e.race_type === "endurance" ? "выносливость" : "спринт"}`}>R{e.round}</th>)}
                   <th className="text-center">Победы</th><th className="text-right">Очки</th>
                 </tr>
               </thead>
@@ -111,7 +132,7 @@ export default function StandingsPage() {
                       <td>
                         <Link href={`/drivers/view/?id=${row.p.id}`} className="flex items-center gap-3 hover:text-red-500">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={row.p.avatar_url ?? ""} alt="" className="h-7 w-7 rounded-full bg-white/10" />
+                          <img src={row.p.avatar_url ?? undefined} alt="" className="h-7 w-7 rounded-full bg-white/10" />
                           <span className="font-semibold">{driverName(row.p)}</span>
                           <LicenseBadge license={row.p.license} />
                         </Link>
@@ -140,7 +161,7 @@ export default function StandingsPage() {
               <thead className="text-left text-xs uppercase text-white/40">
                 <tr>
                   <th className="w-12 py-2">#</th><th>Команда</th>
-                  {tables.events.map((e) => <th key={e.id} className="w-12 text-center" title={e.title}>R{e.round}</th>)}
+                  {tables.events.map((e) => <th key={e.id} className={`w-12 text-center ${e.race_type === "endurance" ? "text-sky-300" : ""}`} title={`${e.title} · ${e.race_type === "endurance" ? "выносливость" : "спринт"}`}>R{e.round}</th>)}
                   <th className="text-center">Победы</th><th className="text-right">Очки</th>
                 </tr>
               </thead>
@@ -175,7 +196,7 @@ export default function StandingsPage() {
                     <td>
                       <Link href={`/drivers/view/?id=${p.id}`} className="flex items-center gap-3 hover:text-red-500">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={p.avatar_url ?? ""} alt="" className="h-7 w-7 rounded-full bg-white/10" />
+                        <img src={p.avatar_url ?? undefined} alt="" className="h-7 w-7 rounded-full bg-white/10" />
                         <span className="font-semibold">{driverName(p)}</span>
                       </Link>
                     </td>

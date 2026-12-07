@@ -19,6 +19,9 @@ export interface Season {
   name: string;
   is_active: boolean;
   points_table: number[];
+  points_table_endurance: number[];
+  starts_on: string | null;
+  ends_on: string | null;
 }
 
 export interface Track {
@@ -64,10 +67,33 @@ export interface Result {
   points: number;
 }
 
+export type EntryStatus = "pending" | "confirmed" | "rejected";
+export const ENTRY_STATUS_LABEL: Record<EntryStatus, string> = { pending: "Ждёт допуска", confirmed: "Допущен", rejected: "Не допущен" };
+
+export interface Protest {
+  id: number;
+  event_id: string;
+  author_id: string;
+  accused_id: string | null;
+  description: string;
+  video_url: string | null;
+  lap: number | null;
+  race_time: string | null;
+  status: "open" | "reviewing" | "accepted" | "rejected";
+  decision: string | null;
+  steward_id: string | null;
+  created_at: string;
+}
+
+export const PENALTY_LABEL: Record<string, string> = {
+  warning: "Предупреждение", time: "Штраф времени, с", points: "Минус очки", sr: "Минус Safety Rating", dsq: "Дисквалификация", ban: "Бан в лиге",
+};
+
 export interface Penalty {
   id: number;
   event_id: string;
   profile_id: string;
+  protest_id?: number | null;
   kind: string;
   value: number | null;
   reason: string;

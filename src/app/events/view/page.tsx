@@ -6,7 +6,9 @@ import Link from "next/link";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase, type Profile } from "@/lib/supabase";
-import type { Penalty, RaceEvent, Result, Team } from "@/lib/types";
+import type { EntryStatus, Penalty, RaceEvent, Result, Team } from "@/lib/types";
+import { ENTRY_STATUS_LABEL, PENALTY_LABEL } from "@/lib/types";
+import { ProtestBlock } from "@/components/ProtestBlock";
 import { fmtDateTime, fmtGap, fmtLap, flag, STATUS_LABEL } from "@/lib/format";
 import { must, useQuery } from "@/lib/useQuery";
 import { useAuth } from "@/components/AuthProvider";
@@ -20,7 +22,7 @@ export default function Wrapper() {
   return <Suspense fallback={<Page><Loading /></Page>}><EventView /></Suspense>;
 }
 
-type Entry = { profile_id: string; profiles: Profile };
+type Entry = { profile_id: string; status: EntryStatus; profiles: Profile };
 
 function EventView() {
   const id = useSearchParams().get("id") ?? "";
@@ -32,9 +34,9 @@ function EventView() {
     const ev = await must(supabase.from("events").select("*, tracks(*)").eq("id", id).maybeSingle()) as RaceEvent | null;
     if (!ev) return null;
     const [entries, results, penalties, teams] = await Promise.all([
-      must(supabase.from("event_entries").select("profile_id, profiles(*)").eq("event_id", id)),
+      must(supabase.from("event_entries").select("profile_id, status, profiles!event_entries_profile_id_fkey(*)").eq("event_id", id)),
       must(supabase.from("results").select("*, profiles(*)").eq("event_id", id)),
-      must(supabase.from("penalties").select("*, profiles(username, display_name)").eq("event_id", id)),
+      must(supabase.from("penalties").select("*, profiles!penalties_profile_id_fkey(username, display_name, first_name, last_name)").eq("event_id", id)),
       must(supabase.from("teams").select("*")),
     ]);
     return {
@@ -51,8 +53,10 @@ function EventView() {
   if (!data) return <Page><Empty>Этап не найден</Empty></Page>;
 
   const { ev, entries, results, penalties, teams } = data;
-  const registered = !!me && entries.some((e) => e.profile_id === me.id);
-  const full = ev.max_entries != null && entries.length >= ev.max_entries;
+  const myEntry = me ? entries.find((e) => e.profile_id === me.id) : undefined;
+  const registered = !!myEntry;
+  const active = entries.filter((e) => e.status !== "rejected");
+  const full = ev.max_entries != null && active.length >= ev.max_entries;
   const open = ev.status === "scheduled" && new Date(ev.starts_at) > new Date();
   const hasResults = results.length > 0;
   const activeTab = hasResults ? tab : "entries";
@@ -79,7 +83,7 @@ function EventView() {
       <Link href={`/drivers/view/?id=${p.id}`} className="flex items-center gap-3 hover:text-red-500">
         <TeamDot color={t?.color_primary} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={p.avatar_url ?? ""} alt="" className="h-7 w-7 rounded-full bg-white/10" />
+        <img src={p.avatar_url ?? undefined} alt="" className="h-7 w-7 rounded-full bg-white/10" />
         <span className="font-semibold">{driverName(p)}</span>
         {p.race_number != null && <span className="text-white/40">#{p.race_number}</span>}
         <span className="text-white/40">{t?.name}</span>
@@ -108,7 +112,7 @@ function EventView() {
           <div className="flex flex-col items-end gap-4">
             {open && <Countdown to={ev.starts_at} />}
             <div className="flex gap-3">
-              {ev.server_link && registered && (
+              {ev.server_link && myEntry?.status === "confirmed" && (
                 <a href={ev.server_link} target="_blank" rel="noreferrer" className="rounded border border-white/20 px-4 py-2 text-sm font-bold uppercase hover:bg-white/10">Сервер Roblox</a>
               )}
               {open && ev.race_type === "endurance" && (
@@ -121,7 +125,8 @@ function EventView() {
                 </button>
               )}
             </div>
-            {ev.race_type !== "endurance" && <div className="text-sm text-white/50">{entries.length}{ev.max_entries ? ` / ${ev.max_entries}` : ""} пилотов записано</div>}
+            {myEntry && <div className={`text-sm font-bold ${myEntry.status === "confirmed" ? "text-emerald-400" : myEntry.status === "rejected" ? "text-white/40" : "text-amber-300"}`}>Ваша заявка: {ENTRY_STATUS_LABEL[myEntry.status]}</div>}
+            {ev.race_type !== "endurance" && <div className="text-sm text-white/50">{active.length}{ev.max_entries ? ` / ${ev.max_entries}` : ""} пилотов записано</div>}
           </div>
         </div>
       </div>
@@ -179,12 +184,15 @@ function EventView() {
           </div>
         )}
 
-        {activeTab === "entries" && (entries.length === 0 ? <Empty>Пока никто не записался</Empty> : (
+        {activeTab === "entries" && (active.length === 0 ? <Empty>Пока никто не записался</Empty> : (
           <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
-            {entries.map((e) => (
-              <div key={e.profile_id} className="flex items-center justify-between rounded-lg border border-white/10 bg-white/[0.03] p-3">
+            {active.map((e) => (
+              <div key={e.profile_id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3">
                 {driverCell(e.profiles)}
-                <LicenseBadge license={e.profiles.license} />
+                <span className="flex items-center gap-2">
+                  {e.status === "pending" && <span className="text-[10px] font-bold uppercase text-amber-300">ждёт допуска</span>}
+                  <LicenseBadge license={e.profiles.license} />
+                </span>
               </div>
             ))}
           </div>
@@ -204,12 +212,8 @@ function EventView() {
             </div>
           </>
         )}
+        <ProtestBlock ev={ev} />
       </Page>
     </>
   );
 }
-
-const PENALTY_LABEL: Record<string, string> = {
-  warning: "Предупреждение", time: "Штраф по времени, сек", points: "Снятие очков",
-  sr: "Снижение SR", dsq: "Дисквалификация", ban: "Бан на этапы",
-};

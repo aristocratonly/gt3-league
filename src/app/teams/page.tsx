@@ -57,7 +57,7 @@ export default function TeamsPage() {
                     {roster.length === 0 && <span className="text-sm text-white/30">Состав не набран</span>}
                     {roster.slice(0, 6).map((p) => (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img key={p.id} src={p.avatar_url ?? ""} alt={p.username} title={driverName(p)}
+                      <img key={p.id} src={p.avatar_url ?? undefined} alt={p.username} title={driverName(p)}
                         className="h-9 w-9 rounded-full border-2 border-[#0a0a0b] bg-white/10" />
                     ))}
                   </div>
