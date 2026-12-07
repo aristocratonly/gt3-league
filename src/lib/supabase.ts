@@ -1,0 +1,48 @@
+import { createClient } from "@supabase/supabase-js";
+
+export const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder",
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } },
+);
+
+export type Role = "guest" | "driver" | "team_owner" | "steward" | "admin" | "moderator" | "journalist" | "race_director";
+export type License = "bronze" | "silver" | "gold" | "platinum";
+
+export interface Profile {
+  id: string;
+  roblox_id: number;
+  username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  roles: Role[];
+  license: License;
+  race_number: number | null;
+  country: string | null;
+  team_id: string | null;
+  safety_rating: number;
+  rating: number;
+  stat_overrides?: Record<string, number>;
+  is_banned?: boolean;
+  first_name?: string | null;
+  last_name?: string | null;
+  personality?: string | null;
+  traits?: string[];
+  past_results?: PastResult[];
+  onboarded?: boolean;
+}
+
+export interface PastResult { league: string; season?: string; achievement?: string }
+
+export const ROLE_LABELS: Record<Role, string> = {
+  admin: "Администратор",
+  moderator: "Модератор",
+  team_owner: "Владелец команды",
+  race_director: "Директор гонки",
+  steward: "Стюард",
+  journalist: "Журналист",
+  driver: "Пилот",
+  guest: "Гость",
+};
+
+export const ROLE_ORDER: Role[] = ["admin", "moderator", "team_owner", "race_director", "steward", "journalist", "driver"];
