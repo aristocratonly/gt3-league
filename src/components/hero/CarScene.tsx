@@ -19,6 +19,16 @@ const MODEL = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/models/porsche.glb`;
 function GltfCar() {
   const { scene } = useGLTF(MODEL);
   useEffect(() => {
+    // useGLTF кэширует сцену между монтированиями. Повторный расчёт габаритов
+    // захватил бы прокрученные колёса (их рамка больше) и поднял бы машину над дорогой,
+    // поэтому подгонку считаем один раз и дальше только применяем.
+    const fit = scene.userData.fit as { s: number; p: THREE.Vector3; ry: number } | undefined;
+    if (fit) {
+      scene.scale.setScalar(fit.s); scene.position.copy(fit.p); scene.rotation.set(0, fit.ry, 0);
+      wheelsRef.current = scene.userData.wheels;
+      for (const w of wheelsRef.current) w.pivot.quaternion.copy(w.base);
+      return;
+    }
     // убираем служебные объекты, которые раздувают габариты
     const junk: THREE.Object3D[] = [];
     scene.traverse((o) => {
@@ -47,6 +57,7 @@ function GltfCar() {
     scene.position.set(-c.x, -b2.min.y, -c.z);
     if (!scene.userData.wheels) scene.userData.wheels = rigWheels(scene);
     wheelsRef.current = scene.userData.wheels;
+    scene.userData.fit = { s: k, p: scene.position.clone(), ry: scene.rotation.y };
     parent?.add(scene);
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
