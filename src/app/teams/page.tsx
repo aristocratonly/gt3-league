@@ -2,14 +2,17 @@
 
 import { driverName } from "@/lib/name";
 
-import Link from "next/link";
+import { useState } from "react";
 import { supabase, type Profile } from "@/lib/supabase";
 import type { Result, Team } from "@/lib/types";
 import { must, useQuery } from "@/lib/useQuery";
 import { Empty, Loading, Page, PageHeader } from "@/components/ui";
 import { TeamApplicationButton } from "@/components/TeamApplicationForm";
+import { TeamDetail } from "@/components/TeamDetail";
+import { TeamEmblem } from "@/components/TeamEmblem";
 
 export default function TeamsPage() {
+  const [open, setOpen] = useState<Team | null>(null);
   const { data, error } = useQuery(async () => {
     const [teams, profiles, results] = await Promise.all([
       must(supabase.from("teams").select("*").eq("status", "active").order("name")),
@@ -32,18 +35,15 @@ export default function TeamsPage() {
             .map(({ t, pts }) => {
               const roster = data.profiles.filter((p) => p.team_id === t.id);
               return (
-                <Link
+                <button
                   key={t.id}
-                  href={`/teams/view/?id=${t.id}`}
-                  className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:-translate-y-1 hover:border-white/25"
+                  onClick={() => setOpen(t)}
+                  className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-left transition hover:-translate-y-1 hover:border-white/25"
                 >
                   <div className="absolute inset-x-0 top-0 h-1" style={{ background: `linear-gradient(90deg, ${t.color_primary}, ${t.color_secondary})` }} />
                   <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-20 blur-3xl transition group-hover:opacity-40" style={{ background: t.color_primary }} />
                   <div className="relative flex items-center gap-4">
-                    {t.logo_url
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={t.logo_url} alt="" className="h-14 w-14 rounded-lg object-contain" />
-                      : <div className="flex h-14 w-14 items-center justify-center rounded-lg text-lg font-black" style={{ background: t.color_primary }}>{(t.short_name ?? t.name).slice(0, 3).toUpperCase()}</div>}
+                    <TeamEmblem team={t} size={56} className="shrink-0 transition group-hover:scale-110 group-hover:-rotate-3" />
                     <div className="min-w-0">
                       <div className="truncate text-xl font-black uppercase italic">{t.name}</div>
                       <div className="text-sm text-white/50">{t.car_brand ?? "—"}</div>
@@ -54,18 +54,20 @@ export default function TeamsPage() {
                     </div>
                   </div>
                   <div className="relative mt-5 flex -space-x-2">
-                    {roster.length === 0 && <span className="text-sm text-white/30">Состав не набран</span>}
+                    {roster.length === 0 && <span className="text-sm text-white/30">Состав набирается</span>}
                     {roster.slice(0, 6).map((p) => (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img key={p.id} src={p.avatar_url ?? undefined} alt={p.username} title={driverName(p)}
                         className="h-9 w-9 rounded-full border-2 border-[#0a0a0b] bg-white/10" />
                     ))}
                   </div>
-                </Link>
+                  <span className="absolute bottom-4 right-5 text-xs font-bold uppercase tracking-wider text-white/0 transition group-hover:text-white/50">Подробнее →</span>
+                </button>
               );
             })}
         </div>
       )}
+      {open && <TeamDetail team={open} onClose={() => setOpen(null)} />}
     </Page>
   );
 }

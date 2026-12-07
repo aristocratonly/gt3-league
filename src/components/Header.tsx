@@ -11,6 +11,7 @@ const NAV = [
   { href: "/drivers/", label: "Пилоты" },
   { href: "/teams/", label: "Команды" },
   { href: "/calendar/", label: "Календарь" },
+  { href: "/tracks/", label: "Трассы" },
   { href: "/standings/", label: "Таблицы" },
 ];
 

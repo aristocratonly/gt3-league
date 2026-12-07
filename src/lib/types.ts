@@ -12,6 +12,9 @@ export interface Team {
   status?: "active" | "disbanded";
   max_drivers?: number;
   description?: string | null;
+  slug?: string | null;
+  history?: string | null;
+  gt3_impact?: string | null;
 }
 
 export interface Season {
@@ -30,6 +33,9 @@ export interface Track {
   country: string | null;
   length_km: number | null;
   image_url: string | null;
+  slug?: string | null;
+  kind?: "road" | "oval";
+  description?: string | null;
 }
 
 export interface RaceEvent {
