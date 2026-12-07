@@ -1,13 +1,15 @@
 -- Очистка перед открытием регистрации. Запустить ОДИН раз в SQL Editor.
--- Удаляет ВСЕ команды и ВСЕХ пилотов, кроме аккаунтов kirill456745 и prosrochenyi.
+-- Удаляет ВСЕ команды и ВСЕХ пилотов, кроме двух аккаунтов (по Roblox ID):
+--   487766237  — kirill456745 (Antonio Lesso)
+--   3250858989 — hlqvxxp (prosrochenyi)
 -- Отменить нельзя.
 begin;
 
 -- 0. Проверка: оба аккаунта должны существовать, иначе ничего не удаляем
 do $$
 begin
-  if (select count(*) from public.profiles where lower(username) in ('kirill456745','prosrochenyi')) <> 2 then
-    raise exception 'Не найдены оба аккаунта kirill456745 и prosrochenyi — очистка отменена';
+  if (select count(*) from public.profiles where roblox_id in (487766237, 3250858989)) <> 2 then
+    raise exception 'Не найдены оба оставляемых аккаунта — очистка отменена';
   end if;
 end $$;
 
@@ -18,7 +20,7 @@ delete from public.team_applications;
 -- 2. Все пользователи, кроме двух (профили, результаты, заявки удалятся каскадом)
 delete from auth.users u
  where not exists (select 1 from public.profiles p
-                    where p.id = u.id and lower(p.username) in ('kirill456745','prosrochenyi'));
+                    where p.id = u.id and p.roblox_id in (487766237, 3250858989));
 
 -- 3. Демо-сезон с его этапами
 delete from public.seasons where name = 'Сезон 1 · 2026/27';
