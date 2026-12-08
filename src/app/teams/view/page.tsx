@@ -4,6 +4,7 @@ import { driverName } from "@/lib/name";
 
 import Link from "next/link";
 import { TeamEmblem } from "@/components/TeamEmblem";
+import { TeamFinanceBlock } from "@/components/TeamFinanceBlock";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase, type Profile } from "@/lib/supabase";
@@ -122,6 +123,7 @@ function TeamView() {
             </tbody>
           </table>
         )}
+        <TeamFinanceBlock teamId={t.id} />
       </Page>
     </>
   );

@@ -27,6 +27,7 @@ const STAFF: { href: string; label: string; icon: string; roles: Role[] }[] = [
   { href: "/steward/?tab=protests", label: "Протесты", icon: "⚖️", roles: ["steward", "admin"] },
   { href: "/admin/?tab=calendar", label: "Календарь и этапы", icon: "📅", roles: ["admin"] },
   { href: "/admin/?tab=drivers", label: "Пилоты", icon: "👤", roles: ["admin", "moderator"] },
+  { href: "/admin/?tab=economy", label: "Экономика", icon: "💶", roles: ["admin"] },
   { href: "/admin/?tab=rules", label: "Регламент", icon: "📘", roles: ["admin"] },
   { href: "/admin/", label: "Вся админка", icon: "⚙️", roles: ["admin", "moderator"] },
 ];

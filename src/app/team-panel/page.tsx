@@ -13,6 +13,7 @@ import type { TeamCtx } from "@/components/team-panel/shared";
 import { RosterTab } from "@/components/team-panel/RosterTab";
 import { RequestsTab } from "@/components/team-panel/RequestsTab";
 import { CrewsTab } from "@/components/team-panel/CrewsTab";
+import { FinanceTab } from "@/components/team-panel/FinanceTab";
 import { ConstructorsTab, ResultsTab, StatsTab } from "@/components/team-panel/StatsTab";
 
 const ROLES = ["team_owner", "admin", "moderator", "steward"] as const;
@@ -77,6 +78,7 @@ export default function TeamPanelPage() {
       header={header}
       tabs={ctx ? [
         { key: "stats", label: "Статистика", render: () => <StatsTab ctx={ctx} /> },
+        { key: "finance", label: "Финансы", render: () => <FinanceTab ctx={ctx} /> },
         { key: "roster", label: "Состав и контракты", render: () => <RosterTab ctx={ctx} /> },
         { key: "requests", label: "Заявки", render: () => <RequestsTab ctx={ctx} /> },
         { key: "crews", label: "Экипажи", render: () => <CrewsTab ctx={ctx} /> },

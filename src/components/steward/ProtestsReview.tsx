@@ -89,7 +89,7 @@ function ProtestCard({ p, onChange }: { p: P; onChange: () => void }) {
                 {Object.entries(PENALTY_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </Field>
-            {["time", "points", "sr"].includes(pen.kind) && <Field label="Значение"><input className={`${input} w-24`} value={pen.value} onChange={(e) => setPen({ ...pen, value: e.target.value.replace(/[^\d.]/g, "") })} /></Field>}
+            {["time", "points", "sr", "fine"].includes(pen.kind) && <Field label="Значение"><input className={`${input} w-24`} value={pen.value} onChange={(e) => setPen({ ...pen, value: e.target.value.replace(/[^\d.]/g, "") })} /></Field>}
             <button className={btn} onClick={() => decide("accepted")}>Удовлетворить</button>
             <button className={btnGhost} onClick={() => decide("rejected")}>Отклонить</button>
           </div>
@@ -144,7 +144,7 @@ export function PenaltiesList() {
           <Field label="Вид"><select className={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>
             {Object.entries(PENALTY_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select></Field>
-          <Field label="Значение"><input className={input} disabled={!["time", "points", "sr"].includes(f.kind)} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
+          <Field label="Значение"><input className={input} disabled={!["time", "points", "sr", "fine"].includes(f.kind)} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
           <Field label="Причина"><input className={input} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
         </div>
         {err && <p className="text-sm text-red-400">{err}</p>}

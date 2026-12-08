@@ -25,6 +25,11 @@ export interface Season {
   points_table_endurance: number[];
   starts_on: string | null;
   ends_on: string | null;
+  start_budget?: number;
+  entry_fee?: number;
+  prize_table?: number[];
+  prize_table_endurance?: number[];
+  max_sponsors?: number;
 }
 
 export interface Track {
@@ -92,7 +97,7 @@ export interface Protest {
 }
 
 export const PENALTY_LABEL: Record<string, string> = {
-  warning: "Предупреждение", time: "Штраф времени, с", points: "Минус очки", sr: "Минус Safety Rating", dsq: "Дисквалификация", ban: "Бан в лиге",
+  warning: "Предупреждение", time: "Штраф времени, с", points: "Минус очки", sr: "Минус Safety Rating", fine: "Денежный штраф, €", dsq: "Дисквалификация", ban: "Бан в лиге",
 };
 
 export interface Penalty {

@@ -16,6 +16,7 @@ export const RULE_TOKENS: { key: string; label: string }[] = [
   { key: "licenses", label: "Лицензии" },
   { key: "sr_formula", label: "Формула Safety Rating" },
   { key: "rating_formula", label: "Формула рейтинга" },
+  { key: "economy", label: "Экономика: бюджет, взнос, призовые" },
 ];
 
 const PENALTY_EFFECT: Record<string, string> = {
@@ -25,6 +26,7 @@ const PENALTY_EFFECT: Record<string, string> = {
   sr: "Safety Rating уменьшается сразу",
   dsq: "Результат этапа аннулируется, очки — 0",
   ban: "Пилот не может участвовать в лиге",
+  fine: "Сумма списывается с бюджета команды пилота",
 };
 
 function PointsTable({ tbl }: { tbl: number[] | undefined }) {
@@ -76,6 +78,24 @@ function Token({ k, season }: { k: string; season: Season | null }) {
         <p className="col-span-full border-t border-white/5 px-4 py-2 text-xs text-white/45">Места между первым и последним — пропорционально. В выносливости — по месту экипажа, если пилот выполнил норму времени за рулём.</p>
       </div>
     );
+    case "economy": {
+      const f = (n?: number) => `${new Intl.NumberFormat("ru-RU").format(n ?? 0)} €`;
+      return (
+        <div className={box}>
+          <div className="grid grid-cols-2 sm:grid-cols-3">
+            {[["Стартовый бюджет", f(season?.start_budget ?? 100000), "text-emerald-400"], ["Взнос за машину на этап", f(season?.entry_fee), "text-red-400"], ["Спонсоров на команду", String(season?.max_sponsors ?? 2), "text-white"]].map(([l, v, c]) => (
+              <div key={l} className="border-white/5 p-4 sm:border-r last:border-0"><div className={`text-2xl font-black ${c}`}>{v}</div><div className="text-xs text-white/50">{l}</div></div>
+            ))}
+          </div>
+          {[["Призовые · спринт", season?.prize_table], ["Призовые · выносливость", season?.prize_table_endurance]].map(([l, t]) => (t as number[] | undefined)?.length ? (
+            <div key={l as string} className="border-t border-white/5 px-4 py-3">
+              <div className="mb-2 text-xs font-bold uppercase text-white/45">{l as string}</div>
+              <div className="flex flex-wrap gap-1.5">{(t as number[]).map((p, i) => <span key={i} className="rounded bg-white/5 px-2 py-1 text-xs"><b>P{i + 1}</b> {f(p)}</span>)}</div>
+            </div>
+          ) : null)}
+        </div>
+      );
+    }
     default: return <span className="rounded bg-red-600/20 px-1 text-xs text-red-300">неизвестный блок {`{{${k}}}`}</span>;
   }
 }
