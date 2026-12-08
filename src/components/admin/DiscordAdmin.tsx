@@ -39,6 +39,7 @@ export function DiscordAdmin() {
       </div>
       {KINDS.map((k) => <HookRow key={k.kind} meta={k} hook={data.hooks.get(k.kind)} onSaved={reload} />)}
       <InfoPublish ready={!!data.hooks.get("info")?.url} />
+      <BotPanel />
       <SiteUrl value={data.site} onSaved={reload} />
     </div>
   );
@@ -119,6 +120,38 @@ function InfoPublish({ ready }: { ready: boolean }) {
         {!ready && <span className="text-sm text-white/40">Сначала сохраните вебхук #информация</span>}
         {msg && <span className={`text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.t}</span>}
       </div>
+    </div>
+  );
+}
+
+/** Бот лиги: роли и ники участников по данным сайта. */
+export function BotPanel() {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const call = async (action: string, ok: (d: Record<string, unknown>) => string) => {
+    setBusy(action); setMsg(null);
+    const { data, error } = await supabase.functions.invoke("discord-bot", { body: { action } });
+    const err = error ? (await (error as { context?: Response }).context?.json?.().catch(() => null))?.error ?? error.message : (data as { error?: string })?.error;
+    setMsg(err ? { ok: false, t: String(err) } : { ok: true, t: ok(data as Record<string, unknown>) });
+    setBusy(null);
+  };
+  const b = (action: string, label: string, ok: (d: Record<string, unknown>) => string) => (
+    <button className={btnGhost} disabled={!!busy} onClick={() => call(action, ok)}>{busy === action ? "Работаю…" : label}</button>
+  );
+  return (
+    <div className="rounded-xl border border-[#5865f2]/30 bg-[#5865f2]/5 p-4">
+      <div className="font-black">Бот лиги</div>
+      <p className="mt-1 text-sm text-white/60">
+        Бот подписывает участников сервера именем и фамилией пилота и выдаёт роли по данным сайта: команда, лицензия, должность, статус и титулы.
+        Пилот привязывает аккаунт командой /привязать, дальше всё обновляется само.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {b("status", "Проверить связь", (d) => (d.ok ? `Бот видит сервер «${d.guild}»` : `Сервер недоступен (код ${d.status})`))}
+        {b("setup", "Создать роли", (d) => `Готово: создано ${d.created}, найдено готовых ${d.linked} из ${d.total}. Поднимите роль бота выше ролей лиги.`)}
+        {b("register", "Зарегистрировать команды", () => "Команды /привязать, /обновить и /пилот появились на сервере")}
+        {b("sync_all", "Обновить всех", (d) => `Обновлено ${d.ok}, пропущено ${d.skipped}`)}
+      </div>
+      {msg && <p className={`mt-3 text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.t}</p>}
     </div>
   );
 }

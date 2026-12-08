@@ -38,6 +38,8 @@ export interface Profile {
   favorite_car?: string | null;
   accent_color?: string | null;
   prefs?: ProfilePrefs;
+  discord_id?: string | null;
+  discord_synced_at?: string | null;
 }
 
 /** Настройки пилота. Отсутствующий ключ = значение по умолчанию (включено). */

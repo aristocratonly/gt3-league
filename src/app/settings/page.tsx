@@ -12,6 +12,7 @@ import { NOTIFY_KINDS } from "@/lib/notifications";
 import { useAuth } from "@/components/AuthProvider";
 import { NumberInput } from "@/components/NumberInput";
 import { DriverCard } from "@/components/DriverCard";
+import { DiscordLinkTab } from "@/components/DiscordLinkTab";
 import { Empty, LICENSE_LABEL, LicenseBadge, Loading, Page, PageHeader } from "@/components/ui";
 
 const ORDER: License[] = ["bronze", "silver", "gold", "platinum"];
@@ -25,6 +26,7 @@ const TABS = [
   { key: "card", label: "Номер и карточка", icon: "🃏" },
   { key: "license", label: "Лицензия", icon: "🪪" },
   { key: "notifications", label: "Уведомления", icon: "🔔" },
+  { key: "discord", label: "Discord", icon: "💬" },
   { key: "account", label: "Аккаунт", icon: "🔐" },
 ] as const;
 
@@ -64,6 +66,7 @@ function SettingsPage() {
           {tab === "card" && <CardTab profile={profile} />}
           {tab === "license" && <LicenseTab profile={profile} />}
           {tab === "notifications" && <NotificationsTab profile={profile} />}
+          {tab === "discord" && <DiscordLinkTab profile={profile} />}
           {tab === "account" && <AccountTab profile={profile} />}
         </div>
       </div>
