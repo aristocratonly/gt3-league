@@ -3,7 +3,7 @@
 // а база — сигналы «у пилота поменялись данные». Роли и ник бот меняет через REST API Discord.
 //
 // Деплой:  supabase functions deploy discord-bot --no-verify-jwt
-// Секреты: supabase secrets set DISCORD_BOT_TOKEN=... DISCORD_PUBLIC_KEY=... DISCORD_APP_ID=... DISCORD_GUILD_ID=... SYNC_SECRET=...
+// Секреты: DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_APP_ID, DISCORD_GUILD_ID, SYNC_SECRET, DISCORD_CLIENT_SECRET
 // SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY доступны автоматически.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -11,6 +11,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const env = (k: string) => (Deno.env.get(k) ?? "").trim();
 const TOKEN = env("DISCORD_BOT_TOKEN"), PUBLIC_KEY = env("DISCORD_PUBLIC_KEY");
 const APP_ID = env("DISCORD_APP_ID"), GUILD = env("DISCORD_GUILD_ID"), SYNC_SECRET = env("SYNC_SECRET");
+const CLIENT_SECRET = env("DISCORD_CLIENT_SECRET");
+const REDIRECT_URI = `${env("SUPABASE_URL")}/functions/v1/discord-bot`;
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 
 const cors = {
@@ -213,6 +215,10 @@ async function handleInteraction(body: any) {
   const cmd = body.data?.name;
 
   if (cmd === "привязать") {
+    const { data: already } = await db.from("profiles").select("id").eq("discord_id", user.id).maybeSingle();
+    const site0 = await siteUrl();
+    if (already) return reply("Этот аккаунт уже привязан к профилю пилота. Если роли устарели, напишите /обновить.");
+    if (site0) return reply(`Discord подключается на сайте, одной кнопкой: ${site0}/settings/?tab=discord`);
     const code = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("")
       + "-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
     await db.from("discord_link_codes").delete().eq("discord_id", user.id);
@@ -251,17 +257,76 @@ async function verify(req: Request, raw: string) {
   return crypto.subtle.verify("Ed25519", await keyPromise, fromHex(sig), new TextEncoder().encode(ts + raw));
 }
 
-async function isAdmin(req: Request) {
+async function userId(req: Request) {
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  if (!jwt) return false;
+  if (!jwt) return null;
   const { data } = await db.auth.getUser(jwt);
-  if (!data.user) return false;
-  const { data: p } = await db.from("profiles").select("roles").eq("id", data.user.id).maybeSingle();
+  return data.user?.id ?? null;
+}
+
+async function isAdmin(req: Request) {
+  const uid = await userId(req);
+  if (!uid) return false;
+  const { data: p } = await db.from("profiles").select("roles").eq("id", uid).maybeSingle();
   return !!p?.roles?.some((r: string) => r === "admin" || r === "executive_director");
+}
+
+// ---------- Подключение Discord с сайта (OAuth2) ----------
+async function oauthStart(req: Request, returnTo: string) {
+  const uid = await userId(req);
+  if (!uid) return json({ error: "Войдите на сайт" }, 401);
+  if (!CLIENT_SECRET) return json({ error: "Не задан секрет DISCORD_CLIENT_SECRET" }, 500);
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
+  const safeReturn = returnTo?.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/settings/?tab=discord";
+  await db.from("discord_oauth_states").delete().lt("expires_at", new Date().toISOString());
+  await db.from("discord_oauth_states").insert({ state, profile_id: uid, return_to: safeReturn });
+  const q = new URLSearchParams({ client_id: APP_ID, response_type: "code", redirect_uri: REDIRECT_URI,
+    scope: "identify guilds.join", state, prompt: "none" });
+  return json({ url: `https://discord.com/oauth2/authorize?${q}` });
+}
+
+async function oauthCallback(url: URL) {
+  const site = await siteUrl();
+  const back = (path: string, status: string) => {
+    const u = new URL(site + path); u.searchParams.set("discord", status);
+    return new Response(null, { status: 302, headers: { Location: u.toString() } });
+  };
+  const state = url.searchParams.get("state") ?? "";
+  const { data: st } = await db.from("discord_oauth_states").select("*").eq("state", state).maybeSingle();
+  if (!st) return back("/settings/?tab=discord", "expired");
+  await db.from("discord_oauth_states").delete().eq("state", state);
+  if (new Date(st.expires_at) < new Date()) return back(st.return_to, "expired");
+  const code = url.searchParams.get("code");
+  if (!code) return back(st.return_to, "denied");
+
+  const tok = await fetch("https://discord.com/api/v10/oauth2/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: APP_ID, client_secret: CLIENT_SECRET, grant_type: "authorization_code", code, redirect_uri: REDIRECT_URI }),
+  });
+  if (!tok.ok) { console.error("token", tok.status, await tok.text()); return back(st.return_to, "error"); }
+  const { access_token } = await tok.json();
+  const me = await fetch("https://discord.com/api/v10/users/@me", { headers: { Authorization: `Bearer ${access_token}` } });
+  if (!me.ok) return back(st.return_to, "error");
+  const user = (await me.json()) as { id: string };
+
+  // один Discord — один пилот
+  await db.from("profiles").update({ discord_id: null }).eq("discord_id", user.id).neq("id", st.profile_id);
+  await db.from("profiles").update({ discord_id: user.id }).eq("id", st.profile_id);
+
+  // если пилота ещё нет на сервере — бот сам его туда добавит
+  const add = await discord(`/guilds/${GUILD}/members/${user.id}`, { method: "PUT", body: JSON.stringify({ access_token }) });
+  if (!add.ok) console.error("join", add.status, await add.text());
+  try { await syncProfile(st.profile_id); } catch (e) { console.error("sync", e); }
+  return back(st.return_to, "ok");
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method === "GET") {
+    const url = new URL(req.url);
+    if (url.searchParams.has("state")) return oauthCallback(url);
+    return json({ ok: true });
+  }
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const raw = await req.text();
 
@@ -279,7 +344,9 @@ Deno.serve(async (req) => {
       if (!SYNC_SECRET || req.headers.get("x-sync-secret") !== SYNC_SECRET) return json({ error: "forbidden" }, 403);
       return json(await syncProfile(body.profile_id));
     }
-    // 3. Админка сайта
+    // 3. Пилот: подключить Discord
+    if (action === "oauth_start") return await oauthStart(req, body.return_to);
+    // 4. Админка сайта
     if (!(await isAdmin(req))) return json({ error: "Только администратор" }, 403);
     if (action === "setup") return json(await setupRoles());
     if (action === "register") return json(await registerCommands());
