@@ -118,6 +118,32 @@ const banners = {
         <path d="M120 50 H-90" stroke="#06b6d4"/><path d="M-50 10 L-95 50 L-50 90" stroke="#06b6d4"/>
       </g>`,
   }),
+  "window-announce": frame({
+    color: "#f59e0b", color2: "#3b82f6", kicker: "ТРАНСФЕРНОЕ ОКНО", title: "СКОРО",
+    art: `<g transform="translate(980 200)">
+        <rect x="-140" y="-120" width="280" height="250" rx="20" fill="#f59e0b" fill-opacity=".1" stroke="#f59e0b" stroke-width="10"/>
+        <path d="M-140 -55 H140" stroke="#f59e0b" stroke-width="10"/>
+        <rect x="-90" y="-150" width="16" height="60" rx="8" fill="#f59e0b"/><rect x="74" y="-150" width="16" height="60" rx="8" fill="#f59e0b"/>
+        ${[0, 1, 2, 3].flatMap((c) => [0, 1].map((r) => `<rect x="${-100 + c * 52}" y="${-20 + r * 60}" width="36" height="36" rx="8" fill="#fff" fill-opacity="${c === 2 && r === 0 ? 1 : 0.2}"/>`)).join("")}
+      </g>`,
+  }),
+  "window-open": frame({
+    color: "#10b981", color2: "#3b82f6", kicker: "ТРАНСФЕРНОЕ ОКНО", title: "ОТКРЫТО",
+    art: `<g transform="translate(980 200)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <circle r="150" fill="#10b981" fill-opacity=".08"/>
+        <path d="M-120 -130 V130 M-120 -130 L20 -95 V95 L-120 130" stroke="#10b981" stroke-width="12" fill="#10b981" fill-opacity=".15"/>
+        <path d="M20 -95 H120 V95 H20" stroke="#10b981" stroke-width="12" stroke-opacity=".5"/>
+        <path d="M50 0 H160 M120 -40 L160 0 L120 40" stroke="#fff" stroke-width="14"/>
+      </g>`,
+  }),
+  "window-close": frame({
+    color: "#71717a", color2: "#dc2626", kicker: "ТРАНСФЕРНОЕ ОКНО", title: "ЗАКРЫТО",
+    art: `<g transform="translate(980 200)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="-110" y="-20" width="220" height="160" rx="20" fill="#dc2626" fill-opacity=".12" stroke="#a1a1aa" stroke-width="12"/>
+        <path d="M-65 -20 V-70 a65 65 0 0 1 130 0 V-20" stroke="#a1a1aa" stroke-width="14"/>
+        <circle cy="45" r="18" fill="#dc2626" stroke="none"/><path d="M0 55 V95" stroke="#dc2626" stroke-width="12"/>
+      </g>`,
+  }),
   leave: frame({
     color: "#71717a", color2: "#3b82f6", kicker: "ТРАНСФЕР", title: "УХОД",
     art: `<g transform="translate(980 200)" fill="none" stroke="#a1a1aa" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
@@ -150,3 +176,37 @@ for (const [name, svg] of Object.entries(banners)) {
 // Маленький значок для подписи карточки
 await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" rx="28" fill="#0b0b0d"/><text x="64" y="84" text-anchor="middle" font-family="${FONT}" font-size="56" font-weight="900" font-style="italic" fill="#fff" letter-spacing="-2">IM<tspan fill="#dc2626">F</tspan></text></svg>`)).png().toFile(`${OUT}/icon.png`);
 console.log(`${OUT}/icon.png`);
+
+// ---------- Новый директор: баннер на каждую команду (цвета и логотип марки) ----------
+const TEAMS = [
+  ["mustang", "FORD", "#1f4fd1", "#c9d2e3", "ford.svg"],
+  ["mclaren", "MCLAREN", "#ff8000", "#ffb066", "mclaren.svg"],
+  ["corvette", "CHEVROLET", "#f2c200", "#f59e0b", "chevrolet.svg"],
+  ["mercedes", "MERCEDES-AMG", "#00a19c", "#c0c0c0", "amg.svg"],
+  ["lamborghini", "LAMBORGHINI", "#9acd32", "#eab308", "lamborghini.png"],
+  ["ferrari", "FERRARI", "#dc0000", "#ffd400", "ferrari.svg"],
+  ["bmw", "BMW", "#1c69d4", "#e22718", "bmw.svg"],
+  ["porsche", "PORSCHE", "#c8102e", "#d4af37", "porsche.png"],
+];
+const disc = (color) => `<circle cx="980" cy="200" r="158" fill="${color}" fill-opacity=".18"/>
+  <circle cx="980" cy="200" r="140" fill="#ffffff"/>`;
+for (const [slug, name, c1, c2, file] of TEAMS) {
+  const size = name.length > 10 ? 84 : 104;
+  const svg = frame({ color: c1, color2: c2, kicker: "НОВЫЙ ДИРЕКТОР КОМАНДЫ", title: name, art: disc(c1) })
+    .replace('font-size="104"', `font-size="${size}"`);
+  const logo = await sharp(`public/teams/${file}`, { density: 300 })
+    .resize(190, 190, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+  await sharp(Buffer.from(svg)).composite([{ input: logo, left: 980 - 95, top: 200 - 95 }])
+    .png({ compressionLevel: 9 }).toFile(`${OUT}/director-${slug}.png`);
+  console.log(`${OUT}/director-${slug}.png`);
+}
+// запасной — для команд без своего баннера
+await sharp(Buffer.from(frame({
+  color: "#dc2626", color2: "#f59e0b", kicker: "НОВЫЙ ДИРЕКТОР КОМАНДЫ", title: "ДИРЕКТОР",
+  art: `<g transform="translate(980 200)" fill="none" stroke="#dc2626" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="150" fill="#dc2626" fill-opacity=".08" stroke="none"/>
+      <circle cy="-40" r="55"/><path d="M-95 110 a95 95 0 0 1 190 0"/>
+      <path d="M-40 -130 L-20 -110 L0 -135 L20 -110 L40 -130 L35 -100 H-35 Z" fill="#f59e0b" stroke="#f59e0b" stroke-width="6"/>
+    </g>`,
+}))).png({ compressionLevel: 9 }).toFile(`${OUT}/director.png`);
+console.log(`${OUT}/director.png`);

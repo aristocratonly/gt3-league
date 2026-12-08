@@ -48,7 +48,7 @@ export function TransfersAdmin() {
       <TransferBanner key={tick} />
       <p className="mb-6 text-sm text-white/55">
         До первой гонки сезона рынок открыт сам. После неё пилоты, уже стартовавшие в сезоне, переходят только в окна ниже.
-        Новички — в любое время. Админ может подписывать контракты всегда.
+        Новички — в любое время. Админ может подписывать контракты всегда. Анонс, открытие и закрытие окна сами публикуются в Discord-канал трансферов.
       </p>
       <div className="mb-8 grid gap-3 rounded-2xl border border-white/10 p-4 sm:grid-cols-2">
         <Field label="Название"><input className={input} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
