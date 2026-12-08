@@ -9,6 +9,7 @@ import { BroadcastAdmin } from "@/components/admin/BroadcastAdmin";
 import { RulesAdmin } from "@/components/admin/RulesAdmin";
 import { NewsAdmin } from "@/components/admin/NewsAdmin";
 import { EconomyAdmin } from "@/components/admin/EconomyAdmin";
+import { DiscordAdmin } from "@/components/admin/DiscordAdmin";
 import { PanelShell } from "@/components/panel/PanelShell";
 
 export default function AdminPage() {
@@ -25,6 +26,7 @@ export default function AdminPage() {
         { key: "economy", label: "Экономика", roles: ["admin"], render: () => <EconomyAdmin /> },
         { key: "rules", label: "Регламент", roles: ["admin"], render: () => <RulesAdmin /> },
         { key: "news", label: "Новости", roles: ["admin"], render: () => <NewsAdmin /> },
+        { key: "discord", label: "Discord", roles: ["admin"], render: () => <DiscordAdmin /> },
         { key: "broadcast", label: "Объявления", roles: ["admin"], render: () => <BroadcastAdmin /> },
       ]}
     />
