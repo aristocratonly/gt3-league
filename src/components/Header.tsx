@@ -22,14 +22,8 @@ const NAV = [
 
 /** Быстрые ссылки в рабочие разделы — сразу на нужную вкладку, без лишних кликов. */
 const STAFF: { href: string; label: string; icon: string; roles: Role[] }[] = [
-  { href: "/steward/?tab=results", label: "Ввести результаты", icon: "🏁", roles: ["race_director", "admin"] },
-  { href: "/steward/?tab=entries", label: "Допуск на этап", icon: "🎟️", roles: ["race_director", "admin"] },
-  { href: "/steward/?tab=protests", label: "Протесты", icon: "⚖️", roles: ["steward", "admin"] },
-  { href: "/admin/?tab=calendar", label: "Календарь и этапы", icon: "📅", roles: ["admin"] },
-  { href: "/admin/?tab=drivers", label: "Пилоты", icon: "👤", roles: ["admin", "moderator"] },
-  { href: "/admin/?tab=economy", label: "Экономика", icon: "💶", roles: ["admin"] },
-  { href: "/admin/?tab=rules", label: "Регламент", icon: "📘", roles: ["admin"] },
-  { href: "/admin/", label: "Вся админка", icon: "⚙️", roles: ["admin", "moderator"] },
+  { href: "/steward/", label: "Судейская", icon: "🏁", roles: ["race_director", "steward", "admin"] },
+  { href: "/admin/", label: "Админка", icon: "⚙️", roles: ["admin", "moderator"] },
 ];
 
 function useClickAway(open: boolean, close: () => void) {
@@ -58,8 +52,7 @@ export function Header() {
   useEffect(() => close(), [path]);
 
   const staff = STAFF.filter((s) => hasRole(...s.roles));
-  const teamLink = hasRole("team_owner", "admin", "moderator", "steward")
-    ? { href: "/team-panel/", label: hasRole("team_owner") ? "Моя команда" : "Кабинет команд" } : null;
+  const teamLink = hasRole("team_owner") ? { href: "/team-panel/", label: "Моя команда" } : null;
 
   return (
     <header ref={ref} className="sticky top-0 z-50 border-b border-white/10 bg-black/75 backdrop-blur-xl">

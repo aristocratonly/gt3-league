@@ -7,6 +7,7 @@ import { supabase, type Profile } from "@/lib/supabase";
 import type { Team } from "@/lib/types";
 import { must, useQuery } from "@/lib/useQuery";
 import { Empty, Loading } from "@/components/ui";
+import { AdminTeamCabinet } from "./AdminTeamCabinet";
 import { Drawer, Field, btn, btnGhost, input, logAction } from "./common";
 
 type Draft = Partial<Team> & { name: string };
@@ -20,9 +21,11 @@ export function TeamsAdmin() {
     return { teams: teams as Team[], profiles: profiles as Profile[] };
   });
   const [editing, setEditing] = useState<Draft | null>(null);
+  const [open, setOpen] = useState<Team | null>(null);
 
   if (error) return <Empty>Ошибка: {error}</Empty>;
   if (!data) return <Loading />;
+  if (open) return <AdminTeamCabinet team={open} onBack={() => setOpen(null)} />;
 
   return (
     <>
@@ -39,7 +42,8 @@ export function TeamsAdmin() {
                   <div className="font-black uppercase">{t.name}</div>
                   <div className="text-xs text-white/50">{t.car_brand ?? "—"} · {n} пилотов · Владелец: {owner ? driverName(owner) : "не назначен"}</div>
                 </div>
-                <button onClick={() => setEditing(t)} className="text-sm text-red-500 hover:underline">Изменить</button>
+                <button onClick={() => setOpen(t)} className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold hover:bg-white/20">Кабинет</button>
+                <button onClick={() => setEditing(t)} className="text-sm text-white/60 hover:text-white">Изменить</button>
               </div>
             );
           })}

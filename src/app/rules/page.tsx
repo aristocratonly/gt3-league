@@ -1,17 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { Season } from "@/lib/types";
 import { fmtDate } from "@/lib/format";
 import { must, useQuery } from "@/lib/useQuery";
-import { useAuth } from "@/components/AuthProvider";
 import { Empty, Loading, Page } from "@/components/ui";
 import { RuleBody, type RuleSection, type RuleVersion } from "@/components/rules/RuleBody";
 
 export default function RulesPage() {
-  const { hasRole } = useAuth();
   const [q, setQ] = useState("");
   const [active, setActive] = useState<number | null>(null);
   const { data, error } = useQuery(async () => {
@@ -59,7 +56,6 @@ export default function RulesPage() {
             {current && <span className="rounded-full bg-white/10 px-3 py-1 font-bold text-white">Редакция {current.version}</span>}
             {updated && <span>Обновлено {fmtDate(updated)}</span>}
             <span>· {data.sections.length} разделов</span>
-            {hasRole("admin") && <Link href="/admin/?tab=rules" className="rounded-full border border-white/15 px-3 py-1 font-bold hover:bg-white/10">✎ Редактировать</Link>}
           </div>
         </div>
       </div>
