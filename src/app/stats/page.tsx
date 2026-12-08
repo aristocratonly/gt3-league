@@ -8,6 +8,7 @@ import type { RaceEvent, Result, Season, Team } from "@/lib/types";
 import { must, useQuery } from "@/lib/useQuery";
 import { Empty, Loading, Page, PageHeader } from "@/components/ui";
 import { TeamSafetyTable } from "@/components/SafetyRating";
+import { LeagueFinances } from "@/components/TeamPublicExtras";
 
 // Категориальная палитра (тёмная тема), фиксированный порядок
 const SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b"];
@@ -157,6 +158,7 @@ export default function StatsPage() {
         </div>
       )}
       <TeamSafetyTable />
+      <LeagueFinances />
     </Page>
   );
 }

@@ -6,6 +6,7 @@ import { must, useQuery } from "@/lib/useQuery";
 import { NEWS_KIND, type News } from "@/lib/news";
 import { NewsCard } from "@/components/NewsCard";
 import { Empty, Loading, Page, PageHeader } from "@/components/ui";
+import { LatestPress } from "@/components/TeamPublicExtras";
 
 export default function NewsPage() {
   const [kind, setKind] = useState<"all" | News["kind"]>("all");
@@ -26,6 +27,7 @@ export default function NewsPage() {
           {list.map((n, i) => <NewsCard key={n.id} n={n} big={i === 0 && kind === "all"} />)}
         </div>
       )}
+      <LatestPress />
     </Page>
   );
 }

@@ -323,3 +323,15 @@ for (const [name, svg] of Object.entries(lic)) {
   await sharp(Buffer.from(name.endsWith("platinum") ? svg.replace('font-size="104"', 'font-size="92"') : svg)).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}.png`);
   console.log(`${OUT}/${name}.png`);
 }
+
+// ---------- Пресс-релиз команды ----------
+await sharp(Buffer.from(frame({
+  color: "#e5e7eb", color2: "#dc2626", kicker: "ПРЕСС-СЛУЖБА КОМАНДЫ", title: "РЕЛИЗ",
+  art: `<g transform="translate(985 200) rotate(-6)">
+      <rect x="-140" y="-150" width="250" height="300" rx="14" fill="#fff" fill-opacity=".08" stroke="#fff" stroke-width="8"/>
+      <rect x="-110" y="-115" width="150" height="22" rx="6" fill="#dc2626"/>
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="-110" y="${-70 + i * 32}" width="${190 - (i % 3) * 30}" height="12" rx="6" fill="#fff" fill-opacity=".45"/>`).join("")}
+      <g transform="translate(95 95) rotate(14)"><rect x="-14" y="-110" width="28" height="150" rx="8" fill="#e5e7eb"/><path d="M-14 40 L0 70 L14 40 Z" fill="#dc2626"/></g>
+    </g>`,
+}))).png({ compressionLevel: 9 }).toFile(`${OUT}/press.png`);
+console.log(`${OUT}/press.png`);
