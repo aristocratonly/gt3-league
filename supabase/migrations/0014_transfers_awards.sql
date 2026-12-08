@@ -128,7 +128,7 @@ on conflict (code) do update set title = excluded.title, description = excluded.
   icon = excluded.icon, tier = excluded.tier, manual = excluded.manual, sort = excluded.sort;
 
 -- Все финиши пилота: личные гонки + экипажи (выносливость)
-create or replace view public.driver_finishes as
+create or replace view public.driver_finishes with (security_invoker = true) as
   select r.profile_id, r.event_id, r.finish_position, r.grid_position, r.status, r.incidents, r.points,
          (r.best_lap_ms is not null and r.best_lap_ms = (select min(x.best_lap_ms) from public.results x where x.event_id = r.event_id)) as fastest
     from public.results r
