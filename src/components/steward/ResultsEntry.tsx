@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { supabase, type Profile } from "@/lib/supabase";
-import type { Crew, RaceEvent, Result } from "@/lib/types";
+import type { Crew, RaceEvent, Result, Season } from "@/lib/types";
 import { driverName } from "@/lib/name";
 import { fmtLap, fmtRaceTime } from "@/lib/format";
 import { must, rpc, useQuery } from "@/lib/useQuery";
@@ -25,6 +25,28 @@ export function parseTime(s: string): number | null {
 }
 const showTime = (ms: number | null | undefined) => (ms == null ? "" : ms >= 3600000 ? fmtRaceTime(ms) : fmtLap(ms));
 
+/* Те же формулы, что в БД (publish_event_results) — для предпросмотра до публикации. */
+const srDelta = (st: string, inc: number) => Math.round(((st === "finished" ? 0.08 : st === "dnf" ? -0.05 : st === "dsq" ? -0.3 : 0) - 0.04 * inc) * 100) / 100;
+const ratingDelta = (st: string, pos: number | null, field: number) =>
+  st === "finished" && pos && field > 1 ? Math.round(30 - (60 * (pos - 1)) / (field - 1)) : st === "finished" ? 10 : st === "dnf" || st === "dsq" ? -15 : 0;
+const ptsFor = (tbl: number[] | undefined, st: string, pos: number | null) => (st === "finished" && pos && tbl?.[pos - 1]) || 0;
+const sign = (n: number, d = 0) => `${n > 0 ? "+" : ""}${n.toFixed(d)}`;
+const tone = (n: number) => (n > 0 ? "text-emerald-400" : n < 0 ? "text-red-400" : "text-white/40");
+
+function Steps({ published }: { published: boolean }) {
+  const items = ["Расставьте места", "Проверьте очки и рейтинг", "Опубликуйте"];
+  return (
+    <ol className="mb-6 grid gap-2 sm:grid-cols-3">
+      {items.map((t, i) => (
+        <li key={t} className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm ${published ? "border-emerald-500/30 bg-emerald-500/5" : "border-white/10 bg-white/[0.03]"}`}>
+          <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black ${published ? "bg-emerald-500 text-black" : "bg-red-600"}`}>{published ? "✓" : i + 1}</span>
+          <span className="font-semibold">{t}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Ввод результатов этапа директором гонки. Очки считаются по таблице сезона. */
 export function ResultsEntry() {
   const se = useSeasonEvents();
@@ -39,11 +61,15 @@ export function ResultsEntry() {
 
   return (
     <>
-      <div className="mb-6 flex items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <EventSelect events={list} value={ev.id} onChange={setPick} />
         <RaceTypeBadge type={ev.race_type} />
+        {ev.status === "finished" && <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold uppercase text-emerald-300 ring-1 ring-emerald-400/40">Опубликовано</span>}
       </div>
-      {ev.race_type === "sprint" ? <SprintResults key={ev.id} ev={ev} onDone={se.reload} /> : <CrewResults key={ev.id} ev={ev} onDone={se.reload} />}
+      <Steps published={ev.status === "finished"} />
+      {ev.race_type === "sprint"
+        ? <SprintResults key={ev.id} ev={ev} season={se.data.season} onDone={se.reload} />
+        : <CrewResults key={ev.id} ev={ev} season={se.data.season} onDone={se.reload} />}
     </>
   );
 }
@@ -51,18 +77,22 @@ export function ResultsEntry() {
 interface Row { pos: string; grid: string; status: string; laps: string; total: string; best: string; inc: string }
 const emptyRow: Row = { pos: "", grid: "", status: "finished", laps: "", total: "", best: "", inc: "0" };
 
-function SaveBar({ ev, busy, msg, onSave }: { ev: RaceEvent; busy: boolean; msg: { ok: boolean; t: string } | null; onSave: (finish: boolean) => void }) {
+function SaveBar({ ev, busy, msg, onSave, tools }: { ev: RaceEvent; busy: boolean; msg: { ok: boolean; t: string } | null; onSave: (finish: boolean) => void; tools?: React.ReactNode }) {
+  const done = ev.status === "finished";
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-3">
-      <button className={btn} disabled={busy} onClick={() => onSave(true)}>Сохранить и завершить этап</button>
-      <button className={btnGhost} disabled={busy} onClick={() => onSave(false)}>Сохранить черновик</button>
+    <div className="sticky bottom-0 z-10 -mx-2 mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-[#111113]/95 p-3 backdrop-blur">
+      <button className={`${btn} px-6`} disabled={busy} onClick={() => {
+        if (confirm(done ? "Обновить опубликованные результаты? Очки, Safety Rating и рейтинг пересчитаются, участники получат уведомление." : "Опубликовать результаты? Этап завершится, очки, Safety Rating и рейтинг начислятся автоматически, участники получат уведомление.")) onSave(true);
+      }}>{busy ? "Сохраняю…" : done ? "Обновить результаты" : "Опубликовать результаты"}</button>
+      <button className={btnGhost} disabled={busy} onClick={() => onSave(false)}>Черновик</button>
+      {tools}
       {msg && <span className={`text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.t}</span>}
-      <span className="ml-auto text-xs text-white/40">Время: м:сс.ммм или ч:мм:сс.ммм. Очки считаются автоматически{ev.status === "finished" ? " · этап завершён" : ""}.</span>
+      <span className="ml-auto hidden text-xs text-white/40 xl:block">Время: м:сс.ммм или ч:мм:сс.ммм</span>
     </div>
   );
 }
 
-function SprintResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
+function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season | null; onDone: () => void }) {
   const [rows, setRows] = useState<Record<string, Row> | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -90,6 +120,25 @@ function SprintResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
 
   const set = (id: string, k: keyof Row, v: string) => setRows((r) => ({ ...r!, [id]: { ...r![id], [k]: v } }));
   const sorted = [...data.people].sort((a, b) => (Number(rows[a.id].pos) || 999) - (Number(rows[b.id].pos) || 999));
+  const field = sorted.filter((p) => rows[p.id].status !== "dns").length;
+  /** Переставить пилота на строку выше/ниже — места пересчитываются по порядку. */
+  const move = (id: string, dir: -1 | 1) => {
+    const order = sorted.filter((p) => rows[p.id].status === "finished").map((p) => p.id);
+    const i = order.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    setRows((r) => { const n = { ...r! }; order.forEach((pid, k) => { n[pid] = { ...n[pid], pos: String(k + 1) }; }); return n; });
+  };
+  const autoNumber = () => setRows((r) => {
+    const n = { ...r! }; let k = 1;
+    for (const p of sorted) if (n[p.id].status === "finished") n[p.id] = { ...n[p.id], pos: String(k++) };
+    return n;
+  });
+  const gridFromFinish = () => setRows((r) => { const n = { ...r! }; for (const p of sorted) if (!n[p.id].grid && n[p.id].pos) n[p.id] = { ...n[p.id], grid: n[p.id].pos }; return n; });
+  const tools = <>
+    <button className={btnGhost} onClick={autoNumber} title="Проставить места 1, 2, 3… сверху вниз всем финишировавшим">Места по порядку</button>
+    <button className={btnGhost} onClick={gridFromFinish} title="Где старт не указан, взять его равным финишу">Старт = финиш</button>
+  </>;
 
   const save = async (finish: boolean) => {
     setBusy(true); setMsg(null);
@@ -108,9 +157,9 @@ function SprintResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
       });
       const { error } = await supabase.from("results").upsert(payload, { onConflict: "event_id,profile_id" });
       if (error) throw new Error(error.message);
-      await rpc("recalc_event_points", { ev: ev.id });
-      if (finish) { const { error: e2 } = await supabase.from("events").update({ status: "finished" }).eq("id", ev.id); if (e2) throw new Error(e2.message); }
-      setMsg({ ok: true, t: finish ? "Результаты сохранены, этап завершён" : "Черновик сохранён" });
+      if (finish) await rpc("publish_event_results", { ev: ev.id, finish: true });
+      else await rpc("recalc_event_points", { ev: ev.id });
+      setMsg({ ok: true, t: finish ? `Готово: начислено ${payload.length} пилотам, уведомления отправлены` : "Черновик сохранён" });
       reload(); onDone();
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
     setBusy(false);
@@ -120,13 +169,17 @@ function SprintResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
     <>
       <table className="w-full text-sm">
         <thead className="text-left text-[11px] uppercase text-white/40">
-          <tr><th className="py-2">Пилот</th><th className="w-16">Место</th><th className="w-16">Старт</th><th className="w-32">Статус</th><th className="w-16">Круги</th><th className="w-32">Время гонки</th><th className="w-28">Лучший круг</th><th className="w-16">Инц.</th><th className="w-14 text-right">Очки</th></tr>
+          <tr><th className="w-14" /><th className="py-2">Пилот</th><th className="w-16">Место</th><th className="w-16">Старт</th><th className="w-32">Статус</th><th className="w-16">Круги</th><th className="w-32">Время гонки</th><th className="w-28">Лучший круг</th><th className="w-16">Инц.</th><th className="w-14 text-right">Очки</th><th className="w-14 text-right">SR</th><th className="w-16 text-right">Рейт.</th></tr>
         </thead>
         <tbody>
           {sorted.map((p) => {
             const r = rows[p.id];
             return (
-              <tr key={p.id} className="border-t border-white/5">
+              <tr key={p.id} className={`border-t border-white/5 ${r.pos === "1" ? "bg-yellow-500/5" : ""}`}>
+                <td className="pr-1 text-white/40">
+                  <button className="px-1 hover:text-white disabled:opacity-20" disabled={r.status !== "finished"} onClick={() => move(p.id, -1)} aria-label="Выше">▲</button>
+                  <button className="px-1 hover:text-white disabled:opacity-20" disabled={r.status !== "finished"} onClick={() => move(p.id, 1)} aria-label="Ниже">▼</button>
+                </td>
                 <td className="py-1.5 pr-3 font-semibold">#{p.race_number ?? "—"} {driverName(p)}</td>
                 <td className="pr-2"><input className={cell} value={r.pos} disabled={r.status !== "finished"} onChange={(e) => set(p.id, "pos", e.target.value.replace(/\D/g, ""))} /></td>
                 <td className="pr-2"><input className={cell} value={r.grid} onChange={(e) => set(p.id, "grid", e.target.value.replace(/\D/g, ""))} /></td>
@@ -135,13 +188,23 @@ function SprintResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
                 <td className="pr-2"><input className={cell} placeholder="45:12.345" value={r.total} onChange={(e) => set(p.id, "total", e.target.value)} /></td>
                 <td className="pr-2"><input className={cell} placeholder="1:58.123" value={r.best} onChange={(e) => set(p.id, "best", e.target.value)} /></td>
                 <td className="pr-2"><input className={cell} value={r.inc} onChange={(e) => set(p.id, "inc", e.target.value.replace(/\D/g, ""))} /></td>
-                <td className="text-right font-bold">{data.points.get(p.id) ?? "—"}</td>
+                {(() => {
+                  const pos = r.status === "finished" && r.pos ? Number(r.pos) : null;
+                  const pts = ptsFor(season?.points_table, r.status, pos), sr = srDelta(r.status, Number(r.inc) || 0), rt = ratingDelta(r.status, pos, field);
+                  const saved = data.points.get(p.id);
+                  return <>
+                    <td className="text-right font-bold" title={saved != null && saved !== pts ? `Сохранено: ${saved} (с учётом штрафов)` : undefined}>{pts}</td>
+                    <td className={`text-right font-mono text-xs ${tone(sr)}`}>{sign(sr, 2)}</td>
+                    <td className={`text-right font-mono text-xs ${tone(rt)}`}>{sign(rt)}</td>
+                  </>;
+                })()}
               </tr>
             );
           })}
         </tbody>
       </table>
-      <SaveBar ev={ev} busy={busy} msg={msg} onSave={save} />
+      <p className="mt-2 text-xs text-white/40">Очки, SR и рейтинг — предпросмотр; начислятся при публикации. Штрафы стюардов учитываются автоматически.</p>
+      <SaveBar ev={ev} busy={busy} msg={msg} onSave={save} tools={tools} />
     </>
   );
 }
@@ -149,7 +212,7 @@ function SprintResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
 type CrewInfo = Crew & { teams: { name: string } };
 interface CrewRow extends Row { drivers: Record<string, string> } // profile_id → минуты за рулём
 
-function CrewResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
+function CrewResults({ ev, season, onDone }: { ev: RaceEvent; season: Season | null; onDone: () => void }) {
   const [rows, setRows] = useState<Record<string, CrewRow> | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -200,13 +263,13 @@ function CrewResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
           status: r.status, laps: r.laps ? Number(r.laps) : null, total_time_ms: parseTime(r.total), best_lap_ms: parseTime(r.best),
         }, { onConflict: "event_id,crew_id" }).select("id").single();
         if (error) throw new Error(error.message);
-        await supabase.from("crew_result_drivers").delete().eq("crew_result_id", saved.id);
+        // upsert, а не delete+insert: так сохраняются уже начисленные SR/рейтинг и не начисляются дважды
         const drv = Object.entries(r.drivers).map(([pid, min]) => ({ crew_result_id: saved.id, profile_id: pid, drive_time_ms: min ? Number(min) * 60000 : null }));
-        if (drv.length) { const { error: e2 } = await supabase.from("crew_result_drivers").insert(drv); if (e2) throw new Error(e2.message); }
+        if (drv.length) { const { error: e2 } = await supabase.from("crew_result_drivers").upsert(drv, { onConflict: "crew_result_id,profile_id" }); if (e2) throw new Error(e2.message); }
       }
-      await rpc("recalc_event_points", { ev: ev.id });
-      if (finish) { const { error: e3 } = await supabase.from("events").update({ status: "finished" }).eq("id", ev.id); if (e3) throw new Error(e3.message); }
-      setMsg({ ok: true, t: finish ? "Результаты сохранены, этап завершён" : "Черновик сохранён" });
+      if (finish) await rpc("publish_event_results", { ev: ev.id, finish: true });
+      else await rpc("recalc_event_points", { ev: ev.id });
+      setMsg({ ok: true, t: finish ? "Готово: очки начислены, уведомления отправлены" : "Черновик сохранён" });
       reload(); onDone();
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
     setBusy(false);
@@ -224,9 +287,9 @@ function CrewResults({ ev, onDone }: { ev: RaceEvent; onDone: () => void }) {
               <div className="mb-3 flex items-center gap-3">
                 <span className="text-xl font-black text-sky-300">#{c.car_number ?? "—"}</span>
                 <span className="font-bold">{c.name}</span><span className="text-sm text-white/50">{c.teams.name}</span>
-                <span className="ml-auto text-sm">Очки: <b>{saved ? Number(saved.points) : "—"}</b></span>
+                <span className="ml-auto text-sm">Очки: <b>{ptsFor(season?.points_table_endurance, r.status, r.status === "finished" && r.pos ? Number(r.pos) : null)}</b>{saved && <span className="ml-2 text-xs text-white/40">сохранено {Number(saved.points)}</span>}</span>
               </div>
-              <div className="grid grid-cols-6 gap-2 text-[11px] uppercase text-white/40">
+              <div className="grid grid-cols-3 gap-2 md:grid-cols-6 text-[11px] uppercase text-white/40">
                 <label>Место<input className={cell} value={r.pos} disabled={r.status !== "finished"} onChange={(e) => set(c.id, "pos", e.target.value.replace(/\D/g, ""))} /></label>
                 <label>Старт<input className={cell} value={r.grid} onChange={(e) => set(c.id, "grid", e.target.value.replace(/\D/g, ""))} /></label>
                 <label>Статус<select className={cell} value={r.status} onChange={(e) => set(c.id, "status", e.target.value)}>{STATUSES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>

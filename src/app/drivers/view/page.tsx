@@ -46,8 +46,33 @@ function DriverView() {
       <div className="grid gap-12 lg:grid-cols-[auto_1fr]">
         <DriverCard profile={p} team={team} stats={stats} size="lg" link={false} />
         <div>
-          <h1 className="text-5xl font-black italic uppercase">{driverName(p)}</h1>
-          <p className="mt-1 text-white/50">@{p.username}</p>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-5xl font-black italic uppercase">{driverName(p)}</h1>
+              <p className="mt-1 text-white/50">@{p.username}</p>
+            </div>
+            {me?.id === p.id && (
+              <Link href="/settings/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">✎ Редактировать</Link>
+            )}
+          </div>
+          {p.bio && <p className="mt-3 max-w-2xl text-lg text-white/80">{p.bio}</p>}
+          {(() => {
+            const links = p.prefs?.hide_socials ? [] : [
+              p.discord && { label: "Discord", value: p.discord, href: null },
+              p.youtube && { label: "YouTube", value: "Канал", href: p.youtube },
+              p.twitch && { label: "Twitch", value: "Стрим", href: p.twitch },
+            ].filter(Boolean) as { label: string; value: string; href: string | null }[];
+            const fav = [p.favorite_track && `🏁 ${p.favorite_track}`, p.favorite_car && `🏎️ ${p.favorite_car}`].filter(Boolean);
+            if (!links.length && !fav.length) return null;
+            return (
+              <div className="mt-4 flex flex-wrap gap-2 text-sm">
+                {fav.map((f) => <span key={f as string} className="rounded-full bg-white/5 px-3 py-1 text-white/70">{f}</span>)}
+                {links.map((l) => l.href && /^https?:\/\//.test(l.href)
+                  ? <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="rounded-full border border-white/15 px-3 py-1 hover:bg-white/10">{l.label} ↗</a>
+                  : <span key={l.label} className="rounded-full border border-white/15 px-3 py-1">{l.label}: <b>{l.value}</b></span>)}
+              </div>
+            );
+          })()}
           {me?.id === p.id && <MyTeamBlock />}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <LicenseBadge license={p.license} />

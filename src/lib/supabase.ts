@@ -30,6 +30,21 @@ export interface Profile {
   traits?: string[];
   past_results?: PastResult[];
   onboarded?: boolean;
+  bio?: string | null;
+  discord?: string | null;
+  youtube?: string | null;
+  twitch?: string | null;
+  favorite_track?: string | null;
+  favorite_car?: string | null;
+  accent_color?: string | null;
+  prefs?: ProfilePrefs;
+}
+
+/** Настройки пилота. Отсутствующий ключ = значение по умолчанию (включено). */
+export interface ProfilePrefs {
+  notify_result?: boolean; notify_entry?: boolean; notify_penalty?: boolean;
+  notify_protest?: boolean; notify_license?: boolean; notify_team?: boolean;
+  hide_socials?: boolean; card_tilt?: boolean;
 }
 
 export interface PastResult { league: string; season?: string; achievement?: string }

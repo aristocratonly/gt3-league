@@ -5,6 +5,7 @@ import { TeamsAdmin } from "@/components/admin/TeamsAdmin";
 import { LicenseRequestsAdmin } from "@/components/admin/LicenseRequestsAdmin";
 import { CalendarAdmin } from "@/components/admin/CalendarAdmin";
 import { TeamApplicationsAdmin } from "@/components/admin/TeamApplicationsAdmin";
+import { BroadcastAdmin } from "@/components/admin/BroadcastAdmin";
 import { PanelShell } from "@/components/panel/PanelShell";
 
 export default function AdminPage() {
@@ -18,6 +19,7 @@ export default function AdminPage() {
         { key: "teams", label: "Команды", roles: ["admin"], render: () => <TeamsAdmin /> },
         { key: "team-apps", label: "Анкеты команд", render: () => <TeamApplicationsAdmin /> },
         { key: "licenses", label: "Заявки на лицензию", render: () => <LicenseRequestsAdmin /> },
+        { key: "broadcast", label: "Объявления", roles: ["admin"], render: () => <BroadcastAdmin /> },
       ]}
     />
   );
