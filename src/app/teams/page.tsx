@@ -9,7 +9,6 @@ import { supabase, type Profile } from "@/lib/supabase";
 import type { Result, Team } from "@/lib/types";
 import { must, useQuery } from "@/lib/useQuery";
 import { Empty, Loading, Page, PageHeader } from "@/components/ui";
-import { TeamApplicationButton } from "@/components/TeamApplicationForm";
 import { TeamDetail } from "@/components/TeamDetail";
 import { TeamEmblem } from "@/components/TeamEmblem";
 
@@ -28,7 +27,6 @@ export default function TeamsPage() {
     <Page>
       <PageHeader title="Команды" subtitle={data ? `${data.teams.length} команд` : undefined}>
         <Link href="/transfers/" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold uppercase hover:bg-white/10">Трансферы</Link>
-        <TeamApplicationButton />
       </PageHeader>
       {error ? <Empty>Ошибка: {error}</Empty> : !data ? <Loading /> : data.teams.length === 0 ? <Empty>Команд пока нет</Empty> : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

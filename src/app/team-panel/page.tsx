@@ -35,7 +35,7 @@ export default function TeamPanelPage() {
       <Page>
         <Empty>
           Вы пока не директор команды.{" "}
-          <Link href="/teams/" className="text-red-500 hover:underline">Подать анкету на создание команды →</Link>
+          <Link href="/teams/" className="text-red-500 hover:underline">Посмотреть команды лиги →</Link>
         </Empty>
       </Page>
     );

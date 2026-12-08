@@ -118,7 +118,12 @@ function EventView() {
               {open && ev.race_type === "endurance" && (
                 <span className="max-w-xs text-right text-sm text-white/60">Гонка на выносливость: экипаж ({ev.crew_min}–{ev.crew_max} пилота) заявляет владелец команды в кабинете команды.</span>
               )}
-              {open && ev.race_type !== "endurance" && (
+              {open && ev.race_type !== "endurance" && me && !me.team_id && !registered && (
+                <span className="max-w-xs text-right text-sm text-white/60">
+                  В гонках участвуют только пилоты команд. <Link href="/teams/" className="text-red-400 hover:underline">Выбрать команду</Link>
+                </span>
+              )}
+              {open && ev.race_type !== "endurance" && (!me || me.team_id || registered) && (
                 <button onClick={toggle} disabled={busy || (!registered && full)}
                   className={`rounded px-5 py-2 text-sm font-bold uppercase disabled:opacity-50 ${registered ? "border border-white/20 hover:bg-white/10" : "bg-red-600 hover:bg-red-500"}`}>
                   {!me ? "Войти, чтобы записаться" : registered ? "Отменить запись" : full ? "Мест нет" : "Записаться"}
