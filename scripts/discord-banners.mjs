@@ -255,3 +255,29 @@ for (const [name, svg] of Object.entries(info)) {
   await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}.png`);
   console.log(`${OUT}/${name}.png`);
 }
+
+// ---------- Титулы сезона ----------
+const laurel = (color) => Array.from({ length: 7 }, (_, i) => {
+  const a = (-70 + i * 22) * Math.PI / 180, r = 175;
+  const x = Math.cos(a + Math.PI) * r, y = Math.sin(a + Math.PI) * r * 0.9;
+  return `<ellipse cx="${x}" cy="${y}" rx="14" ry="30" transform="rotate(${-70 + i * 22 + 90} ${x} ${y})" fill="${color}" fill-opacity="${0.35 + i * 0.07}"/>
+    <ellipse cx="${-x}" cy="${y}" rx="14" ry="30" transform="rotate(${-(-70 + i * 22 + 90)} ${-x} ${y})" fill="${color}" fill-opacity="${0.35 + i * 0.07}"/>`;
+}).join("");
+const cup = (c) => `<g transform="translate(980 190)">
+    <circle r="170" fill="${c}" fill-opacity=".1"/>${laurel(c)}
+    <path d="M-70 -110 H70 V-40 a70 70 0 0 1 -140 0 Z" fill="${c}"/>
+    <path d="M-70 -95 H-110 a40 40 0 0 0 40 60 M70 -95 H110 a40 40 0 0 1 -40 60" fill="none" stroke="${c}" stroke-width="12"/>
+    <rect x="-14" y="25" width="28" height="45" fill="${c}"/><rect x="-60" y="70" width="120" height="26" rx="6" fill="${c}"/>
+    <path d="M0 -90 l10 20 22 3 -16 15 4 22 -20 -10 -20 10 4 -22 -16 -15 22 -3 Z" fill="#0b0b0d" fill-opacity=".55"/>
+  </g>`;
+const titles = {
+  "title-champion": frame({ color: "#f5b301", color2: "#fde68a", kicker: "ЧЕМПИОН СЕЗОНА", title: "ЧЕМПИОН", art: cup("#f5b301") }),
+  "title-vice": frame({ color: "#cbd5e1", color2: "#94a3b8", kicker: "ВТОРОЕ МЕСТО СЕЗОНА", title: "ВИЦЕ-ЧЕМПИОН", art: cup("#cbd5e1") }).replace('font-size="104"', 'font-size="84"'),
+  "title-third": frame({ color: "#d97706", color2: "#92400e", kicker: "ТРЕТЬЕ МЕСТО СЕЗОНА", title: "ПРИЗЁР", art: cup("#d97706") }),
+  "title-constructors": frame({ color: "#f5b301", color2: "#dc2626", kicker: "КУБОК КОНСТРУКТОРОВ", title: "ЧЕМПИОНЫ", art: cup("#f5b301") }),
+  "title-award": frame({ color: "#a78bfa", color2: "#f5b301", kicker: "НАГРАДА ЛИГИ", title: "ПРИЗНАНИЕ", art: cup("#a78bfa") }),
+};
+for (const [name, svg] of Object.entries(titles)) {
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}.png`);
+  console.log(`${OUT}/${name}.png`);
+}

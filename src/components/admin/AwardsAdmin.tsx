@@ -34,7 +34,7 @@ export function AwardsAdmin() {
   const give = async () => {
     setErr(null);
     const { error } = await supabase.from("profile_awards").insert({ award_code: code, profile_id: f.profile, season_id: season || null, note: f.note || null });
-    if (error) setErr(error.code === "23505" ? "У пилота уже есть эта награда за этот сезон" : error.message);
+    if (error) setErr(error.code === "23505" ? (error.message.includes("one_per_season") ? "Этот титул в выбранном сезоне уже вручён — сначала заберите его у прежнего владельца" : "У пилота уже есть эта награда за этот сезон") : error.message);
     else { setF({ ...f, profile: "", note: "" }); reload(); }
   };
   const revoke = async (id: number) => {
@@ -44,7 +44,7 @@ export function AwardsAdmin() {
 
   return (
     <div className="max-w-4xl">
-      <p className="mb-6 text-sm text-white/55">Достижения (победы, подиумы, поулы, хет-трик…) выдаются автоматически после публикации результатов. Здесь — титулы сезона и особые награды. Пилот получит уведомление, а титул уйдёт в Discord-канал результатов.</p>
+      <p className="mb-6 text-sm text-white/55">Достижения (победы, подиумы, поулы, хет-трик…) выдаются автоматически после публикации результатов. Здесь — титулы сезона и особые награды. Чемпион, вице-чемпион, призёр и новичок года вручаются один раз за сезон. Пилот получит уведомление, а титул будет торжественно объявлен в Discord-канале объявлений.</p>
       <div className="mb-8 grid gap-3 rounded-2xl border border-white/10 p-4 sm:grid-cols-2">
         <Field label="Награда">
           <select className={input} value={code} onChange={(e) => setF({ ...f, code: e.target.value })}>
