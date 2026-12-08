@@ -13,7 +13,8 @@ const KINDS: { kind: string; channel: string; what: string }[] = [
   { kind: "calendar", channel: "#календарь", what: "Новый этап в календаре и напоминание за час до старта" },
   { kind: "results", channel: "#результаты", what: "Итоги этапа: подиум и лучший круг — сразу после публикации" },
   { kind: "stewards", channel: "#решения-стюардов", what: "Штрафы и решения по протестам" },
-  { kind: "transfers", channel: "#трансферы", what: "Пилот подписал контракт или ушёл из команды" },
+  { kind: "transfers", channel: "#трансферы", what: "Контракты, уходы и трансферные окна" },
+  { kind: "info", channel: "#информация", what: "Оформление канала о лиге — публикуется кнопкой ниже" },
 ];
 const valid = (u: string) => !u || /^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u.trim());
 
@@ -37,6 +38,7 @@ export function DiscordAdmin() {
         Один вебхук можно вставить в несколько полей — тогда всё придёт в один канал. Пустое поле — не отправлять.
       </div>
       {KINDS.map((k) => <HookRow key={k.kind} meta={k} hook={data.hooks.get(k.kind)} onSaved={reload} />)}
+      <InfoPublish ready={!!data.hooks.get("info")?.url} />
       <SiteUrl value={data.site} onSaved={reload} />
     </div>
   );
@@ -96,6 +98,26 @@ function SiteUrl({ value, onSaved }: { value: string; onSaved: () => void }) {
           setMsg(error ? error.message : "Сохранено"); if (!error) onSaved();
         }}>Сохранить</button>
         {msg && <span className="text-sm text-white/60">{msg}</span>}
+      </div>
+    </div>
+  );
+}
+
+function InfoPublish({ ready }: { ready: boolean }) {
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const go = async () => {
+    if (!confirm("Опубликовать оформление в канал «информация»? Каждое нажатие — новое сообщение.")) return;
+    setMsg(null);
+    try { await rpc("discord_publish_info"); setMsg({ ok: true, t: "Опубликовано — проверьте канал" }); } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
+  };
+  return (
+    <div className="rounded-xl border border-red-500/25 bg-gradient-to-r from-red-600/10 to-transparent p-4">
+      <div className="font-black">📌 Оформление канала «информация»</div>
+      <p className="mt-1 text-sm text-white/60">Одно сообщение из 7 карточек с баннерами: обложка, о лиге, как начать, формат, лицензии, навигация по каналам и ссылки на сайт. Закрепите его в канале.</p>
+      <div className="mt-3 flex items-center gap-3">
+        <button className={btn} disabled={!ready} onClick={go}>Опубликовать</button>
+        {!ready && <span className="text-sm text-white/40">Сначала сохраните вебхук #информация</span>}
+        {msg && <span className={`text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.t}</span>}
       </div>
     </div>
   );

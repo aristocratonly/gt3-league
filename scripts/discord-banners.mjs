@@ -210,3 +210,48 @@ await sharp(Buffer.from(frame({
     </g>`,
 }))).png({ compressionLevel: 9 }).toFile(`${OUT}/director.png`);
 console.log(`${OUT}/director.png`);
+
+// ---------- Канал «информация о лиге» ----------
+const info = {
+  "info-hero": `
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#dc2626" stop-opacity=".55"/><stop offset=".55" stop-color="#dc2626" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <pattern id="s" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="14" height="28" fill="#fff" fill-opacity=".035"/></pattern>
+    <linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#dc2626"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+    <linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="480" fill="#0b0b0d"/><rect width="1200" height="480" fill="url(#g)"/><rect width="1200" height="480" fill="url(#s)"/>
+  <g transform="translate(-40 330) skewX(-20)" fill="#fff" fill-opacity=".05">${Array.from({ length: 30 }, (_, i) => `<rect x="${i * 44}" y="${(i % 2) * 22}" width="22" height="22"/>`).join("")}</g>
+  <rect width="1200" height="10" fill="url(#b)"/><rect y="470" width="1200" height="10" fill="url(#b)"/>
+  <text x="600" y="235" text-anchor="middle" font-family="${FONT}" font-size="210" font-weight="900" font-style="italic" fill="#fff" letter-spacing="-8">IM<tspan fill="#dc2626">F</tspan></text>
+  <rect x="300" y="268" width="600" height="2" fill="url(#l)"/>
+  <text x="600" y="315" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="800" fill="#fff" fill-opacity=".85" letter-spacing="9">INTERNATIONAL MOTORSPORT FEDERATION</text>
+  <text x="600" y="365" text-anchor="middle" font-family="${FONT}" font-size="20" font-weight="700" fill="#f59e0b" letter-spacing="12">GT3 CHAMPIONSHIP · ROBLOX</text>
+</svg>`,
+  "info-about": frame({ color: "#dc2626", color2: "#f59e0b", kicker: "ДОБРО ПОЖАЛОВАТЬ", title: "О ЛИГЕ",
+    art: `<g transform="translate(980 200)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="150" fill="#dc2626" fill-opacity=".08"/>
+      <path d="M-120 60 Q-90 -40 0 -50 Q60 -55 90 -10 L130 0 Q140 30 120 60 Z" stroke="#fff" stroke-width="10" fill="#dc2626" fill-opacity=".25"/>
+      <circle cx="-70" cy="65" r="30" stroke="#fff" stroke-width="10" fill="#0b0b0d"/><circle cx="80" cy="65" r="30" stroke="#fff" stroke-width="10" fill="#0b0b0d"/>
+      <path d="M-160 -90 H-60 M-180 -50 H-90" stroke="#dc2626" stroke-width="10" stroke-opacity=".7"/>
+    </g>` }),
+  "info-join": frame({ color: "#22c55e", color2: "#3b82f6", kicker: "КАК НАЧАТЬ", title: "4 ШАГА",
+    art: `<g transform="translate(980 200)">${[0, 1, 2, 3].map((i) => `<g transform="translate(${-150 + i * 100} ${60 - i * 45})"><rect x="-38" y="-38" width="76" height="76" rx="18" fill="#22c55e" fill-opacity="${0.25 + i * 0.25}"/><text y="18" text-anchor="middle" font-family="${FONT}" font-size="46" font-weight="900" fill="#fff">${i + 1}</text></g>`).join("")}</g>` }),
+  "info-format": frame({ color: "#eab308", color2: "#38bdf8", kicker: "СПРИНТ И ВЫНОСЛИВОСТЬ", title: "ФОРМАТ",
+    art: `<g transform="translate(700 -20) skewX(-12)">${checker(0, 0, 12, 12, 38, 0.08)}</g>
+      <g transform="translate(980 200)" fill="none" stroke-linecap="round"><circle r="120" stroke="#fff" stroke-width="12" stroke-opacity=".9"/><path d="M0 0 L0 -85" stroke="#eab308" stroke-width="12"/><path d="M0 0 L60 35" stroke="#38bdf8" stroke-width="12"/><circle r="12" fill="#fff"/><rect x="-22" y="-160" width="44" height="26" rx="6" fill="#fff"/></g>` }),
+  "info-license": frame({ color: "#a78bfa", color2: "#eab308", kicker: "ЛИЦЕНЗИИ И РЕЙТИНГ", title: "РОСТ",
+    art: `<g transform="translate(980 205)">${[["#b45309", 0], ["#94a3b8", 1], ["#eab308", 2], ["#e5e7eb", 3]].map(([c, i]) => `<rect x="${-170 + i * 88}" y="${80 - i * 55}" width="70" height="${70 + i * 55}" rx="10" fill="${c}" fill-opacity=".85"/>`).join("")}
+      <path d="M-160 -60 L80 -150" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M40 -160 L85 -152 L70 -110" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` }),
+  "info-channels": frame({ color: "#5865f2", color2: "#dc2626", kicker: "НАВИГАЦИЯ ПО СЕРВЕРУ", title: "КАНАЛЫ",
+    art: `<g transform="translate(980 200)" font-family="${FONT}" font-weight="900">${["#", "#", "#"].map((h, i) => `<g transform="translate(${-110 + i * 20} ${-90 + i * 75})"><rect width="260" height="56" rx="14" fill="#5865f2" fill-opacity="${0.6 - i * 0.15}"/><text x="22" y="40" font-size="34" fill="#fff">${h}</text><rect x="62" y="22" width="${150 - i * 30}" height="12" rx="6" fill="#fff" fill-opacity=".6"/></g>`).join("")}</g>` }),
+  "info-links": frame({ color: "#dc2626", color2: "#5865f2", kicker: "ВСЁ В ОДНОМ МЕСТЕ", title: "САЙТ",
+    art: `<g transform="translate(980 200)"><rect x="-170" y="-120" width="340" height="240" rx="18" fill="#dc2626" fill-opacity=".1" stroke="#fff" stroke-width="10"/><path d="M-170 -70 H170" stroke="#fff" stroke-width="10"/>
+      <circle cx="-135" cy="-95" r="8" fill="#dc2626"/><circle cx="-108" cy="-95" r="8" fill="#f59e0b"/><circle cx="-81" cy="-95" r="8" fill="#22c55e"/>
+      <text x="0" y="40" text-anchor="middle" font-family="${FONT}" font-size="80" font-weight="900" font-style="italic" fill="#fff">IM<tspan fill="#dc2626">F</tspan></text></g>` }),
+};
+for (const [name, svg] of Object.entries(info)) {
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}.png`);
+  console.log(`${OUT}/${name}.png`);
+}
