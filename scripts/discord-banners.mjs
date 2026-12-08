@@ -1,0 +1,152 @@
+// Баннеры для сообщений Discord → public/discord/*.png (1200×400).
+// Запуск из папки gt3-league: node scripts/discord-banners.mjs
+import sharp from "sharp";
+import { mkdirSync } from "node:fs";
+
+const OUT = "public/discord";
+mkdirSync(OUT, { recursive: true });
+
+const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+
+/** Общая рамка: тёмный фон, свечение цвета, диагональные полосы, логотип IMF. */
+function frame({ color, color2 = color, kicker, title, art }) {
+  return `
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+  <defs>
+    <radialGradient id="glow" cx="85%" cy="20%" r="75%">
+      <stop offset="0" stop-color="${color}" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="${color}" stop-opacity=".08"/>
+      <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${color2}"/></linearGradient>
+    <pattern id="stripes" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <rect width="14" height="28" fill="#ffffff" fill-opacity=".035"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0b0b0d"/><stop offset=".55" stop-color="#0b0b0d" stop-opacity=".85"/><stop offset="1" stop-color="#0b0b0d" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1200" height="400" fill="#0b0b0d"/>
+  <rect width="1200" height="400" fill="url(#glow)"/>
+  <rect width="1200" height="400" fill="url(#stripes)"/>
+  <g>${art}</g>
+  <rect width="760" height="400" fill="url(#fade)"/>
+  <rect x="0" y="0" width="1200" height="8" fill="url(#bar)"/>
+  <polygon points="0,400 0,388 1200,388 1200,400" fill="url(#bar)" opacity=".6"/>
+
+  <text x="64" y="92" font-family="${FONT}" font-size="34" font-weight="900" font-style="italic" fill="#fff" letter-spacing="-1">IM<tspan fill="#dc2626">F</tspan></text>
+  <text x="140" y="90" font-family="${FONT}" font-size="15" font-weight="700" fill="#ffffff" fill-opacity=".45" letter-spacing="4">GT3 · INTERNATIONAL MOTORSPORT FEDERATION</text>
+
+  <text x="64" y="200" font-family="${FONT}" font-size="24" font-weight="800" fill="${color}" letter-spacing="6">${kicker}</text>
+  <text x="60" y="300" font-family="${FONT}" font-size="104" font-weight="900" font-style="italic" fill="#ffffff" letter-spacing="-3">${title}</text>
+</svg>`;
+}
+
+// ---------- арт справа для каждого случая ----------
+const checker = (x0, y0, n, m, s, op) => {
+  let r = "";
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++)
+    if ((i + j) % 2 === 0) r += `<rect x="${x0 + i * s}" y="${y0 + j * s}" width="${s}" height="${s}" fill="#fff" fill-opacity="${op}"/>`;
+  return r;
+};
+
+const banners = {
+  results: frame({
+    color: "#eab308", color2: "#f59e0b", kicker: "ИТОГИ ЭТАПА", title: "РЕЗУЛЬТАТЫ",
+    art: `<g transform="translate(700 -20) skewX(-12)">${checker(0, 0, 12, 12, 38, 0.09)}</g>
+      <g transform="translate(930 95)" fill="#eab308">
+        <rect x="-90" y="120" width="70" height="90" rx="6" fill-opacity=".35"/>
+        <rect x="-15" y="70" width="80" height="140" rx="6" fill-opacity=".75"/>
+        <rect x="70" y="150" width="70" height="60" rx="6" fill-opacity=".25"/>
+        <text x="25" y="140" text-anchor="middle" font-family="${FONT}" font-size="56" font-weight="900" fill="#0b0b0d">1</text>
+        <text x="-55" y="180" text-anchor="middle" font-family="${FONT}" font-size="40" font-weight="900" fill="#0b0b0d">2</text>
+        <text x="105" y="195" text-anchor="middle" font-family="${FONT}" font-size="34" font-weight="900" fill="#0b0b0d">3</text>
+        <path d="M25 -10 l12 24 26 4 -19 18 5 26 -24 -13 -24 13 5 -26 -19 -18 26 -4z" fill="#fde047"/>
+      </g>`,
+  }),
+  news: frame({
+    color: "#dc2626", color2: "#f97316", kicker: "НОВОСТИ ЛИГИ", title: "ОБЪЯВЛЕНИЕ",
+    art: `<g transform="translate(860 80) rotate(-8)" fill="none" stroke="#dc2626" stroke-width="10" stroke-linejoin="round">
+        <path d="M0 80 L140 20 L140 220 L0 160 Z" fill="#dc2626" fill-opacity=".25"/>
+        <rect x="-50" y="80" width="50" height="80" fill="#dc2626" fill-opacity=".5"/>
+        <path d="M-30 160 L-10 230 L20 230 L10 160"/>
+        <path d="M175 70 q40 50 0 100" stroke-opacity=".7"/><path d="M200 40 q70 80 0 160" stroke-opacity=".4"/>
+      </g>`,
+  }),
+  calendar: frame({
+    color: "#dc2626", color2: "#a855f7", kicker: "КАЛЕНДАРЬ", title: "НОВЫЙ ЭТАП",
+    art: `<g transform="translate(830 70) rotate(6)">
+        <rect width="260" height="250" rx="18" fill="#ffffff" fill-opacity=".06" stroke="#dc2626" stroke-width="6"/>
+        <rect width="260" height="60" rx="18" fill="#dc2626"/><rect y="40" width="260" height="20" fill="#dc2626"/>
+        <rect x="55" y="-20" width="14" height="44" rx="7" fill="#fff"/><rect x="190" y="-20" width="14" height="44" rx="7" fill="#fff"/>
+        ${Array.from({ length: 15 }, (_, i) => `<rect x="${22 + (i % 5) * 46}" y="${82 + Math.floor(i / 5) * 52}" width="32" height="32" rx="6" fill="${i === 8 ? "#dc2626" : "#ffffff"}" fill-opacity="${i === 8 ? 1 : 0.12}"/>`).join("")}
+      </g>`,
+  }),
+  reminder: frame({
+    color: "#22c55e", color2: "#84cc16", kicker: "СТАРТ ЧЕРЕЗ ЧАС", title: "НА СТАРТ!",
+    art: `<g transform="translate(980 200)">
+        <circle r="150" fill="#22c55e" fill-opacity=".08"/>
+        <circle r="120" fill="none" stroke="#22c55e" stroke-width="12"/>
+        ${Array.from({ length: 12 }, (_, i) => `<rect x="-4" y="-108" width="8" height="${i % 3 === 0 ? 22 : 12}" fill="#fff" fill-opacity=".6" transform="rotate(${i * 30})"/>`).join("")}
+        <rect x="-6" y="-80" width="12" height="86" rx="6" fill="#fff"/>
+        <rect x="-5" y="-5" width="70" height="10" rx="5" fill="#22c55e" transform="rotate(30)"/>
+        <circle r="12" fill="#22c55e"/>
+        <rect x="-22" y="-160" width="44" height="22" rx="6" fill="#22c55e"/>
+      </g>`,
+  }),
+  stewards: frame({
+    color: "#f59e0b", color2: "#ef4444", kicker: "РЕШЕНИЕ СТЮАРДОВ", title: "ШТРАФ",
+    art: `<g transform="translate(720 0)">
+        <g transform="skewX(-30)">${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 70}" y="320" width="35" height="60" fill="#f59e0b" fill-opacity=".35"/>`).join("")}</g>
+      </g>
+      <g transform="translate(980 175)">
+        <path d="M0 -130 L130 100 L-130 100 Z" fill="#f59e0b" fill-opacity=".18" stroke="#f59e0b" stroke-width="12" stroke-linejoin="round"/>
+        <rect x="-11" y="-55" width="22" height="95" rx="11" fill="#f59e0b"/><circle cy="70" r="13" fill="#f59e0b"/>
+      </g>`,
+  }),
+  protest: frame({
+    color: "#f59e0b", color2: "#a1a1aa", kicker: "РЕШЕНИЕ СТЮАРДОВ", title: "ПРОТЕСТ",
+    art: `<g transform="translate(990 200)" stroke="#f59e0b" stroke-width="10" fill="none" stroke-linecap="round">
+        <path d="M0 -130 V120"/><path d="M-80 120 H80"/><path d="M-130 -90 H130"/>
+        <path d="M-130 -90 L-170 10 H-90 Z" fill="#f59e0b" fill-opacity=".2"/><path d="M130 -90 L90 10 H170 Z" fill="#f59e0b" fill-opacity=".2"/>
+        <circle cy="-130" r="14" fill="#f59e0b"/>
+      </g>`,
+  }),
+  transfers: frame({
+    color: "#3b82f6", color2: "#06b6d4", kicker: "ТРАНСФЕР", title: "КОНТРАКТ",
+    art: `<g transform="translate(980 200)" fill="none" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+        <circle r="150" fill="#3b82f6" fill-opacity=".07" stroke="none"/>
+        <path d="M-120 -40 H90" stroke="#3b82f6"/><path d="M50 -80 L95 -40 L50 0" stroke="#3b82f6"/>
+        <path d="M120 50 H-90" stroke="#06b6d4"/><path d="M-50 10 L-95 50 L-50 90" stroke="#06b6d4"/>
+      </g>`,
+  }),
+  leave: frame({
+    color: "#71717a", color2: "#3b82f6", kicker: "ТРАНСФЕР", title: "УХОД",
+    art: `<g transform="translate(980 200)" fill="none" stroke="#a1a1aa" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="-110" y="-120" width="140" height="240" rx="10" stroke-opacity=".5"/>
+        <path d="M0 0 H150"/><path d="M110 -40 L150 0 L110 40"/>
+      </g>`,
+  }),
+  rules: frame({
+    color: "#3b82f6", color2: "#8b5cf6", kicker: "СПОРТИВНЫЙ РЕГЛАМЕНТ", title: "РЕДАКЦИЯ",
+    art: `<g transform="translate(860 70) rotate(-6)">
+        <rect width="220" height="280" rx="14" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6" stroke-width="8"/>
+        ${[50, 90, 130, 170, 210].map((y, i) => `<rect x="36" y="${y}" width="${i === 4 ? 90 : 150}" height="12" rx="6" fill="#fff" fill-opacity=".35"/>`).join("")}
+        <circle cx="190" cy="250" r="44" fill="#3b82f6"/><path d="M170 250 l14 14 26 -28" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>`,
+  }),
+  test: frame({
+    color: "#22c55e", color2: "#3b82f6", kicker: "DISCORD", title: "НА СВЯЗИ",
+    art: `<g transform="translate(980 200)" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round">
+        <circle r="18" fill="#22c55e"/><path d="M-60 -60 a85 85 0 0 0 0 120" /><path d="M60 -60 a85 85 0 0 1 0 120"/>
+        <path d="M-110 -110 a155 155 0 0 0 0 220" stroke-opacity=".5"/><path d="M110 -110 a155 155 0 0 1 0 220" stroke-opacity=".5"/>
+      </g>`,
+  }),
+};
+
+for (const [name, svg] of Object.entries(banners)) {
+  await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}.png`);
+  console.log(`${OUT}/${name}.png`);
+}
+
+// Маленький значок для подписи карточки
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128"><rect width="128" height="128" rx="28" fill="#0b0b0d"/><text x="64" y="84" text-anchor="middle" font-family="${FONT}" font-size="56" font-weight="900" font-style="italic" fill="#fff" letter-spacing="-2">IM<tspan fill="#dc2626">F</tspan></text></svg>`)).png().toFile(`${OUT}/icon.png`);
+console.log(`${OUT}/icon.png`);
