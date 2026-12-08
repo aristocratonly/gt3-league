@@ -293,3 +293,33 @@ await sharp(Buffer.from(frame({
     </g>`,
 }).replace('font-size="104"', 'font-size="84"'))).png({ compressionLevel: 9 }).toFile(`${OUT}/quali.png`);
 console.log(`${OUT}/quali.png`);
+
+// ---------- Лицензии: повышение и понижение ----------
+const LIC = { bronze: ["#b45309", "BRONZE"], silver: ["#94a3b8", "SILVER"], gold: ["#eab308", "GOLD"], platinum: ["#e5e7eb", "PLATINUM"] };
+const licCard = (c, name, up) => `<g transform="translate(985 200)">
+    <circle r="165" fill="${c}" fill-opacity=".1"/>
+    <g transform="rotate(-8)">
+      <rect x="-150" y="-95" width="300" height="190" rx="20" fill="#0b0b0d" stroke="${c}" stroke-width="8"/>
+      <rect x="-150" y="-95" width="300" height="52" rx="20" fill="${c}"/><rect x="-150" y="-63" width="300" height="20" fill="${c}"/>
+      <text x="-128" y="-60" font-family="${FONT}" font-size="22" font-weight="900" fill="#0b0b0d" letter-spacing="3">IMF LICENCE</text>
+      <circle cx="-95" cy="20" r="34" fill="${c}" fill-opacity=".3"/>
+      <text x="-40" y="16" font-family="${FONT}" font-size="34" font-weight="900" font-style="italic" fill="#fff">${name}</text>
+      <rect x="-40" y="34" width="150" height="10" rx="5" fill="#fff" fill-opacity=".3"/>
+    </g>
+    ${up
+      ? `<g transform="translate(150 -120)"><circle r="44" fill="#22c55e"/><path d="M0 22 V-22 M-18 -4 L0 -22 L18 -4" stroke="#0b0b0d" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`
+      : `<g transform="translate(150 120)"><circle r="44" fill="#ef4444"/><path d="M0 -22 V22 M-18 4 L0 22 L18 4" stroke="#0b0b0d" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`}
+  </g>`;
+const lic = {};
+for (const k of ["silver", "gold", "platinum"]) {
+  const [c, n] = LIC[k];
+  lic[`license-up-${k}`] = frame({ color: c, color2: "#22c55e", kicker: "ПОВЫШЕНИЕ ЛИЦЕНЗИИ", title: n, art: licCard(c, n, true) });
+}
+for (const k of ["bronze", "silver", "gold"]) {
+  const [c, n] = LIC[k];
+  lic[`license-down-${k}`] = frame({ color: "#ef4444", color2: c, kicker: "ПОНИЖЕНИЕ ЛИЦЕНЗИИ", title: n, art: licCard(c, n, false) });
+}
+for (const [name, svg] of Object.entries(lic)) {
+  await sharp(Buffer.from(name.endsWith("platinum") ? svg.replace('font-size="104"', 'font-size="92"') : svg)).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}.png`);
+  console.log(`${OUT}/${name}.png`);
+}
