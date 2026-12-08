@@ -6,7 +6,7 @@ export const supabase = createClient(
   { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } },
 );
 
-export type Role = "guest" | "driver" | "team_owner" | "steward" | "admin" | "moderator" | "journalist" | "race_director";
+export type Role = "guest" | "driver" | "team_owner" | "steward" | "admin" | "moderator" | "journalist" | "race_director" | "executive_director";
 export type License = "bronze" | "silver" | "gold" | "platinum";
 
 export interface Profile {
@@ -50,6 +50,7 @@ export interface ProfilePrefs {
 export interface PastResult { league: string; season?: string; achievement?: string }
 
 export const ROLE_LABELS: Record<Role, string> = {
+  executive_director: "Исполнительный директор IMF",
   admin: "Администратор",
   moderator: "Модератор",
   team_owner: "Владелец команды",
@@ -60,4 +61,4 @@ export const ROLE_LABELS: Record<Role, string> = {
   guest: "Гость",
 };
 
-export const ROLE_ORDER: Role[] = ["admin", "moderator", "team_owner", "race_director", "steward", "journalist", "driver"];
+export const ROLE_ORDER: Role[] = ["executive_director", "admin", "moderator", "team_owner", "race_director", "steward", "journalist", "driver"];

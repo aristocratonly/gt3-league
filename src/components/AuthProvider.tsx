@@ -43,7 +43,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     profile,
     loading,
-    hasRole: (...roles) => !!profile && profile.roles?.some((r) => roles.includes(r)),
+    hasRole: (...roles) => !!profile && (profile.roles?.some((r) => roles.includes(r))
+      // исполнительный директор IMF = права администратора
+      || (profile.roles?.includes("executive_director") && roles.some((r) => r === "admin" || r === "moderator"))),
     refresh: () => loadProfile(session),
     signOut: async () => { await supabase.auth.signOut(); },
   };
