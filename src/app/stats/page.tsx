@@ -152,7 +152,7 @@ export default function StatsPage() {
               ))}
             </div>
           </section>
-          <p className="text-sm text-white/40">Полные таблицы очков — на странице <Link href="/standings/" className="text-red-500 hover:underline">«Таблицы»</Link>.</p>
+          <p className="text-sm text-white/40">Полные таблицы очков — на странице <Link href="/standings/" className="text-red-500 hover:underline">«Таблицы»</Link>, а лучшие предсказатели подиума — в <Link href="/predictions/" className="text-red-500 hover:underline">таблице прогнозов</Link>.</p>
         </div>
       )}
     </Page>

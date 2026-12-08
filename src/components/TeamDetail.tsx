@@ -1,5 +1,7 @@
 "use client";
 
+import { DirectorApply } from "./DirectorApply";
+
 import Link from "next/link";
 import { useEffect } from "react";
 import { supabase, type Profile } from "@/lib/supabase";
@@ -124,7 +126,7 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
                   <img src={data.owner.avatar_url ?? undefined} alt="" className="h-12 w-12 rounded-full bg-white/10" />
                   <div><div className="font-bold">{driverName(data.owner)}</div><div className="text-xs text-white/40">@{data.owner.username}</div></div>
                 </Link>
-              ) : <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-white/40">Вакансия открыта: подайте анкету на руководство командой</p>}
+              ) : <DirectorApply teamId={team.id} teamName={team.name} color={c1} />}
             </section>
             <section className="imf-fade-up" style={{ animationDelay: ".6s" }}>
               <h3 className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: c1 }}>Пилоты</h3>

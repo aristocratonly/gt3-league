@@ -12,6 +12,8 @@ import { EconomyAdmin } from "@/components/admin/EconomyAdmin";
 import { DiscordAdmin } from "@/components/admin/DiscordAdmin";
 import { TransfersAdmin } from "@/components/admin/TransfersAdmin";
 import { AwardsAdmin } from "@/components/admin/AwardsAdmin";
+import { SeasonCloseAdmin } from "@/components/admin/SeasonCloseAdmin";
+import { DirectorAppsAdmin } from "@/components/admin/DirectorAppsAdmin";
 import { PanelShell } from "@/components/panel/PanelShell";
 
 export default function AdminPage() {
@@ -23,8 +25,9 @@ export default function AdminPage() {
         { key: "drivers", label: "Пилоты", render: () => <DriversAdmin /> },
         { key: "calendar", label: "Календарь", roles: ["admin"], render: () => <CalendarAdmin /> },
         { key: "teams", label: "Команды", roles: ["admin"], render: () => <TeamsAdmin /> },
-        { key: "team-apps", label: "Анкеты команд", render: () => <TeamApplicationsAdmin /> },
+        { key: "team-apps", label: "Заявки директоров", render: () => <><DirectorAppsAdmin /><TeamApplicationsAdmin /></> },
         { key: "licenses", label: "Заявки на лицензию", render: () => <LicenseRequestsAdmin /> },
+        { key: "season", label: "Итоги сезона", roles: ["admin"], render: () => <SeasonCloseAdmin /> },
         { key: "transfers", label: "Трансферы", roles: ["admin"], render: () => <TransfersAdmin /> },
         { key: "awards", label: "Награды", roles: ["admin"], render: () => <AwardsAdmin /> },
         { key: "economy", label: "Экономика", roles: ["admin"], render: () => <EconomyAdmin /> },

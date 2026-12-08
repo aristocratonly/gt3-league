@@ -12,6 +12,7 @@ import { ProtestBlock } from "@/components/ProtestBlock";
 import { fmtDateTime, fmtGap, fmtLap, flag, STATUS_LABEL } from "@/lib/format";
 import { must, useQuery } from "@/lib/useQuery";
 import { useAuth } from "@/components/AuthProvider";
+import { DriverOfDay, PodiumPrediction, QualifyingBlock } from "@/components/EventExtras";
 import { startRobloxLogin } from "@/lib/roblox-auth";
 import { Countdown } from "@/components/Countdown";
 import { RaceTypeBadge } from "@/components/panel/PanelShell";
@@ -175,6 +176,10 @@ function EventView() {
             })}
           </div>
         )}
+
+        <DriverOfDay ev={ev} drivers={results.filter((r) => r.status !== "dns").map((r) => r.profiles)} />
+        <PodiumPrediction ev={ev} drivers={active.map((e) => e.profiles)} />
+        <QualifyingBlock ev={ev} />
 
         {ev.race_type === "endurance" && <EnduranceEntries eventId={ev.id} />}
         <div className="mb-6 flex gap-2">

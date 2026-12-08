@@ -281,3 +281,15 @@ for (const [name, svg] of Object.entries(titles)) {
   await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(`${OUT}/${name}.png`);
   console.log(`${OUT}/${name}.png`);
 }
+
+// ---------- Квалификация ----------
+await sharp(Buffer.from(frame({
+  color: "#a855f7", color2: "#ec4899", kicker: "СТАРТОВАЯ РЕШЁТКА", title: "КВАЛИФИКАЦИЯ",
+  art: `<g transform="translate(980 200)" fill="none" stroke-linecap="round">
+      <circle r="130" stroke="#a855f7" stroke-width="12"/><circle r="130" stroke="#ec4899" stroke-width="12" stroke-dasharray="560 900" transform="rotate(-90)"/>
+      <path d="M0 0 L0 -90" stroke="#fff" stroke-width="12"/><circle r="12" fill="#fff"/>
+      <rect x="-24" y="-175" width="48" height="26" rx="6" fill="#fff"/>
+      <text y="80" text-anchor="middle" font-family="${FONT}" font-size="40" font-weight="900" font-style="italic" fill="#fff" stroke="none">P1</text>
+    </g>`,
+}).replace('font-size="104"', 'font-size="84"'))).png({ compressionLevel: 9 }).toFile(`${OUT}/quali.png`);
+console.log(`${OUT}/quali.png`);

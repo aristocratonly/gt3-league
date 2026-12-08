@@ -59,6 +59,9 @@ export interface RaceEvent {
   crew_max: number;
   min_drive_pct: number;
   duration_min: number | null;
+  quali_published_at?: string | null;
+  results_published_at?: string | null;
+  dotd_awarded?: boolean;
   tracks?: Track | null;
 }
 

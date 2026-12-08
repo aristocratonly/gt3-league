@@ -97,17 +97,19 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const { data, error, reload } = useQuery(async () => {
-    const [entries, results] = await Promise.all([
+    const [entries, results, quali] = await Promise.all([
       must(supabase.from("event_entries").select("profile_id, profiles!event_entries_profile_id_fkey(*)").eq("event_id", ev.id).eq("status", "confirmed")),
       must(supabase.from("results").select("*, profiles(*)").eq("event_id", ev.id)),
+      must(supabase.from("qualifying").select("profile_id, position").eq("event_id", ev.id)),
     ]);
+    const qpos = new Map((quali as { profile_id: string; position: number }[]).map((q) => [q.profile_id, q.position]));
     const people = new Map<string, Profile>();
     for (const e of entries as unknown as { profiles: Profile }[]) people.set(e.profiles.id, e.profiles);
     for (const r of results as (Result & { profiles: Profile })[]) people.set(r.profiles.id, r.profiles);
     const init: Record<string, Row> = {};
-    for (const p of people.values()) init[p.id] = { ...emptyRow };
+    for (const p of people.values()) init[p.id] = { ...emptyRow, grid: qpos.has(p.id) ? String(qpos.get(p.id)) : "" };
     for (const r of results as Result[]) init[r.profile_id] = {
-      pos: r.finish_position ? String(r.finish_position) : "", grid: r.grid_position ? String(r.grid_position) : "", status: r.status,
+      pos: r.finish_position ? String(r.finish_position) : "", grid: r.grid_position ? String(r.grid_position) : qpos.has(r.profile_id) ? String(qpos.get(r.profile_id)) : "", status: r.status,
       laps: r.laps != null ? String(r.laps) : "", total: showTime(r.total_time_ms), best: showTime(r.best_lap_ms), inc: String(r.incidents ?? 0),
     };
     setRows(init);
