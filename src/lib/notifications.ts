@@ -47,7 +47,9 @@ export function useNotifications(profileId: string | undefined, limit = 30) {
     if (!profileId) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
-    const ch = supabase.channel(`notif-${profileId}`)
+    // у каждого подписчика свой канал: шапка и страница уведомлений слушают одновременно,
+    // а повторное .on() на уже подписанном канале с тем же именем роняет страницу
+    const ch = supabase.channel(`notif-${profileId}-${limit}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `profile_id=eq.${profileId}` }, () => load())
       .subscribe();
     const t = setInterval(load, 60000);

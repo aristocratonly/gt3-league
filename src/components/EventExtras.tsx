@@ -162,3 +162,49 @@ export function PodiumPrediction({ ev, drivers }: { ev: RaceEvent; drivers: Prof
     </section>
   );
 }
+
+/** Ссылка YouTube/Twitch → адрес для встраивания. */
+export function embedUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    const host = typeof window !== "undefined" ? window.location.hostname : "localhost";
+    if (/youtu\.be$/.test(u.hostname)) return `https://www.youtube.com/embed/${u.pathname.slice(1)}`;
+    if (/youtube\.com$/.test(u.hostname)) {
+      const id = u.searchParams.get("v") ?? u.pathname.match(/\/(live|embed|shorts)\/([\w-]+)/)?.[2];
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (/twitch\.tv$/.test(u.hostname)) {
+      const ch = u.pathname.split("/").filter(Boolean)[0];
+      return ch ? `https://player.twitch.tv/?channel=${ch}&parent=${host}&muted=true` : null;
+    }
+  } catch { /* не ссылка */ }
+  return null;
+}
+
+/** Блок трансляции этапа: встроенный плеер, если ссылка YouTube/Twitch. */
+export function StreamBlock({ ev }: { ev: RaceEvent }) {
+  const [now] = useState(() => Date.now());
+  if (!ev.stream_url) return null;
+  const src = embedUrl(ev.stream_url);
+  const start = +new Date(ev.starts_at);
+  const live = ev.status === "live" || (ev.status === "scheduled" && now >= start - 15 * 60e3 && now < start + 4 * 3600e3);
+  const label = live ? "Прямой эфир" : ev.status === "finished" ? "Запись трансляции" : "Трансляция";
+  return (
+    <section className={`${card} overflow-hidden p-0`}>
+      <div className="flex items-center gap-3 px-5 py-3">
+        {live && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-red-500" />}
+        <h2 className="text-lg font-black uppercase italic">{label}</h2>
+        {!live && ev.status === "scheduled" && <span className="text-sm text-white/45">начнётся к старту, {new Date(start).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</span>}
+        <a href={ev.stream_url} target="_blank" rel="noreferrer" className="ml-auto text-sm text-white/50 hover:text-white">Открыть отдельно ↗</a>
+      </div>
+      {src ? (
+        <div className="aspect-video w-full bg-black">
+          <iframe src={src} title="Трансляция" className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        </div>
+      ) : (
+        <p className="px-5 pb-4 text-sm text-white/55">Трансляция идёт на внешней площадке — откройте её по ссылке выше.</p>
+      )}
+    </section>
+  );
+}

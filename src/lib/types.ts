@@ -53,6 +53,7 @@ export interface RaceEvent {
   format: string | null;
   max_entries: number | null;
   server_link: string | null;
+  stream_url?: string | null;
   status: "scheduled" | "live" | "finished" | "cancelled";
   race_type: RaceType;
   crew_min: number;

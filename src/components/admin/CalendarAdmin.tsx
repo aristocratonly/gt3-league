@@ -146,7 +146,7 @@ function EventEditor({ draft, tracks, onClose, onSaved }: { draft: Partial<Ev>; 
   const [f, setF] = useState({
     title: draft.title ?? "", round: String(draft.round ?? 1), track_id: draft.track_id ?? "", starts_at: toLocal(draft.starts_at),
     race_type: (draft.race_type ?? "sprint") as RaceType, format: draft.format ?? "", max_entries: String(draft.max_entries ?? ""),
-    server_link: draft.server_link ?? "", status: draft.status ?? "scheduled",
+    server_link: draft.server_link ?? "", stream_url: draft.stream_url ?? "", status: draft.status ?? "scheduled",
     crew_min: String(draft.crew_min ?? 2), crew_max: String(draft.crew_max ?? 3), min_drive_pct: String(draft.min_drive_pct ?? 25),
     duration_h: draft.duration_min ? String(draft.duration_min / 60) : "",
   });
@@ -162,7 +162,7 @@ function EventEditor({ draft, tracks, onClose, onSaved }: { draft: Partial<Ev>; 
     const row = {
       season_id: draft.season_id, title: f.title.trim(), round: Number(f.round), track_id: f.track_id || null,
       starts_at: new Date(f.starts_at).toISOString(), race_type: f.race_type, format: f.format || null,
-      max_entries: f.max_entries ? Number(f.max_entries) : null, server_link: f.server_link || null, status: f.status,
+      max_entries: f.max_entries ? Number(f.max_entries) : null, server_link: f.server_link || null, stream_url: f.stream_url || null, status: f.status,
       crew_min: Number(f.crew_min), crew_max: Number(f.crew_max), min_drive_pct: Number(f.min_drive_pct),
       duration_min: f.duration_h ? Math.round(Number(f.duration_h) * 60) : null,
     };
@@ -223,6 +223,7 @@ function EventEditor({ draft, tracks, onClose, onSaved }: { draft: Partial<Ev>; 
           </Field>
         </div>
         <Field label="Ссылка на сервер Roblox (видят только допущенные)"><input className={input} placeholder="https://www.roblox.com/…" value={f.server_link} onChange={(e) => set("server_link", e.target.value)} /></Field>
+        <Field label="Трансляция (YouTube или Twitch)"><input className={input} placeholder="https://youtube.com/watch?v=… или https://twitch.tv/канал" value={f.stream_url} onChange={(e) => set("stream_url", e.target.value)} /></Field>
         {err && <p className="text-sm text-red-400">{err}</p>}
         <div className="flex gap-3">
           <button className={btn} onClick={save}>Сохранить</button>
