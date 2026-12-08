@@ -121,7 +121,7 @@ async function syncProfile(profileId: string) {
   if (!p?.discord_id) return { ok: false, reason: "not_linked" };
   const m = await discord(`/guilds/${GUILD}/members/${p.discord_id}`);
   if (m.status === 404) return { ok: false, reason: "not_in_guild" };
-  if (!m.ok) throw new Error(`member ${m.status}`);
+  if (!m.ok) throw new Error(`Discord не отдал участника: ${m.status} ${await m.text()}`);
   const member = (await m.json()) as { roles: string[]; nick: string | null };
 
   const { data: map } = await db.from("discord_role_map").select("key, role_id");
@@ -147,12 +147,18 @@ async function syncProfile(profileId: string) {
 }
 
 async function syncAll() {
-  const { data } = await db.from("profiles").select("id").not("discord_id", "is", null);
+  const { data } = await db.from("profiles").select("id, username, first_name, last_name").not("discord_id", "is", null);
   let ok = 0, skipped = 0;
+  const problems: string[] = [];
+  const why: Record<string, string> = { not_in_guild: "нет на сервере", not_linked: "Discord не привязан" };
   for (const p of data ?? []) {
-    try { const r = await syncProfile(p.id); r.ok ? ok++ : skipped++; } catch { skipped++; }
+    const who = [p.first_name, p.last_name].filter(Boolean).join(" ") || p.username;
+    try {
+      const r = await syncProfile(p.id);
+      if (r.ok) ok++; else { skipped++; problems.push(`${who}: ${why[r.reason as string] ?? r.reason}`); }
+    } catch (e) { skipped++; problems.push(`${who}: ${(e as Error).message}`); }
   }
-  return { ok, skipped };
+  return { ok, skipped, problems };
 }
 
 // ---------- Слэш-команды ----------

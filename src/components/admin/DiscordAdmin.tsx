@@ -149,7 +149,7 @@ export function BotPanel() {
         {b("status", "Проверить связь", (d) => (d.ok ? `Бот видит сервер «${d.guild}»` : `Сервер недоступен (код ${d.status})`))}
         {b("setup", "Создать роли", (d) => `Готово: создано ${d.created}, найдено готовых ${d.linked} из ${d.total}. Поднимите роль бота выше ролей лиги.`)}
         {b("register", "Зарегистрировать команды", () => "Команды /привязать, /обновить и /пилот появились на сервере")}
-        {b("sync_all", "Обновить всех", (d) => `Обновлено ${d.ok}, пропущено ${d.skipped}`)}
+        {b("sync_all", "Обновить всех", (d) => `Обновлено ${d.ok}, пропущено ${d.skipped}` + ((d.problems as string[] | undefined)?.length ? `. ${(d.problems as string[]).join("; ")}` : ""))}
       </div>
       {msg && <p className={`mt-3 text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.t}</p>}
     </div>
