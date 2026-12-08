@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { driverName } from "@/lib/name";
 
 import { useState } from "react";
@@ -25,6 +27,7 @@ export default function TeamsPage() {
   return (
     <Page>
       <PageHeader title="Команды" subtitle={data ? `${data.teams.length} команд` : undefined}>
+        <Link href="/transfers/" className="rounded-full border border-white/15 px-4 py-2 text-sm font-bold uppercase hover:bg-white/10">Трансферы</Link>
         <TeamApplicationButton />
       </PageHeader>
       {error ? <Empty>Ошибка: {error}</Empty> : !data ? <Loading /> : data.teams.length === 0 ? <Empty>Команд пока нет</Empty> : (

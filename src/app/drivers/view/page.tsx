@@ -5,6 +5,7 @@ import { driverName } from "@/lib/name";
 import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { AwardsShelf } from "@/components/AwardsShelf";
 import { supabase, ROLE_LABELS, ROLE_ORDER, type Profile } from "@/lib/supabase";
 import type { RaceEvent, Result, Team } from "@/lib/types";
 import { computeStats } from "@/lib/stats";
@@ -107,6 +108,8 @@ function DriverView() {
           </div>
         </div>
       </div>
+
+      <AwardsShelf profileId={p.id} />
 
       {(p.traits?.length || p.personality || p.past_results?.length) ? (
         <div className="mt-14 grid gap-8 lg:grid-cols-2">

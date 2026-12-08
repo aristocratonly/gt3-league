@@ -1,5 +1,7 @@
 "use client";
 
+import { TransferBanner } from "@/components/TransferBanner";
+
 import Link from "next/link";
 import { useState } from "react";
 import { supabase, type Profile } from "@/lib/supabase";
@@ -36,6 +38,7 @@ export function RosterTab({ ctx }: { ctx: TeamCtx }) {
 
   return (
     <>
+      <TransferBanner link />
       {!canEdit && <ReadOnlyNote />}
       {err && <p className="mb-4 text-sm text-red-400">{err}</p>}
 
