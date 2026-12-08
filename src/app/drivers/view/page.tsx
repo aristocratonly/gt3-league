@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { AwardsShelf } from "@/components/AwardsShelf";
+import { DriverSafety } from "@/components/SafetyRating";
 import { supabase, ROLE_LABELS, ROLE_ORDER, type Profile } from "@/lib/supabase";
 import type { RaceEvent, Result, Team } from "@/lib/types";
 import { computeStats } from "@/lib/stats";
@@ -110,6 +111,8 @@ function DriverView() {
       </div>
 
       <AwardsShelf profileId={p.id} />
+
+      <DriverSafety profileId={p.id} sr={Number(p.safety_rating)} license={p.license} starts={results.filter((r) => r.status !== "dns").length} />
 
       {(p.traits?.length || p.personality || p.past_results?.length) ? (
         <div className="mt-14 grid gap-8 lg:grid-cols-2">

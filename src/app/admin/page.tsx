@@ -1,5 +1,6 @@
 "use client";
 
+import { AuditLog } from "@/components/admin/AuditLog";
 import { DriversAdmin } from "@/components/admin/DriversAdmin";
 import { TeamsAdmin } from "@/components/admin/TeamsAdmin";
 import { LicenseRequestsAdmin } from "@/components/admin/LicenseRequestsAdmin";
@@ -34,6 +35,7 @@ export default function AdminPage() {
         { key: "rules", label: "Регламент", roles: ["admin"], render: () => <RulesAdmin /> },
         { key: "news", label: "Новости", roles: ["admin"], render: () => <NewsAdmin /> },
         { key: "discord", label: "Discord", roles: ["admin"], render: () => <DiscordAdmin /> },
+        { key: "log", label: "Журнал", roles: ["admin"], render: () => <AuditLog /> },
         { key: "broadcast", label: "Объявления", roles: ["admin"], render: () => <BroadcastAdmin /> },
       ]}
     />

@@ -7,6 +7,7 @@ import { driverName } from "@/lib/name";
 import type { RaceEvent, Result, Season, Team } from "@/lib/types";
 import { must, useQuery } from "@/lib/useQuery";
 import { Empty, Loading, Page, PageHeader } from "@/components/ui";
+import { TeamSafetyTable } from "@/components/SafetyRating";
 
 // Категориальная палитра (тёмная тема), фиксированный порядок
 const SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b"];
@@ -155,6 +156,7 @@ export default function StatsPage() {
           <p className="text-sm text-white/40">Полные таблицы очков — на странице <Link href="/standings/" className="text-red-500 hover:underline">«Таблицы»</Link>, а лучшие предсказатели подиума — в <Link href="/predictions/" className="text-red-500 hover:underline">таблице прогнозов</Link>.</p>
         </div>
       )}
+      <TeamSafetyTable />
     </Page>
   );
 }

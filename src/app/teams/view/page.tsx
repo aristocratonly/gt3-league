@@ -5,6 +5,7 @@ import { driverName } from "@/lib/name";
 import Link from "next/link";
 import { TeamEmblem } from "@/components/TeamEmblem";
 import { TeamFinanceBlock } from "@/components/TeamFinanceBlock";
+import { TeamSafetyBlock } from "@/components/SafetyRating";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase, type Profile } from "@/lib/supabase";
@@ -124,6 +125,7 @@ function TeamView() {
           </table>
         )}
         <TeamFinanceBlock teamId={t.id} />
+        <TeamSafetyBlock teamId={t.id} />
       </Page>
     </>
   );

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Автодеплой: GitHub не запускает сборку по push для этого репозитория,
+# поэтому после отправки main сами запускаем workflow «Deploy to GitHub Pages».
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && command -v gh >/dev/null 2>&1; then
+    ( sleep 10; gh workflow run deploy.yml -R aristocratonly/gt3-league --ref main >/dev/null 2>&1 ) &
+    echo "Автодеплой: выкладка сайта запустится через 10 секунд"
+  fi
+done
+exit 0
