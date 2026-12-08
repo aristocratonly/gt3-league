@@ -52,7 +52,7 @@ function PanelInner({ title, subtitle, roles, tabs, header, note }: {
     <Page>
       <PageHeader title={title} subtitle={subtitle}>{header}</PageHeader>
       <div className="grid gap-8 lg:grid-cols-[14rem_1fr]">
-        <nav className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
+        <nav className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
           {allowed.map((t) => (
             <button key={t.key} onClick={() => setTab(t.key)}
               className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm font-bold uppercase transition ${active?.key === t.key ? "bg-red-600 shadow-lg shadow-red-600/20" : "text-white/70 hover:bg-white/5"}`}>

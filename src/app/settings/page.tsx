@@ -51,7 +51,7 @@ function SettingsPage() {
     <Page>
       <PageHeader title="Настройки" subtitle="Профиль, карточка, лицензия и уведомления" />
       <div className="grid gap-8 lg:grid-cols-[15rem_1fr]">
-        <nav className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:px-0">
+        <nav className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:px-0">
           {TABS.map((t) => (
             <button key={t.key} onClick={() => router.replace(`${pathname}?tab=${t.key}`, { scroll: false })}
               className={`flex shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-4 py-3 text-left text-sm font-bold transition ${tab === t.key ? "bg-white/10 text-white" : "text-white/60 hover:bg-white/5 hover:text-white"}`}>
