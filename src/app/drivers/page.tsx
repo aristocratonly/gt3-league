@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { driverName } from "@/lib/name";
 
 import { useMemo, useState } from "react";
@@ -56,7 +57,9 @@ export default function DriversPage() {
 
   return (
     <Page>
-      <PageHeader title="Пилоты" subtitle={data ? `${data.profiles.length} с действующим контрактом` : undefined} />
+      <PageHeader title="Пилоты" subtitle={data ? `${data.profiles.length} с действующим контрактом` : undefined}>
+        <Link href="/drivers/compare/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">⇄ Сравнить пилотов</Link>
+      </PageHeader>
       <div className="mb-8 flex flex-wrap gap-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по нику или номеру" className={`${sel} w-72`} />
         <select value={lic} onChange={(e) => setLic(e.target.value as License | "all")} className={sel}>

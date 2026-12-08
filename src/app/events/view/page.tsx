@@ -132,6 +132,45 @@ function EventView() {
       </div>
 
       <Page>
+        {/* До старта: где я сейчас */}
+        {open && me && ev.race_type !== "endurance" && (
+          <div className="mb-8 grid gap-2 sm:grid-cols-3">
+            {[
+              ["Запись", registered, registered ? "Вы записаны" : "Нажмите «Записаться»"],
+              ["Допуск", myEntry?.status === "confirmed", myEntry?.status === "confirmed" ? "Директор гонки допустил вас" : myEntry?.status === "rejected" ? "Заявка отклонена" : "Ждём решения директора гонки"],
+              ["Сервер", myEntry?.status === "confirmed" && !!ev.server_link, myEntry?.status === "confirmed" ? (ev.server_link ? "Ссылка открыта · напомним за час" : "Ссылку добавят ближе к старту") : "Откроется после допуска"],
+            ].map(([t, ok, d], i) => (
+              <div key={t as string} className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${ok ? "border-emerald-500/30 bg-emerald-500/5" : "border-white/10 bg-white/[0.03]"}`}>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-black ${ok ? "bg-emerald-500 text-black" : "bg-white/10"}`}>{ok ? "✓" : i + 1}</span>
+                <span><span className="block text-sm font-bold">{t as string}</span><span className="block text-xs text-white/50">{d as string}</span></span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* После гонки: подиум */}
+        {hasResults && finishers.filter((r) => r.status === "finished").length >= 1 && (
+          <div className="mb-10 grid grid-cols-3 items-end gap-3 sm:mx-auto sm:max-w-2xl">
+            {[1, 0, 2].map((idx) => {
+              const r = finishers.filter((x) => x.status === "finished")[idx];
+              if (!r) return <div key={idx} />;
+              const h = ["h-36", "h-28", "h-20"][idx];
+              const c = ["from-yellow-500/40 ring-yellow-400/50", "from-zinc-300/30 ring-zinc-300/40", "from-amber-700/40 ring-amber-600/40"][idx];
+              return (
+                <Link key={r.id} href={`/drivers/view/?id=${r.profile_id}`} className="group flex flex-col items-center text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.profiles.avatar_url ?? undefined} alt="" className={`mb-2 rounded-full bg-white/10 transition group-hover:scale-105 ${idx === 0 ? "h-24 w-24" : "h-16 w-16"}`} />
+                  <div className="truncate text-sm font-black uppercase italic">{driverName(r.profiles)}</div>
+                  <div className="mb-2 text-xs text-white/45">{teams.get(r.team_id ?? "")?.name ?? ""} · {Number(r.points)} очк.</div>
+                  <div className={`flex w-full items-start justify-center rounded-t-xl bg-gradient-to-b to-transparent pt-3 ring-1 ${c} ${h}`}>
+                    <span className="text-4xl font-black italic">{idx + 1}</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
         {ev.race_type === "endurance" && <EnduranceEntries eventId={ev.id} />}
         <div className="mb-6 flex gap-2">
           {hasResults && (["results", "grid"] as const).map((t) => (

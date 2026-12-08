@@ -14,6 +14,8 @@ import { useAuth } from "@/components/AuthProvider";
 import { startRobloxLogin } from "@/lib/roblox-auth";
 import { Countdown } from "@/components/Countdown";
 import { DriverCard } from "@/components/DriverCard";
+import { NewsCard } from "@/components/NewsCard";
+import type { News } from "@/lib/news";
 
 const display = Unbounded({ subsets: ["latin", "cyrillic"], weight: ["500", "800"] });
 const CarScene = dynamic(() => import("@/components/hero/CarScene"), { ssr: false });
@@ -188,6 +190,9 @@ export default function Home() {
         </ol>
       </section>
 
+      {/* ===== Новости ===== */}
+      <LatestNews font={display.className} />
+
       {/* ===== Лидеры ===== */}
       {!!data?.leaders.length && (
         <section className="border-t border-white/10 bg-[#0f1113]">
@@ -221,5 +226,22 @@ export default function Home() {
         </div>
       </footer>
     </main>
+  );
+}
+
+function LatestNews({ font }: { font: string }) {
+  const { data } = useQuery(async () =>
+    must(supabase.from("news").select("*").order("published_at", { ascending: false }).limit(3)) as Promise<News[]>);
+  if (!data?.length) return null;
+  return (
+    <section className="border-t border-white/10">
+      <div className="mx-auto max-w-7xl px-6 py-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className={`${font} text-4xl font-extrabold tracking-tight`}>Новости</h2>
+          <Link href="/news/" className="text-[#b9bec6] underline-offset-4 hover:text-white hover:underline">Все новости</Link>
+        </div>
+        <div className="mt-12 grid gap-5 md:grid-cols-3">{data.map((n) => <NewsCard key={n.id} n={n} />)}</div>
+      </div>
+    </section>
   );
 }

@@ -16,6 +16,8 @@ const NAV = [
   { href: "/drivers/", label: "Пилоты" },
   { href: "/teams/", label: "Команды" },
   { href: "/tracks/", label: "Трассы" },
+  { href: "/news/", label: "Новости" },
+  { href: "/rules/", label: "Регламент" },
 ];
 
 /** Быстрые ссылки в рабочие разделы — сразу на нужную вкладку, без лишних кликов. */
@@ -25,6 +27,7 @@ const STAFF: { href: string; label: string; icon: string; roles: Role[] }[] = [
   { href: "/steward/?tab=protests", label: "Протесты", icon: "⚖️", roles: ["steward", "admin"] },
   { href: "/admin/?tab=calendar", label: "Календарь и этапы", icon: "📅", roles: ["admin"] },
   { href: "/admin/?tab=drivers", label: "Пилоты", icon: "👤", roles: ["admin", "moderator"] },
+  { href: "/admin/?tab=rules", label: "Регламент", icon: "📘", roles: ["admin"] },
   { href: "/admin/", label: "Вся админка", icon: "⚙️", roles: ["admin", "moderator"] },
 ];
 

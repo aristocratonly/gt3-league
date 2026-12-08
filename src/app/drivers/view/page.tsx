@@ -51,6 +51,9 @@ function DriverView() {
               <h1 className="text-5xl font-black italic uppercase">{driverName(p)}</h1>
               <p className="mt-1 text-white/50">@{p.username}</p>
             </div>
+            {me && me.id !== p.id && (
+              <Link href={`/drivers/compare/?a=${me.id}&b=${p.id}`} className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">⇄ Сравнить со мной</Link>
+            )}
             {me?.id === p.id && (
               <Link href="/settings/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">✎ Редактировать</Link>
             )}

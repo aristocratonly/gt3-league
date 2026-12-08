@@ -157,7 +157,7 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
       });
       const { error } = await supabase.from("results").upsert(payload, { onConflict: "event_id,profile_id" });
       if (error) throw new Error(error.message);
-      if (finish) await rpc("publish_event_results", { ev: ev.id, finish: true });
+      if (finish) await rpc("publish_event_results_with_recap", { ev: ev.id, finish: true });
       else await rpc("recalc_event_points", { ev: ev.id });
       setMsg({ ok: true, t: finish ? `Готово: начислено ${payload.length} пилотам, уведомления отправлены` : "Черновик сохранён" });
       reload(); onDone();
@@ -267,7 +267,7 @@ function CrewResults({ ev, season, onDone }: { ev: RaceEvent; season: Season | n
         const drv = Object.entries(r.drivers).map(([pid, min]) => ({ crew_result_id: saved.id, profile_id: pid, drive_time_ms: min ? Number(min) * 60000 : null }));
         if (drv.length) { const { error: e2 } = await supabase.from("crew_result_drivers").upsert(drv, { onConflict: "crew_result_id,profile_id" }); if (e2) throw new Error(e2.message); }
       }
-      if (finish) await rpc("publish_event_results", { ev: ev.id, finish: true });
+      if (finish) await rpc("publish_event_results_with_recap", { ev: ev.id, finish: true });
       else await rpc("recalc_event_points", { ev: ev.id });
       setMsg({ ok: true, t: finish ? "Готово: очки начислены, уведомления отправлены" : "Черновик сохранён" });
       reload(); onDone();

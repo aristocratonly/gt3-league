@@ -91,6 +91,7 @@ export default function StandingsPage() {
   return (
     <Page>
       <PageHeader title="Таблицы">
+        <Link href="/seasons/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">Архив сезонов</Link>
         {base.data && base.data.seasons.length > 1 && tab !== "rating" && (
           <select value={seasonId ?? ""} onChange={(e) => setSeasonId(e.target.value)} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">
             {base.data.seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
