@@ -99,13 +99,13 @@ export default function StandingsPage() {
         )}
       </PageHeader>
 
-      <div className="mb-6 flex gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         {([["drivers", "Личный зачёт"], ["teams", "Командный зачёт"], ["rating", "Рейтинг пилотов"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`rounded px-4 py-2 text-sm font-bold uppercase ${tab === k ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>{l}</button>
+            className={`rounded px-3 py-2 text-xs font-bold uppercase sm:px-4 sm:text-sm ${tab === k ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>{l}</button>
         ))}
         {tab !== "rating" && (
-          <div className="ml-auto flex gap-1 rounded-lg bg-white/5 p-1">
+          <div className="flex gap-1 rounded-lg bg-white/5 p-1 sm:ml-auto">
             {([["all", "Общий"], ["sprint", "Спринт"], ["endurance", "Выносливость"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => setKind(k)} className={`rounded px-3 py-1 text-xs font-bold uppercase ${kind === k ? (k === "endurance" ? "bg-sky-400 text-black" : k === "sprint" ? "bg-red-600" : "bg-white text-black") : "text-white/60 hover:text-white"}`}>{l}</button>
             ))}
@@ -116,7 +116,7 @@ export default function StandingsPage() {
       {err ? <Empty>Ошибка: {err}</Empty> : !tables ? <Loading /> : (
         <div className="overflow-x-auto">
           {tab === "drivers" && (tables.driverRows.length === 0 ? <Empty>В этом сезоне ещё нет результатов</Empty> : (
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto"><table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-white/40">
                 <tr>
                   <th className="w-12 py-2">#</th><th>Пилот</th><th>Команда</th>
@@ -154,11 +154,11 @@ export default function StandingsPage() {
                   );
                 })}
               </tbody>
-            </table>
+            </table></div>
           ))}
 
           {tab === "teams" && (tables.teamRows.length === 0 ? <Empty>Команд пока нет</Empty> : (
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto"><table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-white/40">
                 <tr>
                   <th className="w-12 py-2">#</th><th>Команда</th>
@@ -182,11 +182,11 @@ export default function StandingsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           ))}
 
           {tab === "rating" && (
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto"><table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-white/40">
                 <tr><th className="w-12 py-2">#</th><th>Пилот</th><th>Лицензия</th><th>Safety Rating</th><th className="text-right">Рейтинг</th></tr>
               </thead>
@@ -209,7 +209,7 @@ export default function StandingsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           )}
         </div>
       )}

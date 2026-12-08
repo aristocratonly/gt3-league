@@ -35,7 +35,7 @@ export function DriversAdmin() {
   return (
     <>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск" className={`${input} mb-4 max-w-sm`} />
-      <table className="w-full text-sm">
+      <div className="overflow-x-auto"><table className="w-full text-sm">
         <thead className="text-left text-xs uppercase text-white/40">
           <tr><th className="py-2">Пилот</th><th>№</th><th>Лицензия</th><th>Роли</th><th>Команда</th><th>SR</th><th>Рейтинг</th><th></th></tr>
         </thead>
@@ -62,7 +62,7 @@ export function DriversAdmin() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       {editing && <DriverEditor p={editing} teams={data.teams} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); reload(); }} />}
     </>
   );

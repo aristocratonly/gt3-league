@@ -169,7 +169,7 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
 
   return (
     <>
-      <table className="w-full text-sm">
+      <div className="overflow-x-auto"><table className="w-full text-sm">
         <thead className="text-left text-[11px] uppercase text-white/40">
           <tr><th className="w-14" /><th className="py-2">Пилот</th><th className="w-16">Место</th><th className="w-16">Старт</th><th className="w-32">Статус</th><th className="w-16">Круги</th><th className="w-32">Время гонки</th><th className="w-28">Лучший круг</th><th className="w-16">Инц.</th><th className="w-14 text-right">Очки</th><th className="w-14 text-right">SR</th><th className="w-16 text-right">Рейт.</th></tr>
         </thead>
@@ -204,7 +204,7 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
             );
           })}
         </tbody>
-      </table>
+      </table></div>
       <p className="mt-2 text-xs text-white/40">Очки, SR и рейтинг — предпросмотр; начислятся при публикации. Штрафы стюардов учитываются автоматически.</p>
       <SaveBar ev={ev} busy={busy} msg={msg} onSave={save} tools={tools} />
     </>

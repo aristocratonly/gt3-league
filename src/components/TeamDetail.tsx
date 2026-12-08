@@ -100,7 +100,7 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
             <section className="imf-fade-up" style={{ animationDelay: ".65s" }}>
               <h3 className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: c1 }}>Результаты{data?.season ? ` · ${data.season.name}` : ""}</h3>
               {!data ? <p className="text-white/40">Загрузка…</p> : byEvent.length === 0 ? <p className="text-white/40">В этом сезоне команда ещё не набирала очков</p> : (
-                <table className="w-full text-sm">
+                <div className="overflow-x-auto"><table className="w-full text-sm">
                   <tbody>
                     {byEvent.map(({ ev, best, pts }) => (
                       <tr key={ev.id} className="border-t border-white/5">
@@ -112,7 +112,7 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </table></div>
               )}
             </section>
           </div>

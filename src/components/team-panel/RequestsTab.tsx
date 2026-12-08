@@ -60,7 +60,7 @@ export function RequestsTab({ ctx }: { ctx: TeamCtx }) {
 
       <Section title="История">
         {history.length === 0 ? <Empty>Пока пусто</Empty> : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-white/40"><tr><th className="py-2">Дата</th><th>Пилот</th><th>Тип</th><th>Итог</th></tr></thead>
             <tbody>
               {history.map((r) => (
@@ -72,7 +72,7 @@ export function RequestsTab({ ctx }: { ctx: TeamCtx }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </Section>
     </>

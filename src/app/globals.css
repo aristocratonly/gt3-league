@@ -31,3 +31,11 @@ html { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .imf-backdrop, .imf-rise, .imf-sweep, .imf-draw, .imf-pop, .imf-fade-up { animation: none; }
 }
+
+/* Телефоны: крупные заголовки не вылезают за край, длинные слова переносятся */
+@media (max-width: 640px) {
+  h1.text-5xl, h1.text-6xl { font-size: 2.25rem; line-height: 1.05; }
+  h1.text-7xl, h1.text-8xl { font-size: 2.75rem; line-height: 1.05; }
+  h1, h2 { overflow-wrap: anywhere; }
+  table { font-size: 0.8125rem; }
+}

@@ -44,7 +44,7 @@ export default function PredictionsPage() {
         Прогнозы других участников открываются в момент старта.
       </p>
       {!q.data ? <Loading /> : rows.length === 0 ? <Empty>В этом сезоне ещё не подведено ни одного прогноза</Empty> : (
-        <table className="w-full max-w-3xl text-sm">
+        <div className="overflow-x-auto"><table className="w-full max-w-3xl text-sm">
           <thead className="text-left text-xs uppercase text-white/40">
             <tr><th className="w-12 py-2">#</th><th>Участник</th><th className="text-right">Прогнозов</th><th className="text-right">Точных мест</th><th className="text-right">Очки</th></tr>
           </thead>
@@ -68,7 +68,7 @@ export default function PredictionsPage() {
               );
             })}
           </tbody>
-        </table>
+        </table></div>
       )}
     </Page>
   );

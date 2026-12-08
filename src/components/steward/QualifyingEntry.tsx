@@ -70,7 +70,7 @@ function Grid({ ev, onDone }: { ev: RaceEvent & { quali_published_at?: string | 
   return (
     <div className="max-w-2xl">
       <p className="mb-4 text-sm text-white/55">Впишите лучшее время круга каждого пилота (м:сс.ммм). Порядок решётки сайт выстроит сам, пилоты без времени встанут в конец. При вводе результатов стартовые позиции подставятся автоматически.</p>
-      <table className="w-full text-sm">
+      <div className="overflow-x-auto"><table className="w-full text-sm">
         <thead className="text-left text-xs uppercase text-white/40"><tr><th className="w-12 py-2">Поз.</th><th>Пилот</th><th>Круг</th><th className="text-right">Отставание</th></tr></thead>
         <tbody>
           {ranked.map((p, i) => {
@@ -85,7 +85,7 @@ function Grid({ ev, onDone }: { ev: RaceEvent & { quali_published_at?: string | 
             );
           })}
         </tbody>
-      </table>
+      </table></div>
       <div className="mt-5 flex items-center gap-3">
         <button className={btn} disabled={busy} onClick={save}>{ev.quali_published_at ? "Обновить решётку" : "Опубликовать квалификацию"}</button>
         {msg && <span className={`text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.t}</span>}

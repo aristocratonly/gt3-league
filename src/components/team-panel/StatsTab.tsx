@@ -82,7 +82,7 @@ export function StatsTab({ ctx }: { ctx: TeamCtx }) {
       </div>
       <Section title="Пилоты">
         {byDriver.length === 0 ? <Empty>Результатов пока нет</Empty> : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-white/40">
               <tr><th className="py-2">Пилот</th><th className="text-right">Старты</th><th className="text-right">Победы</th><th className="text-right">Подиумы</th><th className="text-right">Сходы</th><th className="text-right">Ср. финиш</th><th className="text-right">Очки</th></tr>
             </thead>
@@ -95,7 +95,7 @@ export function StatsTab({ ctx }: { ctx: TeamCtx }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </Section>
     </>
@@ -122,7 +122,7 @@ export function ResultsTab({ ctx }: { ctx: TeamCtx }) {
   if (!events.length) return <Empty>Команда ещё не выступала в этом сезоне</Empty>;
 
   return (
-    <table className="w-full text-sm">
+    <div className="overflow-x-auto"><table className="w-full text-sm">
       <thead className="text-left text-xs uppercase text-white/40">
         <tr><th className="py-2">Дата</th><th>Тип</th><th>Этап</th><th>Лучший финиш</th><th className="text-right">Очки</th></tr>
       </thead>
@@ -141,7 +141,7 @@ export function ResultsTab({ ctx }: { ctx: TeamCtx }) {
           );
         })}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 
@@ -170,7 +170,7 @@ export function ConstructorsTab({ ctx }: { ctx: TeamCtx }) {
         <FilterTabs value={f} onChange={setF} />
       </div>
       {rows.length === 0 ? <Empty>Очков пока нет</Empty> : (
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead className="text-left text-xs uppercase text-white/40">
             <tr><th className="py-2 w-10">#</th><th>Команда</th><th className="text-right">Спринт</th><th className="text-right">Выносливость</th><th className="text-right">Победы</th><th className="text-right">Очки</th></tr>
           </thead>
@@ -189,7 +189,7 @@ export function ConstructorsTab({ ctx }: { ctx: TeamCtx }) {
               );
             })}
           </tbody>
-        </table>
+        </table></div>
       )}
     </>
   );

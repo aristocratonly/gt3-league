@@ -197,7 +197,7 @@ function EventView() {
         </div>
 
         {activeTab === "results" && (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-white/40">
               <tr><th className="w-12 py-2">Поз</th><th>Пилот</th><th>Круги</th><th>Время / отрыв</th><th>Лучший круг</th><th>Старт</th><th>Инц.</th><th className="text-right">Очки</th></tr>
             </thead>
@@ -219,7 +219,7 @@ function EventView() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
 
         {activeTab === "grid" && (

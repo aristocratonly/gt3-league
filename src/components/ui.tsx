@@ -22,9 +22,9 @@ export function LicenseBadge({ license }: { license: License }) {
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4 border-b border-white/10 pb-6">
-      <div>
-        <h1 className="text-5xl font-black italic uppercase tracking-tight">{title}</h1>
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="min-w-0">
+        <h1 className="break-words text-4xl font-black italic uppercase tracking-tight sm:text-5xl">{title}</h1>
         {subtitle && <p className="mt-2 text-white/50">{subtitle}</p>}
       </div>
       {children}
@@ -41,7 +41,7 @@ export function Empty({ children }: { children: React.ReactNode }) {
 }
 
 export function Page({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10">{children}</main>;
+  return <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">{children}</main>;
 }
 
 export function TeamDot({ color }: { color?: string | null }) {

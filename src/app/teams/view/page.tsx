@@ -76,13 +76,13 @@ function TeamView() {
     <>
       <div className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 opacity-30" style={{ background: `linear-gradient(120deg, ${t.color_primary}, transparent 60%)` }} />
-        <div className="relative mx-auto flex max-w-7xl items-center gap-6 px-6 py-12">
-          <TeamEmblem team={t} size={96} className="shrink-0" />
-          <div>
-            <h1 className="text-5xl font-black italic uppercase">{t.name}</h1>
+        <div className="relative mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-8 sm:gap-6 sm:px-6 sm:py-12">
+          <TeamEmblem team={t} size={96} className="h-16 w-16 shrink-0 sm:h-24 sm:w-24" />
+          <div className="min-w-0">
+            <h1 className="break-words text-3xl font-black italic uppercase sm:text-5xl">{t.name}</h1>
             <p className="mt-1 text-white/60">{t.car_brand ?? "Марка не указана"}{manager && <> · Владелец: <Link href={`/drivers/view/?id=${manager.id}`} className="underline">{driverName(manager)}</Link></>}</p>
           </div>
-          <div className="ml-auto flex gap-8 text-right">
+          <div className="flex w-full gap-8 sm:ml-auto sm:w-auto sm:text-right">
             <div><div className="text-4xl font-black">{points}</div><div className="text-xs uppercase text-white/50">очков</div></div>
             <div><div className="text-4xl font-black">{wins}</div><div className="text-xs uppercase text-white/50">побед</div></div>
             <div><div className="text-4xl font-black">{roster.length}</div><div className="text-xs uppercase text-white/50">пилотов</div></div>
@@ -109,7 +109,7 @@ function TeamView() {
 
         <h2 className="mt-14 mb-4 text-2xl font-black italic uppercase">Результаты</h2>
         {events.length === 0 ? <Empty>Команда ещё не набирала очков</Empty> : (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto"><table className="w-full text-sm">
             <thead className="text-left text-xs uppercase text-white/40">
               <tr><th className="py-2">Дата</th><th>Этап</th><th>Лучший финиш</th><th className="text-right">Очки</th></tr>
             </thead>
@@ -123,7 +123,7 @@ function TeamView() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
         <TeamFinanceBlock teamId={t.id} />
         <TeamSafetyBlock teamId={t.id} />

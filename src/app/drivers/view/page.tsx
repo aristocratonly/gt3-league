@@ -145,7 +145,7 @@ function DriverView() {
 
       <h2 className="mt-14 mb-4 text-2xl font-black italic uppercase">История гонок</h2>
       {history.length === 0 ? <Empty>Пилот ещё не стартовал</Empty> : (
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead className="text-left text-xs uppercase text-white/40">
             <tr><th className="py-2">Дата</th><th>Этап</th><th>Старт</th><th>Финиш</th><th>Лучший круг</th><th>Инц.</th><th className="text-right">Очки</th></tr>
           </thead>
@@ -162,7 +162,7 @@ function DriverView() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </Page>
   );

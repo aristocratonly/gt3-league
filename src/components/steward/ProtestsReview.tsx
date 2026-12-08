@@ -152,7 +152,7 @@ export function PenaltiesList() {
         <p className="text-xs text-white/40">Штраф применяется сразу: время добавляется к гонке, очки и Safety Rating списываются, дисквалификация обнуляет результат. Места после штрафа временем поправьте во вкладке «Результаты».</p>
       </div>
       {data.pens.length === 0 ? <Empty>Штрафов пока нет</Empty> : (
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto"><table className="w-full text-sm">
           <thead className="text-left text-xs uppercase text-white/40"><tr><th className="py-2">Дата</th><th>Этап</th><th>Пилот</th><th>Штраф</th><th>Причина</th></tr></thead>
           <tbody>
             {data.pens.map((p) => (
@@ -165,7 +165,7 @@ export function PenaltiesList() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </>
   );
