@@ -3,6 +3,7 @@
 import { driverName } from "@/lib/name";
 
 import Link from "next/link";
+import { TeamEmblem } from "@/components/TeamEmblem";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase, type Profile } from "@/lib/supabase";
@@ -73,10 +74,7 @@ function TeamView() {
       <div className="relative overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 opacity-30" style={{ background: `linear-gradient(120deg, ${t.color_primary}, transparent 60%)` }} />
         <div className="relative mx-auto flex max-w-7xl items-center gap-6 px-6 py-12">
-          {t.logo_url
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={t.logo_url} alt="" className="h-24 w-24 rounded-xl object-contain" />
-            : <div className="flex h-24 w-24 items-center justify-center rounded-xl text-3xl font-black" style={{ background: t.color_primary }}>{(t.short_name ?? t.name).slice(0, 3).toUpperCase()}</div>}
+          <TeamEmblem team={t} size={96} className="shrink-0" />
           <div>
             <h1 className="text-5xl font-black italic uppercase">{t.name}</h1>
             <p className="mt-1 text-white/60">{t.car_brand ?? "Марка не указана"}{manager && <> · Владелец: <Link href={`/drivers/view/?id=${manager.id}`} className="underline">{driverName(manager)}</Link></>}</p>
