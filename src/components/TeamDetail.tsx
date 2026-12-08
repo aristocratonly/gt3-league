@@ -10,6 +10,7 @@ import { must, useQuery } from "@/lib/useQuery";
 import { LicenseBadge } from "@/components/ui";
 import { RaceTypeBadge } from "@/components/panel/PanelShell";
 import { TeamEmblem } from "./TeamEmblem";
+import { eur } from "@/lib/economy";
 
 interface PointRow { event_id: string; race_type: "sprint" | "endurance"; points: number; finish_position: number | null; profile_id: string }
 
@@ -74,6 +75,7 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
                 <div><div className="text-3xl font-black">{data?.place ? `P${data.place}` : "—"}</div><div className="text-[10px] uppercase text-white/40">кубок конструкторов</div></div>
                 <div><div className="text-3xl font-black">{data?.row?.wins ?? 0}</div><div className="text-[10px] uppercase text-white/40">побед</div></div>
                 <div><div className="text-3xl font-black">{data?.roster.length ?? 0}</div><div className="text-[10px] uppercase text-white/40">пилотов</div></div>
+                <BudgetStat teamId={team.id} seasonId={data?.season?.id} />
               </div>
             </div>
           </div>
@@ -153,4 +155,14 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
       </div>
     </div>
   );
+}
+
+function BudgetStat({ teamId, seasonId }: { teamId: string; seasonId?: string }) {
+  const { data } = useQuery(async () => {
+    if (!seasonId) return null;
+    const { data } = await supabase.from("team_balances").select("balance").eq("team_id", teamId).eq("season_id", seasonId).maybeSingle();
+    return data ? Number((data as { balance: number }).balance) : null;
+  }, [teamId, seasonId]);
+  if (data == null) return null;
+  return <div><div className={`text-3xl font-black ${data < 0 ? "text-red-400" : "text-emerald-400"}`}>{eur(data)}</div><div className="text-[10px] uppercase text-white/40">бюджет</div></div>;
 }
