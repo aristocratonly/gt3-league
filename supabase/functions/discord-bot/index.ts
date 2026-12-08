@@ -132,14 +132,14 @@ async function syncProfile(profileId: string) {
 
   const sameRoles = roles.length === member.roles.length && roles.every((r) => member.roles.includes(r));
   if (!sameRoles) {
-    const r = await discord(`/guilds/${GUILD}/members/${p.discord_id}`, { method: "PATCH", body: JSON.stringify({ roles }), headers: { "X-Audit-Log-Reason": "IMF: роли по данным сайта" } });
+    const r = await discord(`/guilds/${GUILD}/members/${p.discord_id}`, { method: "PATCH", body: JSON.stringify({ roles }), headers: { "X-Audit-Log-Reason": encodeURIComponent("IMF: роли по данным сайта") } });
     if (!r.ok) throw new Error(`Не удалось выдать роли: ${r.status} ${await r.text()}. Поднимите роль бота выше ролей лиги.`);
   }
   const nick = fullName(p as Profile).slice(0, 32);
   let nickOk = true;
   if (p.onboarded && member.nick !== nick) {
     // владельцу сервера Discord ник поменять не даёт — это не ошибка
-    const r = await discord(`/guilds/${GUILD}/members/${p.discord_id}`, { method: "PATCH", body: JSON.stringify({ nick }), headers: { "X-Audit-Log-Reason": "IMF: имя пилота" } });
+    const r = await discord(`/guilds/${GUILD}/members/${p.discord_id}`, { method: "PATCH", body: JSON.stringify({ nick }), headers: { "X-Audit-Log-Reason": encodeURIComponent("IMF: имя пилота") } });
     nickOk = r.ok;
   }
   await db.from("profiles").update({ discord_synced_at: new Date().toISOString() }).eq("id", p.id);
