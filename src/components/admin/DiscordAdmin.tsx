@@ -15,6 +15,7 @@ const KINDS: { kind: string; channel: string; what: string }[] = [
   { kind: "stewards", channel: "#решения-стюардов", what: "Штрафы и решения по протестам" },
   { kind: "transfers", channel: "#трансферы", what: "Контракты, уходы и трансферные окна" },
   { kind: "licenses", channel: "#лицензии", what: "Повышение и понижение лицензии пилота" },
+  { kind: "press", channel: "#пресс-релизы", what: "Пресс-релизы команд" },
   { kind: "info", channel: "#информация", what: "Оформление канала о лиге — публикуется кнопкой ниже" },
 ];
 const valid = (u: string) => !u || /^https:\/\/(?:\w+\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(u.trim());
