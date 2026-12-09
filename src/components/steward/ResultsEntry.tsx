@@ -122,7 +122,7 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
     const init: Record<string, Row> = {};
     for (const p of people.values()) init[p.id] = { ...emptyRow, grid: qpos.has(p.id) ? String(qpos.get(p.id)) : "" };
     for (const r of results as Result[]) init[r.profile_id] = {
-      pos: r.finish_position ? String(r.finish_position) : "", grid: r.grid_position ? String(r.grid_position) : qpos.has(r.profile_id) ? String(qpos.get(r.profile_id)) : "", status: r.status,
+      pos: r.finish_position ? String(r.finish_position) : "", grid: qpos.has(r.profile_id) ? String(qpos.get(r.profile_id)) : r.grid_position ? String(r.grid_position) : "", status: r.status,   // квалификация главнее сохранённого старта
       laps: r.laps != null ? String(r.laps) : "", total: showTime(r.total_time_ms), best: showTime(r.best_lap_ms), inc: String(r.incidents ?? 0),
     };
     setRows(init);
