@@ -4,18 +4,20 @@
 // table:  all | seasons | drivers | teams | calendar | results | standings | news | press   (по умолчанию all)
 // season: current (по умолчанию) | номер сезона по порядку (1, 2, 3…) | id сезона (uuid)
 // round:  номер этапа — только для calendar и results
-// limit, offset: пагинация news и press (limit 1–100, по умолчанию 20)
+// limit, offset: пагинация одного раздела. news и press: limit 1–100, по умолчанию 20.
+//                drivers, teams, calendar, results, standings: limit 1–500, без limit — весь список.
 //
 // Типы постоянны: каждый раздел всегда массив. Время в миллисекундах (…_ms), даты в ISO 8601 (UTC).
-// Загружается только то, что нужно запрошенному разделу. Ответы кэшируются на сервере на 60 секунд,
-// отдаются с ETag: повторный запрос с If-None-Match получает 304 без тела.
+// Загружается только то, что нужно запрошенному разделу; round и пагинация этапов сужают выборку в самой базе.
+// Ответы кэшируются на 60 секунд в памяти и в общей таблице api_cache (одна на все экземпляры функции).
+// ETag зависит только от данных: повторный запрос с If-None-Match получает 304 без тела.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const VERSION = "1.2.1";
+const VERSION = "1.3";
 const TABLES = ["all", "seasons", "drivers", "teams", "calendar", "results", "standings", "news", "press"] as const;
 type Table = typeof TABLES[number];
-const TTL_MS = 60_000, CACHE_MAX = 200, PAGE_DEFAULT = 20, PAGE_MAX = 100;
+const TTL_MS = 60_000, CACHE_MAX = 200, PAGE_DEFAULT = 20, PAGE_MAX = 100, LIST_MAX = 500;
 
 const baseHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,9 +73,22 @@ async function build(u: URL) {
   if (!TABLES.includes(table)) throw new BadRequest("bad_table", `Неизвестный table. Допустимо: ${TABLES.join(", ")}.`);
   const round = intParam(u, "round", null, 1, 999);
   if (round != null && !["calendar", "results"].includes(table)) throw new BadRequest("bad_round", "Параметр round работает только с table=calendar и table=results.");
-  const limit = intParam(u, "limit", PAGE_DEFAULT, 1, PAGE_MAX)!;
-  const offset = intParam(u, "offset", 0, 0, 100000)!;
+  // limit/offset работают для одного раздела; в table=all — только для news и press
+  const isFeed = table === "news" || table === "press";
+  const L = intParam(u, "limit", null, 1, isFeed ? PAGE_MAX : LIST_MAX);
+  const O = intParam(u, "offset", 0, 0, 1_000_000)!;
+  if ((L != null || O > 0) && table === "seasons") throw new BadRequest("bad_limit", "Список сезонов короткий и отдаётся целиком: limit и offset здесь не нужны.");
+  const limit = table === "all" || isFeed ? (L ?? PAGE_DEFAULT) : PAGE_DEFAULT;
+  const offset = table === "all" || isFeed ? O : 0;
+  const paged = (k: Table) => table === k && L != null;
+  const pageArr = <T,>(k: Table, arr: T[]) => {
+    if (table !== k) return arr;
+    pagination[k] = { limit: L, offset: O, total: arr.length, has_more: L != null && O + L < arr.length };
+    return L != null ? arr.slice(O, O + L) : arr.slice(O);
+  };
   const want = (t: Table) => table === "all" || table === t;
+  const data: Record<string, unknown> = {};
+  const pagination: Record<string, unknown> = {};
 
   // ---- источники данных (ленивые)
   const site = lazy(async () => {
@@ -98,9 +113,22 @@ async function build(u: URL) {
 
   const abs = (x: string | null | undefined) => (!x ? null : /^https?:\/\//.test(x) ? x : `${s}/${x.replace(/^\/+/, "")}`);
 
-  const events = lazy(() => must<any[]>(db.from("events")
-    .select("id, round, title, starts_at, status, race_type, format, duration_min, crew_min, crew_max, stream_url, quali_published_at, results_published_at, track:tracks(id, name, country, length_km, kind, image_url)")
-    .eq("season_id", season.id).order("round")));
+  // Для calendar и results выборка этапов сужается в самой базе: один этап (round) или страница этапов.
+  // Все загрузчики результатов берут id отсюда, поэтому за сезон целиком они не ходят.
+  let eventsTotal = 0;
+  const events = lazy(async () => {
+    let q = db.from("events")
+      .select("id, round, title, starts_at, status, race_type, format, duration_min, crew_min, crew_max, stream_url, quali_published_at, results_published_at, track:tracks(id, name, country, length_km, kind, image_url)", { count: "exact" })
+      .eq("season_id", season.id).order("round");
+    if (round != null) q = q.eq("round", round);
+    if (table === "results") q = q.or("quali_published_at.not.is.null,results_published_at.not.is.null,status.eq.finished");
+    if (paged("calendar") || paged("results")) q = q.range(O, O + L! - 1);
+    else if ((table === "calendar" || table === "results") && O > 0) q = q.range(O, O + LIST_MAX - 1);
+    const { data, count, error } = await q;
+    if (error) throw new Error(error.message);
+    eventsTotal = count ?? 0;
+    return data ?? [];
+  });
   const published = lazy(async () => (await events()).filter((e) => e.results_published_at || e.status === "finished").map((e) => e.id as string));
   const results = lazy(async () => { const ids = await published(); return ids.length ? must<any[]>(db.from("results").select("*").in("event_id", ids)) : []; });
   const crewResults = lazy(async () => { const ids = await published(); return ids.length ? must<any[]>(db.from("crew_results").select("*, crew:crews(id, name, car_number), drivers:crew_result_drivers(*)").in("event_id", ids)) : []; });
@@ -153,15 +181,16 @@ async function build(u: URL) {
     return t.filter((x) => x.status !== "disbanded" || used.has(x.id));
   });
 
-  const data: Record<string, unknown> = {};
-  const pagination: Record<string, unknown> = {};
   const tasks: Promise<void>[] = [];   // разделы собираются параллельно
 
   if (want("seasons")) data.seasons = list;
 
   if (want("calendar")) tasks.push((async () => {
     const pub = new Set(await published());
-    data.calendar = (await events()).filter((e) => round == null || e.round === round).map((e) => ({
+    const ev = await events();
+    pagination.calendar = { limit: L, offset: O, total: eventsTotal, has_more: L != null && O + L < eventsTotal };
+    if (table !== "calendar") delete pagination.calendar;
+    data.calendar = ev.map((e) => ({
       id: e.id, round: e.round, title: e.title, starts_at: e.starts_at, status: e.status,
       type: e.race_type, format: e.format, duration_min: e.duration_min,
       crew: e.race_type === "endurance" ? { min: e.crew_min, max: e.crew_max } : null,
@@ -173,12 +202,15 @@ async function build(u: URL) {
 
   if (want("drivers")) tasks.push((async () => {
     const [ids, rs, q, fl] = await Promise.all([seasonDriverIds(), rows(), quali(), fastest()]);
-    const pm = await profilesById([...ids]);
     const by = new Map<string, Row[]>();
     for (const r of rs) by.set(r.profile_id, [...(by.get(r.profile_id) ?? []), r]);
     const flCount = new Map<string, number>();
     for (const [k, v] of fl) if (!k.endsWith(":ms")) flCount.set(v, (flCount.get(v) ?? 0) + 1);
-    data.drivers = [...ids].map((id) => pm.get(id)).filter(Boolean).map((p: any) => {
+    const pts = (id: string) => (by.get(id) ?? []).reduce((a, r) => a + r.points, 0);
+    const sorted = [...ids].sort((a, b) => pts(b) - pts(a) || a.localeCompare(b));
+    const pageIds = pageArr("drivers", sorted);
+    const pm = await profilesById(pageIds);
+    data.drivers = pageIds.map((id) => pm.get(id)).filter(Boolean).map((p: any) => {
       const my = by.get(p.id) ?? [], fin = my.filter((r) => r.status === "finished");
       return {
         id: p.id, name: name(p), username: p.username, number: p.race_number, country: p.country,
@@ -197,11 +229,11 @@ async function build(u: URL) {
           best_finish: fin.reduce<number | null>((b, r) => (r.finish_position != null && (b == null || r.finish_position < b) ? r.finish_position : b), null),
         },
       };
-    }).sort((a: any, b: any) => b.season_stats.points - a.season_stats.points);
+    });
   })());
 
   if (want("teams")) tasks.push((async () => {
-    const at = await activeTeams();
+    const at = pageArr("teams", await activeTeams());
     const [liveries, roster] = await Promise.all([
       must<any[]>(db.from("team_liveries").select("team_id, name, car, image_url").eq("is_primary", true)),
       season.is_current ? members() : rows(),
@@ -228,7 +260,8 @@ async function build(u: URL) {
     const [ev, pub, r, c, q, pen, fl] = await Promise.all([events(), published(), results(), crewResults(), quali(), penalties(), fastest()]);
     const pubSet = new Set(pub);
     const resultTeam = new Map(r.map((x) => [`${x.event_id}:${x.profile_id}`, x.team_id]));
-    data.results = ev.filter((e) => (pubSet.has(e.id) || e.quali_published_at) && (round == null || e.round === round)).map((e) => {
+    if (table === "results") pagination.results = { limit: L, offset: O, total: eventsTotal, has_more: L != null && O + L < eventsTotal };
+    data.results = ev.filter((e) => pubSet.has(e.id) || e.quali_published_at).map((e) => {
       const qs = q.filter((x) => x.event_id === e.id).sort((a, b) => (a.position ?? 999) - (b.position ?? 999));
       const pole = qs[0]?.lap_ms ?? null;
       const gap = (x: any, leader: any) => x.status === "finished" && leader?.total_time_ms && x.total_time_ms && x.laps === leader.laps ? Number(x.total_time_ms) - Number(leader.total_time_ms) : null;
@@ -284,17 +317,16 @@ async function build(u: URL) {
     if (season.is_current) for (const [id, c] of drv) if (cur.has(id)) c.team_id = cur.get(id);
     const sortStand = <T extends { points: number; wins: number; best: number | null }>(a: T, b: T) =>
       b.points - a.points || b.wins - a.wins || (a.best ?? 999) - (b.best ?? 999);
-    data.standings = [{
-      kind: "drivers",
-      rows: [...drv.entries()].map(([id, c]) => ({ driver_id: id, team_id: c.team_id, points: c.points, wins: c.wins, podiums: c.podiums, best: c.best }))
-        .sort(sortStand).map(({ best, ...r }, i) => ({ position: i + 1, ...r, best_finish: best })),
-    }, {
-      kind: "constructors",
-      rows: [...cons, ...at.filter((t) => !cons.some((c) => c.team_id === t.id)).map((t) => ({ team_id: t.id }))].map((c: any) => ({
+    const win = <T,>(arr: T[]) => (table === "standings" && L != null ? arr.slice(O, O + L) : table === "standings" ? arr.slice(O) : arr);
+    const dRows = [...drv.entries()].map(([id, c]) => ({ driver_id: id, team_id: c.team_id, points: c.points, wins: c.wins, podiums: c.podiums, best: c.best }))
+        .sort(sortStand).map(({ best, ...r }, i) => ({ position: i + 1, ...r, best_finish: best }));
+    const cRows = [...cons, ...at.filter((t) => !cons.some((c) => c.team_id === t.id)).map((t) => ({ team_id: t.id }))].map((c: any) => ({
         team_id: c.team_id, points: Number(c.total_points ?? 0), sprint_points: Number(c.sprint_points ?? 0),
         endurance_points: Number(c.endurance_points ?? 0), wins: Number(c.wins ?? 0), best: null as number | null }))
-        .sort(sortStand).map(({ best: _b, ...r }, i) => ({ position: i + 1, ...r })),
-    }];
+        .sort(sortStand).map(({ best: _b, ...r }, i) => ({ position: i + 1, ...r }));
+    if (table === "standings") pagination.standings = { limit: L, offset: O, total_drivers: dRows.length, total_constructors: cRows.length,
+      has_more: L != null && (O + L < dRows.length || O + L < cRows.length) };
+    data.standings = [{ kind: "drivers", rows: win(dRows) }, { kind: "constructors", rows: win(cRows) }];
   })());
 
   if (want("news")) tasks.push((async () => {
@@ -330,20 +362,53 @@ async function build(u: URL) {
   };
 }
 
+// ---------- общий кэш в базе: один на все экземпляры функции ----------
+async function sharedGet(k: string): Promise<Cached | null> {
+  try {
+    const { data } = await db.from("api_cache").select("body, etag, created_at").eq("key", k).maybeSingle();
+    if (!data) return null;
+    const at = new Date(data.created_at).getTime();
+    return Date.now() - at > TTL_MS ? null : { body: data.body, etag: data.etag, at };
+  } catch { return null; }   // если таблицы кэша нет, API продолжает работать без неё
+}
+function sharedPut(k: string, c: Cached) {
+  const job = (async () => {
+    try {
+      await db.from("api_cache").upsert({ key: k, body: c.body, etag: c.etag, created_at: new Date(c.at).toISOString() });
+      if (Math.random() < 0.05) await db.from("api_cache").delete().lt("created_at", new Date(Date.now() - 3600_000).toISOString());
+    } catch { /* кэш необязателен */ }
+  })();
+  // @ts-ignore: EdgeRuntime есть в Supabase Edge Functions
+  if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(job);
+}
+
+/** Ключ кэша: только известные параметры и со значениями по умолчанию, чтобы мусорные параметры не плодили копии. */
+function cacheKey(u: URL) {
+  const g = (k: string, d: string) => (u.searchParams.get(k) || d).trim();
+  return ["table=" + g("table", "all"), "season=" + g("season", "current"), "round=" + g("round", ""),
+    "limit=" + g("limit", ""), "offset=" + g("offset", "0")].join("&");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: baseHeaders });
   if (req.method !== "GET") return fail(405, "method_not_allowed", "API работает только на чтение: используйте GET.");
   const u = new URL(req.url);
-  const params = [...u.searchParams.entries()].sort(([a], [b]) => a.localeCompare(b));
-  const key = new URLSearchParams(params).toString();
+  const key = cacheKey(u);
   try {
-    let c = cacheGet(key), hit = !!c;
+    let src: "HIT" | "SHARED" | "MISS" = "HIT";
+    let c = cacheGet(key);
+    if (!c) { c = await sharedGet(key); src = "SHARED"; if (c) cachePut(key, c); }
     if (!c) {
-      const body = JSON.stringify(await build(u), null, 2);
-      c = { body, etag: await etagOf(body), at: Date.now() };
+      src = "MISS";
+      const payload = await build(u);
+      // ETag считается по самим данным, без времени генерации: пока данные те же, тег тот же
+      const { generated_at: _g, ...metaStable } = payload.meta as Record<string, unknown>;
+      const etag = await etagOf(JSON.stringify({ ...payload, meta: metaStable }));
+      c = { body: JSON.stringify(payload, null, 2), etag, at: Date.now() };
       cachePut(key, c);
+      sharedPut(key, c);
     }
-    const h = { ...baseHeaders, "Cache-Control": okCache, ETag: c.etag, "X-Cache": hit ? "HIT" : "MISS" };
+    const h = { ...baseHeaders, "Cache-Control": okCache, ETag: c.etag, "X-Cache": src };
     // шлюз Supabase помечает ETag как слабый (W/"…"): сравниваем без этой пометки
     const strip = (t: string) => t.trim().replace(/^W\//, "");
     const inm = (req.headers.get("if-none-match") ?? "").split(",").map(strip);

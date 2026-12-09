@@ -36,7 +36,7 @@ export default function DevelopersPage() {
       <div className="max-w-4xl space-y-10 text-white/75">
         <section className="space-y-3">
           <h2 className="text-xl font-black uppercase italic text-white">Адрес</h2>
-          <p>Один адрес, только чтение, ключ не нужен. Сервер загружает только запрошенный раздел и хранит готовый ответ минуту. Каждый ответ приходит с ETag: если отправить его в заголовке If-None-Match, при неизменных данных придёт пустой ответ 304.</p>
+          <p>Один адрес, только чтение, ключ не нужен. Сервер загружает из базы только запрошенный раздел, а для одного этапа или страницы — только эти этапы. Готовый ответ хранится минуту в общем кэше. ETag зависит только от данных: если отправить его в заголовке If-None-Match, пока данные не изменились, придёт пустой ответ 304.</p>
           <pre className={code}>GET {BASE}?table=all&amp;season=current</pre>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -44,7 +44,7 @@ export default function DevelopersPage() {
                 <tr><td className="py-2 pr-4 font-mono text-white">table</td><td>Какой раздел нужен, по умолчанию all</td></tr>
                 <tr><td className="py-2 pr-4 font-mono text-white">season</td><td>current (текущий, по умолчанию), номер сезона по порядку (1, 2, 3…) или его id</td></tr>
                 <tr><td className="py-2 pr-4 font-mono text-white">round</td><td>Номер этапа, только для calendar и results: отдаёт один этап вместо всего сезона</td></tr>
-                <tr><td className="py-2 pr-4 font-mono text-white">limit, offset</td><td>Пагинация новостей и пресс-релизов: limit от 1 до 100 (по умолчанию 20), offset — сколько пропустить</td></tr>
+                <tr><td className="py-2 pr-4 font-mono text-white">limit, offset</td><td>Пагинация любого раздела, кроме seasons. Для news и press limit от 1 до 100, по умолчанию 20. Для drivers, teams, calendar, results и standings limit от 1 до 500, без него приходит весь список. offset — сколько записей пропустить. В table=all эти параметры относятся только к news и press</td></tr>
               </tbody>
             </table>
           </div>
@@ -66,7 +66,7 @@ export default function DevelopersPage() {
           <p>Каждый раздел всегда массив, даже пустой, поэтому парсеру не нужно гадать о типе. Время указано в миллисекундах, даты в ISO 8601 по UTC. Пилоты, команды и этапы связаны через постоянные id.</p>
           <pre className={code}>{`{
   "ok": true,
-  "meta": { "league": "IMF GT3", "api_version": "1.2", "generated_at": "…", "table": "all",
+  "meta": { "league": "IMF GT3", "api_version": "1.3", "generated_at": "…", "table": "all",
             "season": { "id": "…", "number": 1, "name": "…" },
             "pagination": { "news": { "limit": 20, "offset": 0, "total": 35, "has_more": true } } },
   "seasons":   [ … ],
