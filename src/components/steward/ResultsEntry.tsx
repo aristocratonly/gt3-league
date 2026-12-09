@@ -38,7 +38,8 @@ export function parseTime(s: string): number | null {
 const showTime = (ms: number | null | undefined) => (ms == null ? "" : ms >= 3600000 ? fmtRaceTime(ms) : fmtLap(ms));
 
 /* Те же формулы, что в БД (publish_event_results) — для предпросмотра до публикации. */
-const srDelta = (st: string, inc: number) => Math.round(((st === "finished" ? 0.08 : st === "dnf" ? -0.05 : st === "dsq" ? -0.3 : 0) - 0.04 * inc) * 100) / 100;
+const srDelta = (st: string, inc: number) =>   // как calc_sr_delta в 0027: финиш +0.10, чистый финиш ещё +0.05, инцидент −0.05
+  Math.round(((st === "finished" ? 0.1 + (inc === 0 ? 0.05 : 0) : st === "dnf" ? -0.08 : st === "dsq" ? -0.4 : 0) - 0.05 * inc) * 100) / 100;
 const ratingDelta = (st: string, pos: number | null, field: number) =>
   st === "finished" && pos && field > 1 ? Math.round(30 - (60 * (pos - 1)) / (field - 1)) : st === "finished" ? 10 : st === "dnf" || st === "dsq" ? -15 : 0;
 const ptsFor = (tbl: number[] | undefined, st: string, pos: number | null) => (st === "finished" && pos && tbl?.[pos - 1]) || 0;
