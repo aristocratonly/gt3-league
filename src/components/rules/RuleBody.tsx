@@ -5,7 +5,7 @@ import type { Season } from "@/lib/types";
 import { PENALTY_LABEL } from "@/lib/types";
 import { LicenseBadge } from "@/components/ui";
 
-export interface RuleSection { id: string; num: number; title: string; body: string; updated_at: string }
+export interface RuleSection { id: string; doc?: string; num: number; title: string; body: string; updated_at: string }
 export interface RuleVersion { id: number; version: string; summary: string; published_at: string }
 
 /** Живые блоки, которые можно вставить в текст регламента строкой {{key}}. */
@@ -100,47 +100,159 @@ function Token({ k, season }: { k: string; season: Season | null }) {
   }
 }
 
-/** **жирный** → <b> */
-function inline(text: string) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? <b key={i} className="font-bold text-white">{part.slice(2, -2)}</b> : <Fragment key={i}>{part}</Fragment>);
+export interface RuleDoc { slug: string; num: number; code: string; short: string; title: string; edition: string; preamble: string }
+
+/** Ссылка на пункт: номер «17.9» → якорь в нужном документе. */
+export type RefResolver = (num: string, code?: string) => { doc: string; id: string } | null;
+
+const REF_RE = /((?:ст\.|статьи|статья|СР|DS|JC|FR|TR)\s?)(\d+(?:\.\d+)?)/g;
+
+function Inline({ text, refs, onRef }: { text: string; refs?: RefResolver; onRef?: (doc: string, id: string) => void }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return <>{parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <b key={i} className="font-bold text-white">{part.slice(2, -2)}</b>;
+    if (!refs) return <Fragment key={i}>{part}</Fragment>;
+    const out: React.ReactNode[] = [];
+    let last = 0;
+    for (const m of part.matchAll(REF_RE)) {
+      const code = /^(СР|DS|JC|FR|TR)/.exec(m[1])?.[1];
+      const hit = refs(m[2], code);
+      if (!hit) continue;
+      const at = m.index! + m[1].length;
+      out.push(part.slice(last, at));
+      out.push(
+        <a key={at} href={`?doc=${hit.doc}#${hit.id}`} onClick={(e) => { if (onRef) { e.preventDefault(); onRef(hit.doc, hit.id); } }}
+          className="text-red-400 underline decoration-red-400/40 underline-offset-2 hover:decoration-red-400">{m[2]}</a>,
+      );
+      last = at + m[2].length;
+    }
+    out.push(part.slice(last));
+    return <Fragment key={i}>{out}</Fragment>;
+  })}</>;
 }
 
-export const pointId = (n: string) => `p-${n.replace(/\.$/, "").replace(/\./g, "-")}`;
+export const pointId = (n: string, prefix = "") => `${prefix ? `${prefix}-` : ""}p-${n.replace(/\.$/, "").replace(/\./g, "-")}`;
 
-/** Текст раздела → оформленные пункты. highlight подсвечивает найденное. */
-export function RuleBody({ body, season, highlight }: { body: string; season: Season | null; highlight?: string }) {
+const cells = (row: string) => row.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+
+function Table({ rows, hl, ...ref }: { rows: string[]; hl?: string; refs?: RefResolver; onRef?: (doc: string, id: string) => void }) {
+  const head = cells(rows[0]);
+  const sep = rows[1] && /^\|[\s:|-]+\|?$/.test(rows[1]) ? cells(rows[1]) : null;
+  const body = rows.slice(sep ? 2 : 1).map(cells);
+  const right = (i: number) => !!sep?.[i]?.endsWith(":");
+  const wide = head.length > 4;
+  return (
+    <div className="my-5 overflow-x-auto rounded-xl border border-white/10">
+      <table className="w-full border-collapse text-sm">
+        <thead>
+          <tr className="bg-white/[0.06]">
+            {head.map((h, i) => <th key={i} className={`whitespace-nowrap px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white/55 ${wide && i > 0 ? "text-center" : right(i) ? "text-right" : "text-left"}`}>{h}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((r, ri) => {
+            const hit = hl && r.join(" ").toLowerCase().includes(hl);
+            return (
+              <tr key={ri} className={`border-t border-white/5 ${hit ? "bg-yellow-400/10" : ri % 2 ? "bg-white/[0.02]" : ""}`}>
+                {r.map((c, ci) => (
+                  <td key={ci} className={`px-3 py-2 align-top ${ci === 0 ? "font-semibold text-white" : "text-white/70"} ${wide && ci > 0 ? "text-center tabular-nums" : right(ci) ? "text-right tabular-nums" : ""} ${wide ? "whitespace-nowrap" : ""}`}>
+                    <Inline text={c} {...ref} />
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Текст раздела → оформленные пункты, таблицы, списки. highlight подсвечивает найденное. */
+export function RuleBody({ body, season, highlight, idPrefix = "", refs, onRef }: {
+  body: string; season: Season | null; highlight?: string; idPrefix?: string;
+  refs?: RefResolver; onRef?: (doc: string, id: string) => void;
+}) {
   const lines = body.trim().split("\n");
   const out: React.ReactNode[] = [];
-  let list: string[] = [];
-  const flush = () => {
-    if (!list.length) return;
-    out.push(<ul key={`l${out.length}`} className="my-2 space-y-1.5 pl-1">{list.map((t, i) => <li key={i} className="flex gap-3 text-white/75"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" />{inline(t)}</li>)}</ul>);
-    list = [];
-  };
+  const ref = { refs, onRef };
   const hl = highlight?.trim().toLowerCase();
+  let list: string[] = [];
+  let olist: string[] = [];
+  let table: string[] = [];
+  const flush = () => {
+    if (list.length) {
+      out.push(<ul key={`l${out.length}`} className="my-3 space-y-1.5 pl-1">{list.map((t, i) => <li key={i} className="flex gap-3 leading-relaxed text-white/75"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-600" /><span><Inline text={t} {...ref} /></span></li>)}</ul>);
+      list = [];
+    }
+    if (olist.length) {
+      out.push(
+        <ol key={`o${out.length}`} className="my-3 space-y-2 border-l-2 border-red-600/30 pl-4">
+          {olist.map((t, i) => {
+            const m = t.match(/^(\d+)\.\s+(.*)$/)!;
+            const hit = hl && t.toLowerCase().includes(hl);
+            return <li key={i} className={`flex gap-3 leading-relaxed text-white/75 ${hit ? "bg-yellow-400/10" : ""}`}><span className="w-4 shrink-0 font-mono text-sm font-bold text-red-500">{m[1]}</span><span><Inline text={m[2]} {...ref} /></span></li>;
+          })}
+        </ol>,
+      );
+      olist = [];
+    }
+    if (table.length) { out.push(<Table key={`t${out.length}`} rows={table} hl={hl} {...ref} />); table = []; }
+  };
 
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) { flush(); continue; }
+    if (line.startsWith("|")) { if (list.length || olist.length) flush(); table.push(line); continue; }
+    if (table.length) flush();
     if (line.startsWith("- ")) { list.push(line.slice(2)); continue; }
+    if (/^\d+\.\s/.test(line)) { olist.push(line); continue; }
     flush();
+    if (line.startsWith("### ")) {
+      out.push(<h3 key={`h${out.length}`} className="mb-1 mt-8 flex items-center gap-3 text-sm font-black uppercase tracking-[0.15em] text-white/90"><span className="h-px w-6 bg-red-600" />{line.slice(4)}</h3>);
+      continue;
+    }
     const tok = line.match(/^\{\{(\w+)\}\}$/);
-    if (tok) { out.push(<Token key={`t${out.length}`} k={tok[1]} season={season} />); continue; }
+    if (tok) { out.push(<Token key={`k${out.length}`} k={tok[1]} season={season} />); continue; }
     const num = line.match(/^(\d+(?:\.\d+)+\.?)\s+(.*)$/);
     const hit = hl && line.toLowerCase().includes(hl);
     if (num) {
-      const id = pointId(num[1]);
+      const id = pointId(num[1], idPrefix);
       out.push(
-        <p key={id} id={id} className={`group relative mt-4 scroll-mt-28 rounded-lg leading-relaxed text-white/80 transition ${hit ? "bg-yellow-400/10 ring-1 ring-yellow-400/30" : ""}`}>
+        <p key={id} id={id} className={`group relative mt-4 scroll-mt-28 rounded-lg leading-relaxed text-white/80 transition target:bg-red-600/10 target:ring-1 target:ring-red-600/30 ${hit ? "bg-yellow-400/10 ring-1 ring-yellow-400/30" : ""}`}>
           <a href={`#${id}`} className="mr-2 font-mono text-sm font-bold text-red-500 hover:underline" title="Ссылка на пункт">{num[1].replace(/\.$/, "")}</a>
-          {inline(num[2])}
+          <Inline text={num[2]} {...ref} />
         </p>,
       );
     } else {
-      out.push(<p key={`p${out.length}`} className={`mt-3 leading-relaxed text-white/75 ${hit ? "bg-yellow-400/10" : ""}`}>{inline(line)}</p>);
+      out.push(<p key={`p${out.length}`} className={`mt-3 leading-relaxed text-white/75 ${hit ? "bg-yellow-400/10" : ""}`}><Inline text={line} {...ref} /></p>);
     }
   }
   flush();
   return <>{out}</>;
+}
+
+/** Если миграция 0039 ещё не применена: весь текст — один документ. */
+export const FALLBACK_DOC: RuleDoc = { slug: "sporting", num: 1, code: "СР", short: "Регламент", title: "Спортивный регламент", edition: "", preamble: "" };
+
+export const docOf = (s: RuleSection) => s.doc ?? "sporting";
+
+/** Индекс всех пунктов: «17.9» → документ и якорь; «24» → первый пункт статьи 24. */
+export function buildRefs(docs: RuleDoc[], sections: RuleSection[], current: string): RefResolver {
+  const idx = new Map<string, { doc: string; id: string }[]>();
+  const add = (k: string, v: { doc: string; id: string }) => { const a = idx.get(k) ?? []; if (!a.some((x) => x.doc === v.doc)) a.push(v); idx.set(k, a); };
+  for (const s of sections) {
+    for (const m of s.body.matchAll(/^(\d+)((?:\.\d+)+)\.?\s/gm)) {
+      const v = { doc: docOf(s), id: pointId(m[1] + m[2], docOf(s)) };
+      add(m[1] + m[2], v);
+      add(m[1], v);
+    }
+  }
+  const byCode = new Map(docs.map((d) => [d.code, d.slug]));
+  return (num, code) => {
+    const a = idx.get(num);
+    if (!a?.length) return null;
+    const want = code ? byCode.get(code) : current;
+    return a.find((x) => x.doc === want) ?? (code ? null : a[0]);
+  };
 }

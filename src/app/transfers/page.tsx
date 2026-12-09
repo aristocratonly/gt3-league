@@ -82,7 +82,7 @@ export default function TransfersPage() {
               })}
             </div>
           )}
-          <p className="mt-4 text-xs leading-relaxed text-white/40">Пилоты, ещё не стартовавшие в сезоне, могут подписать контракт в любое время. Подробнее — в <Link href="/rules/" className="underline">регламенте</Link>, раздел 11.</p>
+          <p className="mt-4 text-xs leading-relaxed text-white/40">Пилоты, ещё не стартовавшие в сезоне, могут подписать контракт в любое время. Подробнее — в <Link href="/rules/?doc=financial#financial-p-7-5" className="underline">финансовом регламенте</Link>, пункт 7.5.</p>
         </aside>
       </div>
     </Page>
