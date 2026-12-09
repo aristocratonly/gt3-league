@@ -12,7 +12,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const VERSION = "1.2";
+const VERSION = "1.2.1";
 const TABLES = ["all", "seasons", "drivers", "teams", "calendar", "results", "standings", "news", "press"] as const;
 type Table = typeof TABLES[number];
 const TTL_MS = 60_000, CACHE_MAX = 200, PAGE_DEFAULT = 20, PAGE_MAX = 100;
@@ -90,13 +90,12 @@ async function build(u: URL) {
       points_table: s.points_table ?? [], points_table_endurance: s.points_table_endurance ?? [],
     }));
   });
-  const list = await seasons();
+  const [list, s] = await Promise.all([seasons(), site()]);
   const sq = u.searchParams.get("season");
   const season = !sq || sq === "current" ? (list.find((s) => s.is_current) ?? list[list.length - 1])
     : /^\d+$/.test(sq) ? list.find((s) => s.number === Number(sq)) : list.find((s) => s.id === sq);
   if (!season) throw new BadRequest("season_not_found", "Сезон не найден. Используйте season=current, номер сезона или его id.", 404);
 
-  const s = await site();
   const abs = (x: string | null | undefined) => (!x ? null : /^https?:\/\//.test(x) ? x : `${s}/${x.replace(/^\/+/, "")}`);
 
   const events = lazy(() => must<any[]>(db.from("events")
@@ -156,10 +155,11 @@ async function build(u: URL) {
 
   const data: Record<string, unknown> = {};
   const pagination: Record<string, unknown> = {};
+  const tasks: Promise<void>[] = [];   // разделы собираются параллельно
 
   if (want("seasons")) data.seasons = list;
 
-  if (want("calendar")) {
+  if (want("calendar")) tasks.push((async () => {
     const pub = new Set(await published());
     data.calendar = (await events()).filter((e) => round == null || e.round === round).map((e) => ({
       id: e.id, round: e.round, title: e.title, starts_at: e.starts_at, status: e.status,
@@ -169,9 +169,9 @@ async function build(u: URL) {
       stream_url: e.stream_url ?? null, has_qualifying: !!e.quali_published_at, has_results: pub.has(e.id),
       url: `${s}/events/view/?id=${e.id}`,
     }));
-  }
+  })());
 
-  if (want("drivers")) {
+  if (want("drivers")) tasks.push((async () => {
     const [ids, rs, q, fl] = await Promise.all([seasonDriverIds(), rows(), quali(), fastest()]);
     const pm = await profilesById([...ids]);
     const by = new Map<string, Row[]>();
@@ -198,9 +198,9 @@ async function build(u: URL) {
         },
       };
     }).sort((a: any, b: any) => b.season_stats.points - a.season_stats.points);
-  }
+  })());
 
-  if (want("teams")) {
+  if (want("teams")) tasks.push((async () => {
     const at = await activeTeams();
     const [liveries, roster] = await Promise.all([
       must<any[]>(db.from("team_liveries").select("team_id, name, car, image_url").eq("is_primary", true)),
@@ -222,9 +222,9 @@ async function build(u: URL) {
         url: `${s}/teams/view/?id=${t.id}`,
       };
     });
-  }
+  })());
 
-  if (want("results")) {
+  if (want("results")) tasks.push((async () => {
     const [ev, pub, r, c, q, pen, fl] = await Promise.all([events(), published(), results(), crewResults(), quali(), penalties(), fastest()]);
     const pubSet = new Set(pub);
     const resultTeam = new Map(r.map((x) => [`${x.event_id}:${x.profile_id}`, x.team_id]));
@@ -265,9 +265,9 @@ async function build(u: URL) {
         race,
       };
     });
-  }
+  })());
 
-  if (want("standings")) {
+  if (want("standings")) tasks.push((async () => {
     const [rs, ids, at, cons] = await Promise.all([rows(), seasonDriverIds(), activeTeams(),
       must<any[]>(db.from("constructors_standings").select("*").eq("season_id", season.id))]);
     const cur = season.is_current ? new Map((await members()).map((p) => [p.id, p.team_id])) : new Map();
@@ -295,9 +295,9 @@ async function build(u: URL) {
         endurance_points: Number(c.endurance_points ?? 0), wins: Number(c.wins ?? 0), best: null as number | null }))
         .sort(sortStand).map(({ best: _b, ...r }, i) => ({ position: i + 1, ...r })),
     }];
-  }
+  })());
 
-  if (want("news")) {
+  if (want("news")) tasks.push((async () => {
     // новости общие для лиги: не зависят от сезона и отдаются одной копией
     const { data: rowsN, count, error } = await db.from("news").select("id, title, body, cover_url, author_id, published_at", { count: "exact" })
       .lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).range(offset, offset + limit - 1);
@@ -306,16 +306,18 @@ async function build(u: URL) {
     data.news = (rowsN ?? []).map((n) => ({ id: n.id, title: n.title, body: n.body, cover_url: abs(n.cover_url),
       author: n.author_id ? name(pm.get(n.author_id)) : null, published_at: n.published_at, url: `${s}/news/` }));
     pagination.news = { limit, offset, total: count ?? 0, has_more: offset + limit < (count ?? 0) };
-  }
+  })());
 
-  if (want("press")) {
+  if (want("press")) tasks.push((async () => {
     const { data: rowsP, count, error } = await db.from("team_press").select("id, team_id, title, body, cover_url, created_at", { count: "exact" })
       .order("created_at", { ascending: false }).range(offset, offset + limit - 1);
     if (error) throw new Error(error.message);
     data.press = (rowsP ?? []).map((p) => ({ id: p.id, team_id: p.team_id, title: p.title, body: p.body, cover_url: abs(p.cover_url), published_at: p.created_at }));
     pagination.press = { limit, offset, total: count ?? 0, has_more: offset + limit < (count ?? 0) };
-  }
+  })());
 
+  await Promise.all(tasks);
+  const ordered = Object.fromEntries(TABLES.filter((t) => t in data).map((t) => [t, data[t]]));
   return {
     ok: true,
     meta: {
@@ -324,7 +326,7 @@ async function build(u: URL) {
       ...(round != null ? { round } : {}),
       ...(Object.keys(pagination).length ? { pagination } : {}),
     },
-    ...data,
+    ...ordered,
   };
 }
 
@@ -342,7 +344,10 @@ Deno.serve(async (req) => {
       cachePut(key, c);
     }
     const h = { ...baseHeaders, "Cache-Control": okCache, ETag: c.etag, "X-Cache": hit ? "HIT" : "MISS" };
-    if (req.headers.get("if-none-match") === c.etag) return new Response(null, { status: 304, headers: h });
+    // шлюз Supabase помечает ETag как слабый (W/"…"): сравниваем без этой пометки
+    const strip = (t: string) => t.trim().replace(/^W\//, "");
+    const inm = (req.headers.get("if-none-match") ?? "").split(",").map(strip);
+    if (inm.includes(strip(c.etag)) || inm.includes("*")) return new Response(null, { status: 304, headers: h });
     return new Response(c.body, { status: 200, headers: h });
   } catch (e) {
     if (e instanceof BadRequest) return fail(e.status, e.code, e.message);
