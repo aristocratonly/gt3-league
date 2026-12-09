@@ -40,7 +40,7 @@ export function PressTab({ ctx }: { ctx: TeamCtx }) {
             <input className={input} placeholder="Ссылка на обложку (необязательно, картинка https://…)" value={cover} onChange={(e) => setCover(e.target.value)} />
             <div className="flex flex-wrap items-center gap-3">
               <button className={btn} disabled={busy || title.trim().length < 5 || body.trim().length < 30} onClick={send}>{busy ? "Публикуем…" : "Опубликовать"}</button>
-              <span className="text-xs text-white/40">{body.length} / 4000 · не чаще раза в 6 часов</span>
+              <span className="text-xs text-white/40">{title.trim().length < 5 ? "Заголовок — от 5 символов" : body.trim().length < 30 ? `Текст — от 30 символов, ещё ${30 - body.trim().length}` : `${body.length} / 4000 · не чаще раза в 6 часов`}</span>
             </div>
             {msg && <p className={`text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.t}</p>}
           </div>
