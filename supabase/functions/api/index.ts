@@ -9,7 +9,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const VERSION = "1.0";
+const VERSION = "1.1";
 const TABLES = ["all", "seasons", "drivers", "teams", "calendar", "results", "standings", "news", "press"] as const;
 type Table = typeof TABLES[number];
 
@@ -58,18 +58,20 @@ async function build(table: Table, seasonQ: string | null) {
   const season = pickSeason(seasons, seasonQ);
   if (!season) return { error: fail(404, "season_not_found", "Сезон не найден. Используйте season=current, номер сезона или его id.") };
   const want = (t: Table) => table === "all" || table === t;
+  const abs = (u: string | null | undefined) => (!u ? null : /^https?:\/\//.test(u) ? u : `${site}/${u.replace(/^\/+/, "")}`);
 
   const events = await must<any[]>(db.from("events")
     .select("id, round, title, starts_at, status, race_type, format, duration_min, crew_min, crew_max, stream_url, quali_published_at, results_published_at, track:tracks(id, name, country, length_km, kind, image_url)")
     .eq("season_id", season.id).order("round"));
-  const eventIds = events.map((e) => e.id);
+  const order = new Map(events.map((e) => [e.id, e.round as number]));
+  const qualiIds = events.filter((e) => e.quali_published_at).map((e) => e.id);
 
   // результаты: только опубликованные этапы
   const published = events.filter((e) => e.results_published_at || e.status === "finished").map((e) => e.id);
   const [results, crewResults, quali, penalties] = await Promise.all([
     published.length ? must<any[]>(db.from("results").select("*").in("event_id", published)) : [],
     published.length ? must<any[]>(db.from("crew_results").select("*, crew:crews(id, name, car_number), drivers:crew_result_drivers(*)").in("event_id", published)) : [],
-    eventIds.length ? must<any[]>(db.from("qualifying").select("*").in("event_id", events.filter((e) => e.quali_published_at).map((e) => e.id))) : [],
+    qualiIds.length ? must<any[]>(db.from("qualifying").select("*").in("event_id", qualiIds)) : [],
     published.length ? must<any[]>(db.from("penalties").select("event_id, profile_id, kind, value, reason, created_at").in("event_id", published)) : [],
   ]);
 
@@ -94,6 +96,7 @@ async function build(table: Table, seasonQ: string | null) {
       profile_id: d.profile_id, team_id: c.team_id, points: d.qualified === false ? 0 : Number(c.points), finish_position: c.finish_position,
       status: c.status, best_lap_ms: c.best_lap_ms, incidents: 0, event_id: c.event_id }))),
   ];
+  rows.sort((a, b) => (order.get(a.event_id) ?? 0) - (order.get(b.event_id) ?? 0));
   const fastest = new Map<string, string>();   // event_id -> profile_id с лучшим кругом
   for (const e of published) {
     const best = results.filter((r) => r.event_id === e && r.best_lap_ms).sort((a, b) => a.best_lap_ms - b.best_lap_ms)[0];
@@ -115,6 +118,7 @@ async function build(table: Table, seasonQ: string | null) {
     };
   };
 
+  const activeTeams = teams.filter((t) => t.status !== "disbanded" || rows.some((r) => r.team_id === t.id));
   const data: Record<string, unknown> = {};
   if (want("seasons")) data.seasons = seasons;
 
@@ -123,20 +127,21 @@ async function build(table: Table, seasonQ: string | null) {
       id: p.id, name: name(p), username: p.username, number: p.race_number, country: p.country,
       team_id: season.is_current ? p.team_id : (rows.filter((r) => r.profile_id === p.id).at(-1)?.team_id ?? null),
       license: p.license, safety_rating: num(p.safety_rating), rating: num(p.rating),
-      avatar_url: p.avatar_url, url: `${site}/drivers/view/?id=${p.id}`,
+      avatar_url: abs(p.avatar_url), url: `${site}/drivers/view/?id=${p.id}`,
       season_stats: stat(p.id),
     })).sort((a, b) => b.season_stats.points - a.season_stats.points);
   }
 
   if (want("teams")) {
     const liveries = await must<any[]>(db.from("team_liveries").select("team_id, name, car, image_url, is_primary"));
-    const active = teams.filter((t) => t.status !== "disbanded" || rows.some((r) => r.team_id === t.id));
-    data.teams = active.map((t) => ({
+    data.teams = activeTeams.map((t) => ({
       id: t.id, name: t.name, short_name: t.short_name, car: t.car_brand,
-      colors: { primary: t.color_primary, secondary: t.color_secondary }, logo_url: t.logo_url, status: t.status ?? "active",
-      director_id: t.owner_id, description: t.description,
+      colors: { primary: t.color_primary, secondary: t.color_secondary }, logo_url: abs(t.logo_url), status: t.status ?? "active",
+      director: t.owner_id && pById.get(t.owner_id)
+        ? { id: t.owner_id, name: name(pById.get(t.owner_id)), url: `${site}/drivers/view/?id=${t.owner_id}` } : null,
+      description: t.description,
       drivers: season.is_current ? profiles.filter((p) => p.team_id === t.id).map((p) => p.id) : [...new Set(rows.filter((r) => r.team_id === t.id).map((r) => r.profile_id))],
-      livery: (() => { const l = liveries.find((x) => x.team_id === t.id && x.is_primary); return l ? { name: l.name, car: l.car, image_url: l.image_url } : null; })(),
+      livery: (() => { const l = liveries.find((x) => x.team_id === t.id && x.is_primary); return l ? { name: l.name, car: l.car, image_url: abs(l.image_url) } : null; })(),
       url: `${site}/teams/view/?id=${t.id}`,
     }));
   }
@@ -146,7 +151,7 @@ async function build(table: Table, seasonQ: string | null) {
       id: e.id, round: e.round, title: e.title, starts_at: e.starts_at, status: e.status,
       type: e.race_type, format: e.format, duration_min: e.duration_min,
       crew: e.race_type === "endurance" ? { min: e.crew_min, max: e.crew_max } : null,
-      track: e.track ? { id: e.track.id, name: e.track.name, country: e.track.country, length_km: num(e.track.length_km), kind: e.track.kind, image_url: e.track.image_url } : null,
+      track: e.track ? { id: e.track.id, name: e.track.name, country: e.track.country, length_km: num(e.track.length_km), kind: e.track.kind, image_url: abs(e.track.image_url) } : null,
       stream_url: e.stream_url ?? null,
       has_qualifying: !!e.quali_published_at, has_results: published.includes(e.id),
       url: `${site}/events/view/?id=${e.id}`,
@@ -198,6 +203,7 @@ async function build(table: Table, seasonQ: string | null) {
 
   if (want("standings")) {
     const drv = new Map<string, { points: number; team_id: string | null; wins: number; podiums: number; best: number | null }>();
+    for (const id of seasonDriverIds) drv.set(id, { points: 0, team_id: season.is_current ? pById.get(id)?.team_id ?? null : null, wins: 0, podiums: 0, best: null });
     for (const r of rows) {
       const c = drv.get(r.profile_id) ?? { points: 0, team_id: null, wins: 0, podiums: 0, best: null };
       c.points += r.points; c.team_id = r.team_id ?? c.team_id;
@@ -215,7 +221,7 @@ async function build(table: Table, seasonQ: string | null) {
         .sort(sortStand).map(({ best, ...r }, i) => ({ position: i + 1, ...r, best_finish: best })),
     }, {
       kind: "constructors",
-      rows: cons.map((c) => ({ team_id: c.team_id, points: Number(c.total_points ?? Number(c.sprint_points ?? 0) + Number(c.endurance_points ?? 0)),
+      rows: [...cons, ...activeTeams.filter((t) => !cons.some((c) => c.team_id === t.id)).map((t) => ({ team_id: t.id }))].map((c: any) => ({ team_id: c.team_id, points: Number(c.total_points ?? Number(c.sprint_points ?? 0) + Number(c.endurance_points ?? 0)),
         sprint_points: Number(c.sprint_points ?? 0), endurance_points: Number(c.endurance_points ?? 0), wins: Number(c.wins ?? 0), best: null as number | null }))
         .sort(sortStand).map(({ best: _b, ...r }, i) => ({ position: i + 1, ...r })),
     }];
@@ -225,12 +231,12 @@ async function build(table: Table, seasonQ: string | null) {
     // новости общие для лиги — отдаются один раз, без привязки к сезону
     const news = await must<any[]>(db.from("news").select("id, title, body, cover_url, author_id, published_at")
       .lte("published_at", new Date().toISOString()).order("published_at", { ascending: false }).limit(table === "news" ? 100 : 20));
-    data.news = news.map((n) => ({ id: n.id, title: n.title, body: n.body, cover_url: n.cover_url, author: n.author_id ? name(pById.get(n.author_id) ?? { username: null }) : null, published_at: n.published_at, url: `${site}/news/` }));
+    data.news = news.map((n) => ({ id: n.id, title: n.title, body: n.body, cover_url: abs(n.cover_url), author: n.author_id ? name(pById.get(n.author_id) ?? { username: null }) : null, published_at: n.published_at, url: `${site}/news/` }));
   }
 
   if (want("press")) {
     const press = await must<any[]>(db.from("team_press").select("id, team_id, title, body, cover_url, created_at").order("created_at", { ascending: false }).limit(table === "press" ? 100 : 20));
-    data.press = press.map((p) => ({ id: p.id, team_id: p.team_id, title: p.title, body: p.body, cover_url: p.cover_url, published_at: p.created_at }));
+    data.press = press.map((p) => ({ id: p.id, team_id: p.team_id, title: p.title, body: p.body, cover_url: abs(p.cover_url), published_at: p.created_at }));
   }
 
   return { data, season };

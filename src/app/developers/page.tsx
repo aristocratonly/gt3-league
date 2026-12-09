@@ -64,11 +64,11 @@ export default function DevelopersPage() {
           <p>Каждый раздел всегда массив, даже пустой, поэтому парсеру не нужно гадать о типе. Время указано в миллисекундах, даты в ISO 8601 по UTC. Пилоты, команды и этапы связаны через постоянные id.</p>
           <pre className={code}>{`{
   "ok": true,
-  "meta": { "league": "IMF GT3", "api_version": "1.0", "generated_at": "…", "table": "all",
+  "meta": { "league": "IMF GT3", "api_version": "1.1", "generated_at": "…", "table": "all",
             "season": { "id": "…", "number": 1, "name": "…" } },
   "seasons":   [ … ],
   "drivers":   [ { "id", "name", "number", "team_id", "license", "safety_rating", "season_stats": { … } } ],
-  "teams":     [ { "id", "name", "colors", "drivers": [ "id пилота", … ], "livery" } ],
+  "teams":     [ { "id", "name", "colors", "logo_url", "director": { "id", "name" }, "drivers": [ "id пилота", … ], "livery" } ],
   "calendar":  [ { "id", "round", "title", "starts_at", "track", "has_results" } ],
   "results":   [ { "event_id", "round", "qualifying": [ … ], "race": [ … ] } ],
   "standings": [ { "kind": "drivers", "rows": [ … ] }, { "kind": "constructors", "rows": [ … ] } ],
