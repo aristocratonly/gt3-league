@@ -79,7 +79,10 @@ function Grid({ ev, onDone }: { ev: RaceEvent & { quali_published_at?: string | 
               <tr key={p.id} className="border-t border-white/5">
                 <td className="py-2 font-black">{t ? i + 1 : "—"}</td>
                 <td>{driverName(p)}{p.race_number != null && <span className="ml-2 text-white/40">#{p.race_number}</span>}</td>
-                <td><input className={cell} value={times[p.id]} placeholder="1:23.456" onChange={(e) => setTimes({ ...times, [p.id]: e.target.value })} /></td>
+                <td>
+                  <input className={cell} value={times[p.id]} placeholder="1:23.456" onChange={(e) => setTimes({ ...times, [p.id]: e.target.value })} />
+                  {times[p.id]?.trim() && <div className={`mt-0.5 text-[11px] ${t ? "text-white/40" : "text-red-400"}`}>{t ? `Сайт прочитал: ${fmtLap(t)}` : "Не понимаю формат, пишите м:сс.ммм"}</div>}
+                </td>
                 <td className="text-right font-mono text-white/50">{t && pole && i > 0 ? `+${((t - pole) / 1000).toFixed(3)}` : ""}</td>
               </tr>
             );

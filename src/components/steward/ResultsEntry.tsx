@@ -14,13 +14,25 @@ import { EventSelect, useSeasonEvents } from "./EventPicker";
 const cell = "w-full rounded border border-white/10 bg-white/5 px-2 py-1 text-sm outline-none focus:border-red-600";
 const STATUSES = [["finished", "Финиш"], ["dnf", "Сход"], ["dns", "Не стартовал"], ["dsq", "Дискв."]] as const;
 
-/** «1:23.456» или «1:02:03.456» → мс */
+/**
+ * Время → мс. Понимает «1:23.456», «1:23,456», «45:12.345», «6:00:12.345» (ч:мм:сс),
+ * а также привычную запись через двоеточие на конце: «2:08:325» = 2:08.325, «45:12:69» = 45:12.69.
+ * Три части читаются как ч:мм:сс, только если это похоже на часы: первая часть меньше 10, последняя — две цифры до 59.
+ */
 export function parseTime(s: string): number | null {
-  const t = s.trim();
+  let t = s.trim().replace(",", ".");
   if (!t) return null;
-  const parts = t.split(":").map(Number);
-  if (parts.some((n) => !Number.isFinite(n))) return null;
-  const sec = parts.reduce((acc, n) => acc * 60 + n, 0);
+  const raw = t.split(":");
+  if (raw.length === 3 && !raw[2].includes(".")) {
+    const [a, , c] = raw;
+    const looksLikeHours = Number(a) < 10 && c.length === 2 && Number(c) <= 59;
+    if (!looksLikeHours) t = `${raw[0]}:${raw[1]}.${c}`;
+  }
+  const parts = t.split(":");
+  if (parts.length > 3 || parts.some((x) => x === "" || !/^\d+(\.\d+)?$/.test(x))) return null;
+  const nums = parts.map(Number);
+  if (nums.slice(1).some((n) => n >= 60)) return null;
+  const sec = nums.reduce((acc, n) => acc * 60 + n, 0);
   return Math.round(sec * 1000);
 }
 const showTime = (ms: number | null | undefined) => (ms == null ? "" : ms >= 3600000 ? fmtRaceTime(ms) : fmtLap(ms));
