@@ -46,7 +46,7 @@ export interface Profile {
 export interface ProfilePrefs {
   notify_result?: boolean; notify_entry?: boolean; notify_penalty?: boolean;
   notify_protest?: boolean; notify_license?: boolean; notify_team?: boolean;
-  hide_socials?: boolean; card_tilt?: boolean;
+  hide_socials?: boolean; card_tilt?: boolean; discord_dm?: boolean;
 }
 
 export interface PastResult { league: string; season?: string; achievement?: string }

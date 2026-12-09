@@ -269,6 +269,34 @@ async function handleInteraction(body: any) {
   return reply("Неизвестная команда.");
 }
 
+// ---------- Уведомления в личные сообщения ----------
+const DM_COLOR: Record<string, string> = { team: "#3b82f6", entry: "#22c55e", penalty: "#dc2626", protest: "#f59e0b", license: "#a855f7" };
+const DM_LABEL: Record<string, string> = { team: "Команда", entry: "Этап", penalty: "Решение стюардов", protest: "Протест", license: "Лицензия" };
+
+async function sendDm(id: number) {
+  const { data: n } = await db.from("notifications").select("*").eq("id", id).maybeSingle();
+  if (!n) return { ok: false, reason: "no notification" };
+  const { data: p } = await db.from("profiles").select("discord_id").eq("id", n.profile_id).maybeSingle();
+  if (!p?.discord_id) return { ok: false, reason: "not linked" };
+  const site = await siteUrl();
+  const url = n.link ? site + (n.link.startsWith("/") ? n.link : "/" + n.link) : site;
+  const ch = await discord("/users/@me/channels", { method: "POST", body: JSON.stringify({ recipient_id: p.discord_id }) });
+  if (!ch.ok) return { ok: false, reason: `channel ${ch.status}` };
+  const { id: channel } = await ch.json();
+  const r = await discord(`/channels/${channel}/messages`, { method: "POST", body: JSON.stringify({
+    embeds: [{
+      author: { name: DM_LABEL[n.kind] ?? "IMF GT3" },
+      title: String(n.title).slice(0, 250),
+      description: n.body ? String(n.body).slice(0, 3900) : undefined,
+      url, color: hex(DM_COLOR[n.kind] ?? "#dc2626"),
+      footer: { text: "IMF GT3 · отключить можно в настройках сайта, раздел «Уведомления»" },
+      timestamp: n.created_at,
+    }],
+    components: [{ type: 1, components: [{ type: 2, style: 5, label: "Открыть на сайте", url }] }],
+  }) });
+  return { ok: r.ok, status: r.status };
+}
+
 // ---------- Поиск команды ----------
 const field = (id: string, label: string, style: 1 | 2, required: boolean, placeholder: string, max: number) =>
   ({ type: 1, components: [{ type: 4, custom_id: id, label, style, required, placeholder, max_length: max }] });
@@ -438,6 +466,11 @@ Deno.serve(async (req) => {
     if (action === "sync") {
       if (!SYNC_SECRET || req.headers.get("x-sync-secret") !== SYNC_SECRET) return json({ error: "forbidden" }, 403);
       return json(await syncProfile(body.profile_id));
+    }
+    // 2б. База: важное уведомление — в личные сообщения
+    if (action === "dm") {
+      if (!SYNC_SECRET || req.headers.get("x-sync-secret") !== SYNC_SECRET) return json({ error: "forbidden" }, 403);
+      return json(await sendDm(body.notification_id));
     }
     // 3. Пилот: подключить Discord
     if (action === "oauth_start") return await oauthStart(req, body.return_to);

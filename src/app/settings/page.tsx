@@ -311,6 +311,9 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           return <Toggle key={k.key} icon={k.icon} label={k.label} hint={k.hint} on={prefs[key] !== false} onChange={(v) => set(key, v)} />;
         })}
       </div>
+      <div className="mt-6 border-t border-white/10 pt-4">
+        <Toggle label="Дублировать важное в Discord" hint="Бот пришлёт в личные сообщения приглашения и заявки в команду, допуск на этап, напоминание о старте, штрафы, протесты и смену лицензии. Нужен привязанный Discord." on={prefs.discord_dm !== false} onChange={(v) => set("discord_dm", v)} />
+      </div>
       <div className="mt-3 h-5"><Msg /></div>
     </Section>
   );
