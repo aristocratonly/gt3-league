@@ -11,6 +11,7 @@ import { Empty, Loading, Page } from "@/components/ui";
 import { input } from "@/components/admin/common";
 import type { TeamCtx } from "@/components/team-panel/shared";
 import { teamTabs } from "@/components/team-panel/tabs";
+import { MyTeamBlock } from "@/components/MyTeamBlock";
 
 /** Кабинет директора: только своя команда. Управление чужими командами — в админке. */
 export default function TeamPanelPage() {
@@ -33,8 +34,10 @@ export default function TeamPanelPage() {
   if (profile && !team) {
     return (
       <Page>
+        {/* сюда ведут старые ссылки из приглашений: пилот видит и принимает приглашение прямо здесь */}
+        <div className="mb-8"><MyTeamBlock /></div>
         <Empty>
-          Вы пока не директор команды.{" "}
+          Кабинет команды открыт только директору.{" "}
           <Link href="/teams/" className="text-red-500 hover:underline">Посмотреть команды лиги →</Link>
         </Empty>
       </Page>
