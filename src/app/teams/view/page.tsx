@@ -7,6 +7,7 @@ import { TeamEmblem } from "@/components/TeamEmblem";
 import { TeamFinanceBlock } from "@/components/TeamFinanceBlock";
 import { TeamSafetyBlock } from "@/components/SafetyRating";
 import { TeamGoalsPublic, TeamPressFeed } from "@/components/TeamPublicExtras";
+import { TeamLiveries } from "@/components/Liveries";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { supabase, type Profile } from "@/lib/supabase";
@@ -127,6 +128,7 @@ function TeamView() {
         )}
         <TeamFinanceBlock teamId={t.id} />
         <TeamSafetyBlock teamId={t.id} />
+        <TeamLiveries teamId={t.id} color={t.color_primary} />
         <TeamGoalsPublic teamId={t.id} />
         <TeamPressFeed teamId={t.id} color={t.color_primary} />
       </Page>

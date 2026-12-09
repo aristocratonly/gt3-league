@@ -17,6 +17,7 @@ import { DriverCard } from "@/components/DriverCard";
 import { Empty, LicenseBadge, Loading, Page } from "@/components/ui";
 import { useAuth } from "@/components/AuthProvider";
 import { MyTeamBlock } from "@/components/MyTeamBlock";
+import { DriverLivery } from "@/components/Liveries";
 
 export default function Wrapper() {
   return <Suspense fallback={<Page><Loading /></Page>}><DriverView /></Suspense>;
@@ -79,6 +80,7 @@ function DriverView() {
             );
           })()}
           {me?.id === p.id && <MyTeamBlock />}
+          {team && <DriverLivery teamId={team.id} teamName={team.name} />}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <LicenseBadge license={p.license} />
             {ROLE_ORDER.filter((r) => p.roles?.includes(r)).map((r) => (

@@ -39,3 +39,8 @@ export const AREAS = [
   { key: "academy", name: "Академия пилотов", effect: (l: number) => `−${10 * l}% к зарплатам`, about: "Свои воспитанники и наставничество. Зарплаты пилотов обходятся дешевле." },
 ] as const;
 export const INVEST_COST = [0, 40000, 80000, 150000];
+
+export type Livery = {
+  id: number; team_id: string; season_id: string | null; name: string; car: string | null; description: string | null;
+  image_url: string; storage_path: string | null; is_primary: boolean; created_at: string;
+};
