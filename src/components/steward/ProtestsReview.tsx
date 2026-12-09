@@ -36,9 +36,28 @@ export function ProtestsReview() {
   );
 }
 
+/** Категория эпизода для Safety Rating (JC, раздел 3): одна на эпизод. */
+const SR_CATEGORIES: [string, string][] = [
+  ["none", "Без снижения SR"], ["minor", "Незначительное нарушение · −0.05"], ["own_error", "Сход по своей ошибке · −0.05"],
+  ["collision", "Виновное столкновение · −0.15"], ["serious", "Серьёзная авария · −0.30"], ["ramming", "Намеренный таран · −1.00"],
+];
+const srDefault = (kind: string) => (["warning", "time", "points"].includes(kind) ? "minor" : kind === "dsq" ? "serious" : "none");
+const RECALC = ["points", "dsq", "time"];
+
+function SrCategory({ kind, value, onChange }: { kind: string; value: string; onChange: (v: string) => void }) {
+  if (!kind || kind === "sr") return null;
+  return (
+    <Field label="Категория SR">
+      <select className={`${input} w-64`} value={value} onChange={(e) => onChange(e.target.value)}>
+        {SR_CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </select>
+    </Field>
+  );
+}
+
 function ProtestCard({ p, onChange }: { p: P; onChange: () => void }) {
   const [decision, setDecision] = useState(p.decision ?? "");
-  const [pen, setPen] = useState({ kind: "", value: "" });
+  const [pen, setPen] = useState({ kind: "", value: "", sr: "none" });
   const [err, setErr] = useState<string | null>(null);
   const closed = p.status === "accepted" || p.status === "rejected";
 
@@ -55,10 +74,10 @@ function ProtestCard({ p, onChange }: { p: P; onChange: () => void }) {
     if (status === "accepted" && pen.kind && p.accused_id) {
       const { error: e2 } = await supabase.from("penalties").insert({
         event_id: p.event_id, profile_id: p.accused_id, protest_id: p.id, kind: pen.kind,
-        value: pen.value ? Number(pen.value) : null, reason: decision.trim(),
+        value: pen.value ? Number(pen.value) : null, reason: decision.trim(), sr_category: pen.kind === "sr" ? null : pen.sr,
       });
       if (e2) return setErr(e2.message);
-      if (pen.kind === "points" || pen.kind === "dsq") await rpc("recalc_event_points", { ev: p.event_id }).catch(() => {});
+      if (RECALC.includes(pen.kind)) await rpc("recalc_event_points", { ev: p.event_id }).catch(() => {});
     }
     await logAction(`protest.${status}`, String(p.id), { decision, penalty: pen.kind || null });
     onChange();
@@ -84,12 +103,13 @@ function ProtestCard({ p, onChange }: { p: P; onChange: () => void }) {
           <Field label="Решение стюардов"><textarea className={`${input} min-h-20`} value={decision} onChange={(e) => setDecision(e.target.value)} /></Field>
           <div className="flex flex-wrap items-end gap-2">
             <Field label="Штраф (если протест удовлетворён)">
-              <select className={`${input} w-56`} value={pen.kind} onChange={(e) => setPen({ ...pen, kind: e.target.value })}>
+              <select className={`${input} w-56`} value={pen.kind} onChange={(e) => setPen({ ...pen, kind: e.target.value, sr: srDefault(e.target.value) })}>
                 <option value="">Без штрафа</option>
                 {Object.entries(PENALTY_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
             </Field>
             {["time", "points", "sr", "fine"].includes(pen.kind) && <Field label="Значение"><input className={`${input} w-24`} value={pen.value} onChange={(e) => setPen({ ...pen, value: e.target.value.replace(/[^\d.]/g, "") })} /></Field>}
+            <SrCategory kind={pen.kind} value={pen.sr} onChange={(v) => setPen({ ...pen, sr: v })} />
             <button className={btn} onClick={() => decide("accepted")}>Удовлетворить</button>
             <button className={btnGhost} onClick={() => decide("rejected")}>Отклонить</button>
           </div>
@@ -111,7 +131,7 @@ export function PenaltiesList() {
     ]);
     return { pens: pens as unknown as Pen[], events: events as RaceEvent[], people: people as Profile[] };
   });
-  const [f, setF] = useState({ event_id: "", profile_id: "", kind: "warning", value: "", reason: "" });
+  const [f, setF] = useState({ event_id: "", profile_id: "", kind: "warning", value: "", reason: "", sr: "minor" });
   const [err, setErr] = useState<string | null>(null);
 
   if (error) return <Empty>Ошибка: {error}</Empty>;
@@ -121,9 +141,9 @@ export function PenaltiesList() {
     setErr(null);
     if (!f.event_id || !f.profile_id || !f.reason.trim()) return setErr("Выберите этап, пилота и укажите причину");
     if (f.kind === "ban" && !confirm("Бан закроет пилоту доступ к лиге. Продолжить?")) return;
-    const { error } = await supabase.from("penalties").insert({ event_id: f.event_id, profile_id: f.profile_id, kind: f.kind, value: f.value ? Number(f.value) : null, reason: f.reason.trim() });
+    const { error } = await supabase.from("penalties").insert({ event_id: f.event_id, profile_id: f.profile_id, kind: f.kind, value: f.value ? Number(f.value) : null, reason: f.reason.trim(), sr_category: f.kind === "sr" ? null : f.sr });
     if (error) return setErr(error.message);
-    if (f.kind === "points" || f.kind === "dsq") await rpc("recalc_event_points", { ev: f.event_id }).catch(() => {});
+    if (RECALC.includes(f.kind)) await rpc("recalc_event_points", { ev: f.event_id }).catch(() => {});
     await logAction("penalty.issue", f.profile_id, f);
     setF({ ...f, profile_id: "", value: "", reason: "" }); reload();
   };
@@ -141,15 +161,16 @@ export function PenaltiesList() {
           </select></Field>
         </div>
         <div className="grid gap-3 md:grid-cols-[14rem_8rem_1fr]">
-          <Field label="Вид"><select className={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>
+          <Field label="Вид"><select className={input} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value, sr: srDefault(e.target.value) })}>
             {Object.entries(PENALTY_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select></Field>
           <Field label="Значение"><input className={input} disabled={!["time", "points", "sr", "fine"].includes(f.kind)} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value.replace(/[^\d.]/g, "") })} /></Field>
           <Field label="Причина"><input className={input} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
         </div>
+        <SrCategory kind={f.kind} value={f.sr} onChange={(v) => setF({ ...f, sr: v })} />
         {err && <p className="text-sm text-red-400">{err}</p>}
         <button className={btn} onClick={issue}>Выдать</button>
-        <p className="text-xs text-white/40">Штраф применяется сразу: время добавляется к гонке, очки и Safety Rating списываются, дисквалификация обнуляет результат. Места после штрафа временем поправьте во вкладке «Результаты».</p>
+        <p className="text-xs text-white/40">Штраф применяется сразу: время добавляется к гонке, очки и Safety Rating списываются, дисквалификация обнуляет результат. Штраф временем сам перестроит порядок, если у всех введены круги и время. За один эпизод SR снижается по одной категории. Чтобы пересчитались рейтинг и призовые, опубликуйте результаты этапа ещё раз.</p>
       </div>
       {data.pens.length === 0 ? <Empty>Штрафов пока нет</Empty> : (
         <div className="overflow-x-auto"><table className="w-full text-sm">

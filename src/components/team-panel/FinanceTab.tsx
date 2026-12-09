@@ -101,7 +101,7 @@ export function FinanceTab({ ctx }: { ctx: TeamCtx }) {
             {data.contracts.map((c) => <SalaryRow key={c.id} c={c} canEdit={canEdit} onSave={(v) => act(() => rpc("set_contract_salary", { c_id: c.id, s: v }), "Зарплата сохранена")} />)}
           </div>
         )}
-        <p className="mt-2 text-xs text-white/35">Списывается после каждого этапа, на котором пилот вышел на старт.</p>
+        <p className="mt-2 text-xs text-white/35">Списывается после каждого этапа, на котором пилот вышел на старт, включая сход; за неявку не платится. Потолок по регламенту: 6 000 € одному пилоту и 12 000 € всей команде за этап.</p>
       </Section>
 
       <Section title="Операции" right={

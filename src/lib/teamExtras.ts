@@ -34,11 +34,11 @@ export function goalProgress(g: Goal): { pct: number; text: string } {
 }
 
 export const AREAS = [
-  { key: "marketing", name: "Маркетинг", effect: (l: number) => `+${10 * l}% к выплатам спонсоров`, about: "Пиар-отдел, медиа и работа с партнёрами. Спонсоры платят больше." },
-  { key: "engineering", name: "Инженерный штаб", effect: (l: number) => `+${8 * l}% к призовым`, about: "Аналитика телеметрии и подготовка к этапам. Каждое место приносит больше денег." },
-  { key: "academy", name: "Академия пилотов", effect: (l: number) => `−${10 * l}% к зарплатам`, about: "Свои воспитанники и наставничество. Зарплаты пилотов обходятся дешевле." },
+  { key: "marketing", name: "Маркетинг", effect: (l: number) => `+${500 * l} € за этап`, about: "Пиар-отдел, медиа и работа с партнёрами. На физику машины не влияет." },
+  { key: "engineering", name: "Инженерный штаб", effect: (l: number) => `+${500 * l} € за этап`, about: "Аналитика и подготовка к этапам. На физику машины и BoP не влияет." },
+  { key: "academy", name: "Академия пилотов", effect: (l: number) => `+${500 * l} € за этап`, about: "Свои воспитанники и наставничество. Учитывается отдельно от зарплат." },
 ] as const;
-export const INVEST_COST = [0, 40000, 80000, 150000];
+export const INVEST_COST = [0, 10000, 10000, 10000];
 
 export type Livery = {
   id: number; team_id: string; season_id: string | null; name: string; car: string | null; description: string | null;

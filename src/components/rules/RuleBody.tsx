@@ -65,17 +65,17 @@ function Token({ k, season }: { k: string; season: Season | null }) {
     );
     case "sr_formula": return (
       <div className={`${box} grid grid-cols-2 sm:grid-cols-4`}>
-        {[["Чистый финиш", "+0.08", "text-emerald-400"], ["Каждый инцидент", "−0.04", "text-red-400"], ["Сход (DNF)", "−0.05", "text-red-400"], ["Дисквалификация", "−0.30", "text-red-400"]].map(([l, v, c]) => (
+        {[["Чистый финиш спринта", "+0.15", "text-emerald-400"], ["Финиш с нарушением", "+0.05", "text-emerald-400"], ["Инцидент без решения", "−0.05", "text-red-400"], ["Виновное столкновение", "−0.15", "text-red-400"]].map(([l, v, c]) => (
           <div key={l} className="border-white/5 p-4 sm:border-r last:border-0"><div className={`text-2xl font-black ${c}`}>{v}</div><div className="text-xs text-white/50">{l}</div></div>
         ))}
       </div>
     );
     case "rating_formula": return (
       <div className={`${box} grid grid-cols-2 sm:grid-cols-4`}>
-        {[["Победа", "+30", "text-emerald-400"], ["Последнее место", "−30", "text-red-400"], ["Сход / DSQ", "−15", "text-red-400"], ["Не стартовал", "0", "text-white/50"]].map(([l, v, c]) => (
+        {[["Старт", "1500", "text-white"], ["Коэффициент K", "32", "text-white"], ["Сход / DSQ", "0", "text-white/50"], ["Не стартовал", "0", "text-white/50"]].map(([l, v, c]) => (
           <div key={l} className="border-white/5 p-4 sm:border-r last:border-0"><div className={`text-2xl font-black ${c}`}>{v}</div><div className="text-xs text-white/50">{l}</div></div>
         ))}
-        <p className="col-span-full border-t border-white/5 px-4 py-2 text-xs text-white/45">Места между первым и последним — пропорционально. В выносливости — по месту экипажа, если пилот выполнил норму времени за рулём.</p>
+        <p className="col-span-full border-t border-white/5 px-4 py-2 text-xs text-white/45">Эло: каждый финишировавший сравнивается с каждым, изменение равно 32/(N−1) × сумму (результат − ожидание). Сходы, дисквалификации и неявки в расчёт не входят.</p>
       </div>
     );
     case "economy": {

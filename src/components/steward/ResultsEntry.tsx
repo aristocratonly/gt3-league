@@ -38,10 +38,21 @@ export function parseTime(s: string): number | null {
 const showTime = (ms: number | null | undefined) => (ms == null ? "" : ms >= 3600000 ? fmtRaceTime(ms) : fmtLap(ms));
 
 /* Те же формулы, что в БД (publish_event_results) — для предпросмотра до публикации. */
-const srDelta = (st: string, inc: number) =>   // как calc_sr_delta в 0027: финиш +0.10, чистый финиш ещё +0.05, инцидент −0.05
-  Math.round(((st === "finished" ? 0.1 + (inc === 0 ? 0.05 : 0) : st === "dnf" ? -0.08 : st === "dsq" ? -0.4 : 0) - 0.05 * inc) * 100) / 100;
-const ratingDelta = (st: string, pos: number | null, field: number) =>
-  st === "finished" && pos && field > 1 ? Math.round(30 - (60 * (pos - 1)) / (field - 1)) : st === "finished" ? 10 : st === "dnf" || st === "dsq" ? -15 : 0;
+// как calc_sr_delta в 0040 (JC, раздел 3): чистый финиш +0.15, финиш с инцидентом или штрафом +0.05,
+// сход, DSQ и неявка 0, каждый инцидент −0.05. Штраф стюардов делает финиш нечистым уже после публикации.
+const srDelta = (st: string, inc: number) =>
+  Math.round(((st === "finished" ? (inc === 0 ? 0.15 : 0.05) : 0) - 0.05 * inc) * 100) / 100;
+/** Эло по СР, раздел 3: K=32, только финишировавшие, рейтинги до этапа. */
+function eloDeltas(cls: { id: string; pos: number; pre: number }[]) {
+  const n = cls.length, out = new Map<string, number>();
+  for (const a of cls) {
+    if (n < 2) { out.set(a.id, 0); continue; }
+    let sum = 0;
+    for (const b of cls) if (b.id !== a.id) sum += (a.pos < b.pos ? 1 : a.pos > b.pos ? 0 : 0.5) - 1 / (1 + 10 ** ((b.pre - a.pre) / 400));
+    out.set(a.id, Math.round((32 / (n - 1)) * sum));
+  }
+  return out;
+}
 const ptsFor = (tbl: number[] | undefined, st: string, pos: number | null) => (st === "finished" && pos && tbl?.[pos - 1]) || 0;
 const sign = (n: number, d = 0) => `${n > 0 ? "+" : ""}${n.toFixed(d)}`;
 const tone = (n: number) => (n > 0 ? "text-emerald-400" : n < 0 ? "text-red-400" : "text-white/40");
@@ -126,7 +137,10 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
       laps: r.laps != null ? String(r.laps) : "", total: showTime(r.total_time_ms), best: showTime(r.best_lap_ms), inc: String(r.incidents ?? 0),
     };
     setRows(init);
-    return { people: [...people.values()], points: new Map((results as Result[]).map((r) => [r.profile_id, Number(r.points)])) };
+    // рейтинг до этапа: текущий минус уже начисленное за этот этап
+    const saved = new Map((results as (Result & { rating_delta?: number })[]).map((r) => [r.profile_id, r.rating_delta ?? 0]));
+    const pre = new Map([...people.values()].map((p) => [p.id, (p.rating ?? 1500) - (saved.get(p.id) ?? 0)]));
+    return { people: [...people.values()], pre, points: new Map((results as Result[]).map((r) => [r.profile_id, Number(r.points)])) };
   }, [ev.id]);
 
   if (error) return <Empty>Ошибка: {error}</Empty>;
@@ -135,7 +149,7 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
 
   const set = (id: string, k: keyof Row, v: string) => setRows((r) => ({ ...r!, [id]: { ...r![id], [k]: v } }));
   const sorted = [...data.people].sort((a, b) => (Number(rows[a.id].pos) || 999) - (Number(rows[b.id].pos) || 999));
-  const field = sorted.filter((p) => rows[p.id].status !== "dns").length;
+  const elo = eloDeltas(sorted.filter((p) => rows[p.id].status === "finished" && Number(rows[p.id].pos)).map((p) => ({ id: p.id, pos: Number(rows[p.id].pos), pre: data.pre.get(p.id) ?? 1500 })));
   /** Переставить пилота на строку выше/ниже — места пересчитываются по порядку. */
   const move = (id: string, dir: -1 | 1) => {
     const order = sorted.filter((p) => rows[p.id].status === "finished").map((p) => p.id);
@@ -205,7 +219,7 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
                 <td className="pr-2"><input className={cell} value={r.inc} onChange={(e) => set(p.id, "inc", e.target.value.replace(/\D/g, ""))} /></td>
                 {(() => {
                   const pos = r.status === "finished" && r.pos ? Number(r.pos) : null;
-                  const pts = ptsFor(season?.points_table, r.status, pos), sr = srDelta(r.status, Number(r.inc) || 0), rt = ratingDelta(r.status, pos, field);
+                  const pts = ptsFor(season?.points_table, r.status, pos), sr = srDelta(r.status, Number(r.inc) || 0), rt = elo.get(p.id) ?? 0;
                   const saved = data.points.get(p.id);
                   return <>
                     <td className="text-right font-bold" title={saved != null && saved !== pts ? `Сохранено: ${saved} (с учётом штрафов)` : undefined}>{pts}</td>
@@ -218,7 +232,7 @@ function SprintResults({ ev, season, onDone }: { ev: RaceEvent; season: Season |
           })}
         </tbody>
       </table></div>
-      <p className="mt-2 text-xs text-white/40">Очки, SR и рейтинг — предпросмотр; начислятся при публикации. Штрафы стюардов учитываются автоматически.</p>
+      <p className="mt-2 text-xs text-white/40">Очки, SR и рейтинг — предпросмотр; начислятся при публикации. Очки получают машины, проехавшие не менее 90% кругов победителя; если у всех введены круги и время, порядок выстроится по ним с учётом штрафов. Решение стюардов делает финиш нечистым: вместо +0.15 будет +0.05.</p>
       <SaveBar ev={ev} busy={busy} msg={msg} onSave={save} tools={tools} />
     </>
   );
