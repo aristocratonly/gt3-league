@@ -8,6 +8,7 @@ import { FinanceTab } from "./FinanceTab";
 import { DevelopTab } from "./DevelopTab";
 import { GoalsTab } from "./GoalsTab";
 import { PressTab } from "./PressTab";
+import { SeekersTab } from "./SeekersTab";
 import { ConstructorsTab, ResultsTab, StatsTab } from "./StatsTab";
 
 /** Вкладки кабинета команды — общие для директора и для админки. */
@@ -17,6 +18,7 @@ export function teamTabs(ctx: TeamCtx) {
     { key: "roster", label: "Состав", render: () => <RosterTab ctx={ctx} /> },
     { key: "crews", label: "Экипажи", render: () => <CrewsTab ctx={ctx} /> },
     { key: "requests", label: "Заявки", render: () => <RequestsTab ctx={ctx} /> },
+    { key: "seekers", label: "Свободные пилоты", render: () => <SeekersTab ctx={ctx} /> },
     { key: "finance", label: "Финансы", render: () => <FinanceTab ctx={ctx} /> },
     { key: "develop", label: "Развитие", render: () => <DevelopTab ctx={ctx} /> },
     { key: "goals", label: "Цели", render: () => <GoalsTab ctx={ctx} /> },

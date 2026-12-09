@@ -167,6 +167,8 @@ const COMMANDS = [
   { name: "обновить", description: "Обновить свои роли и ник по данным сайта", type: 1 },
   { name: "пилот", description: "Карточка пилота IMF", type: 1,
     options: [{ type: 6, name: "участник", description: "Чья карточка (по умолчанию — ваша)", required: false }] },
+  { name: "панель-поиска", description: "Разместить в этом канале сообщение с кнопкой «Ищу команду»", type: 1,
+    default_member_permissions: "8" },
 ];
 
 async function registerCommands() {
@@ -216,9 +218,23 @@ async function pilotCard(discordId: string) {
 
 async function handleInteraction(body: any) {
   if (body.type === 1) return json({ type: 1 });   // PING
-  if (body.type !== 2) return reply("Неизвестное действие.");
   const user = body.member?.user ?? body.user;
+  if (body.type === 3 && body.data?.custom_id === "lfg_open") return lfgOpen(user);
+  if (body.type === 5 && body.data?.custom_id === "lfg_submit") return lfgSubmit(user, body.data);
+  if (body.type !== 2) return reply("Неизвестное действие.");
   const cmd = body.data?.name;
+
+  if (cmd === "панель-поиска") return json({ type: 4, data: {
+    embeds: [{
+      title: "Поиск команды",
+      description: "Хотите выступать за команду IMF GT3? Нажмите кнопку ниже и расскажите о себе. " +
+        "Заявку получат директора всех команд: на сайте и в личных сообщениях. Если кто-то заинтересуется, " +
+        "приглашение придёт в ваш профиль на сайте.\n\nПрофиль Discord должен быть привязан к сайту.",
+      color: hex("#dc2626"),
+      footer: { text: "IMF GT3 · International Motorsport Federation" },
+    }],
+    components: [{ type: 1, components: [{ type: 2, style: 1, label: "Ищу команду", custom_id: "lfg_open" }] }],
+  } });
 
   if (cmd === "привязать") {
     const { data: already } = await db.from("profiles").select("id").eq("discord_id", user.id).maybeSingle();
@@ -251,6 +267,79 @@ async function handleInteraction(body: any) {
     return json({ type: 4, data: { embeds: [card] } });
   }
   return reply("Неизвестная команда.");
+}
+
+// ---------- Поиск команды ----------
+const field = (id: string, label: string, style: 1 | 2, required: boolean, placeholder: string, max: number) =>
+  ({ type: 1, components: [{ type: 4, custom_id: id, label, style, required, placeholder, max_length: max }] });
+
+async function lfgOpen(user: any) {
+  const { data: p } = await db.from("profiles").select("id, team_id").eq("discord_id", user.id).maybeSingle();
+  const site = await siteUrl();
+  if (!p) return reply(`Сначала привяжите Discord к профилю на сайте: ${site}/settings/?tab=discord`);
+  if (p.team_id) return reply("Вы уже состоите в команде. Если хотите сменить её, сначала договоритесь о выходе с директором.");
+  return json({ type: 9, data: {
+    custom_id: "lfg_submit",
+    title: "Ищу команду",
+    components: [
+      field("role", "Кем хотите выступать", 1, true, "Основной пилот, резервный, инженер…", 60),
+      field("experience", "Опыт", 2, true, "В каких лигах и сериях ездили, сколько гонок", 500),
+      field("availability", "Когда можете ездить", 1, true, "Например: будни после 19:00 МСК, выходные", 120),
+      field("about", "О себе", 2, false, "Сильные стороны, цели, чем полезны команде", 1000),
+    ],
+  } });
+}
+
+async function lfgSubmit(user: any, data: any) {
+  const values: Record<string, string> = {};
+  for (const row of data.components ?? []) for (const c of row.components ?? []) values[c.custom_id] = (c.value ?? "").trim();
+  const { data: p } = await db.from("profiles").select("*").eq("discord_id", user.id).maybeSingle();
+  if (!p) return reply("Профиль на сайте не найден. Привяжите Discord и попробуйте снова.");
+  await db.from("team_seekers").update({ status: "closed", updated_at: new Date().toISOString() }).eq("profile_id", p.id).eq("status", "open");
+  const { error } = await db.from("team_seekers").insert({
+    profile_id: p.id, role: values.role || "Пилот", experience: values.experience || null,
+    availability: values.availability || null, about: values.about || null,
+  });
+  if (error) return reply(`Не удалось сохранить заявку: ${error.message}`);
+
+  const task = notifyDirectors(p as Profile, values).catch((e) => console.error("lfg dm", e));
+  // @ts-ignore: EdgeRuntime есть в Supabase Edge Functions
+  if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(task);
+  return reply("Заявка отправлена. Её получили директора всех команд. Когда кто-то пригласит вас, приглашение появится в профиле на сайте и в уведомлениях.");
+}
+
+async function notifyDirectors(p: Profile, v: Record<string, string>) {
+  const site = await siteUrl();
+  const { data: teams } = await db.from("teams").select("owner_id").not("owner_id", "is", null);
+  const ids = (teams ?? []).map((t: any) => t.owner_id);
+  const { data: owners } = ids.length ? await db.from("profiles").select("discord_id").in("id", ids) : { data: [] };
+  const card = await pilotCard((p as any).discord_id);
+  const embed = {
+    title: `${fullName(p)} ищет команду`,
+    url: `${site}/drivers/view/?id=${p.id}`,
+    color: hex("#dc2626"),
+    thumbnail: (p as any).avatar_url ? { url: (p as any).avatar_url } : undefined,
+    description: card?.description ?? "",
+    fields: [
+      { name: "Роль", value: v.role || "Пилот", inline: true },
+      { name: "Когда может ездить", value: v.availability || "—", inline: true },
+      { name: "Опыт", value: v.experience || "—" },
+      ...(v.about ? [{ name: "О себе", value: v.about }] : []),
+    ],
+    footer: { text: "Пригласить можно в кабинете команды, во вкладке «Свободные пилоты»" },
+  };
+  const components = [{ type: 1, components: [
+    { type: 2, style: 5, label: "Открыть в кабинете команды", url: `${site}/team-panel/?tab=seekers` },
+    { type: 2, style: 5, label: "Профиль пилота", url: `${site}/drivers/view/?id=${p.id}` },
+  ] }];
+  for (const t of (owners ?? []) as any[]) {
+    const did = t.discord_id;
+    if (!did || did === (p as any).discord_id) continue;
+    const ch = await discord("/users/@me/channels", { method: "POST", body: JSON.stringify({ recipient_id: did }) });
+    if (!ch.ok) continue;
+    const { id } = await ch.json();
+    await discord(`/channels/${id}/messages`, { method: "POST", body: JSON.stringify({ embeds: [embed], components }) });
+  }
 }
 
 // ---------- Проверка подписи Discord ----------
