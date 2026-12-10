@@ -15,7 +15,9 @@ type Row = {
 const CATS: { key: string; name: string; color: string; tables: string[] }[] = [
   { key: "drivers", name: "Пилоты", color: "#38bdf8", tables: ["profiles", "license_requests"] },
   { key: "teams", name: "Команды и контракты", color: "#a78bfa", tables: ["teams", "contracts", "director_applications", "transfer_windows"] },
-  { key: "race", name: "Гонки", color: "#22c55e", tables: ["events", "tracks", "seasons"] },
+  { key: "race", name: "Гонки", color: "#22c55e", tables: ["events", "tracks", "seasons", "crews"] },
+  { key: "results", name: "Протоколы", color: "#14b8a6", tables: ["results", "qualifying", "crew_results"] },
+  { key: "money", name: "Деньги", color: "#eab308", tables: ["team_transactions", "team_sponsors", "team_investments"] },
   { key: "stewards", name: "Стюарды", color: "#ef4444", tables: ["penalties", "protests"] },
   { key: "awards", name: "Награды", color: "#f5b301", tables: ["profile_awards"] },
   { key: "news", name: "Новости", color: "#f97316", tables: ["news"] },
@@ -36,6 +38,12 @@ const ENTITY: Record<string, [string, string, string]> = {   // [создано,
   license_requests: ["Заявка на лицензию", "Заявка на лицензию", "Заявка удалена"],
   seasons: ["Новый сезон", "Сезон", "Сезон удалён"],
   tracks: ["Новая трасса", "Трасса", "Трасса удалена"],
+  results: ["Результат внесён", "Результат изменён", "Результат удалён"],
+  qualifying: ["Квалификация внесена", "Квалификация изменена", "Квалификация удалена"],
+  crew_results: ["Результат экипажа", "Результат экипажа изменён", "Результат экипажа удалён"],
+  team_transactions: ["Операция по бюджету", "Операция изменена", "Операция удалена"],
+  team_sponsors: ["Подписан спонсор", "Спонсор", "Спонсор снят"],
+  crews: ["Новый экипаж", "Экипаж", "Экипаж удалён"],
 };
 
 const FIELD: Record<string, string> = {
@@ -45,6 +53,9 @@ const FIELD: Record<string, string> = {
   discord_id: "Discord", decision: "решение", requested_license: "лицензия", results_published_at: "результаты", stream_url: "трансляция",
   server_link: "сервер", max_entries: "мест", round: "этап №", value: "величина", reason: "причина", kind: "вид",
   color_primary: "цвет", opens_at: "открытие", closes_at: "закрытие", is_active: "активен", bio: "о себе",
+  rules: "правила сезона", results_locked_at: "протокол закрыт", finish_position: "место", grid_position: "старт", laps: "круги",
+  total_time_ms: "время", best_lap_ms: "лучший круг", incidents: "инциденты", salary: "зарплата", amount: "сумма", max_drivers: "мест в команде",
+  points_table: "очки спринта", points_table_endurance: "очки выносливости", can_leave: "право ухода",
 };
 const STATUS: Record<string, string> = {
   active: "активен", ended: "завершён", pending: "ожидает", approved: "одобрено", rejected: "отклонено", accepted: "принят",

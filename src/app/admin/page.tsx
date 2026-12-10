@@ -2,6 +2,7 @@
 
 import { GoalsAdmin } from "@/components/admin/GoalsAdmin";
 import { AuditLog } from "@/components/admin/AuditLog";
+import { LeagueRulesAdmin } from "@/components/admin/LeagueRulesAdmin";
 import { DriversAdmin } from "@/components/admin/DriversAdmin";
 import { TeamsAdmin } from "@/components/admin/TeamsAdmin";
 import { LicenseRequestsAdmin } from "@/components/admin/LicenseRequestsAdmin";
@@ -32,6 +33,7 @@ export default function AdminPage() {
         { key: "season", label: "Итоги сезона", roles: ["admin"], render: () => <SeasonCloseAdmin /> },
         { key: "transfers", label: "Трансферы", roles: ["admin"], render: () => <TransfersAdmin /> },
         { key: "awards", label: "Награды", roles: ["admin"], render: () => <AwardsAdmin /> },
+        { key: "league-rules", label: "Правила лиги", roles: ["admin"], render: () => <LeagueRulesAdmin /> },
         { key: "economy", label: "Экономика", roles: ["admin"], render: () => <><EconomyAdmin /><GoalsAdmin /></> },
         { key: "rules", label: "Регламент", roles: ["admin"], render: () => <RulesAdmin /> },
         { key: "news", label: "Новости", roles: ["admin"], render: () => <NewsAdmin /> },

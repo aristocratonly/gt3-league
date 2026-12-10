@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import type { RaceEvent, Track } from "@/lib/types";
-import { flag, fmtDate } from "@/lib/format";
+import { flag, fmtDate, fmtLap } from "@/lib/format";
 import { countryName } from "@/lib/countries";
 import { must, useQuery } from "@/lib/useQuery";
 import { Empty, Loading, Page, PageHeader } from "@/components/ui";
@@ -61,6 +61,13 @@ function TrackDetail({ track, onClose }: { track: Track; onClose: () => void }) 
   }, [onClose]);
   const { data: events } = useQuery(async () =>
     must(supabase.from("events").select("*").eq("track_id", track.id).order("starts_at", { ascending: false }).limit(10)) as Promise<RaceEvent[]>, [track.id]);
+  // рекорд круга: представление появляется с миграцией 0042, без неё блок просто не показывается
+  const { data: record } = useQuery(async () => {
+    const { data } = await supabase.from("track_records").select("best_lap_ms, starts_at, profile_id").eq("track_id", track.id).maybeSingle();
+    if (!data) return null;
+    const { data: p } = await supabase.from("profiles").select("first_name, last_name, username").eq("id", data.profile_id).maybeSingle();
+    return { ...data, profiles: p } as { best_lap_ms: number; starts_at: string; profile_id: string; profiles: { first_name: string | null; last_name: string | null; username: string } | null };
+  }, [track.id]);
 
   return (
     <div className="imf-backdrop fixed inset-0 z-[70] overflow-y-auto bg-black/75" onClick={onClose} role="dialog" aria-modal aria-label={track.name}>
@@ -104,6 +111,18 @@ function TrackDetail({ track, onClose }: { track: Track; onClose: () => void }) 
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+            {record && (
+              <section className="imf-fade-up" style={{ animationDelay: ".5s" }}>
+                <h3 className="mb-2 text-xs font-bold" style={{ color: accent }}>Рекорд круга IMF</h3>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="timing text-2xl font-bold">{fmtLap(record.best_lap_ms)}</span>
+                  <Link href={`/drivers/view/?id=${record.profile_id}`} className="text-sm hover:text-red-500">
+                    {[record.profiles?.first_name, record.profiles?.last_name].filter(Boolean).join(" ") || record.profiles?.username}
+                  </Link>
+                </div>
+                <p className="mt-1 text-xs text-white/40">{fmtDate(record.starts_at)}</p>
               </section>
             )}
             <section className="imf-fade-up" style={{ animationDelay: ".55s" }}>
