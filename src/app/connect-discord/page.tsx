@@ -23,8 +23,8 @@ function Inner() {
   const msg = status ? DISCORD_STATUS[status] : null;
   return (
     <div className="mx-auto max-w-xl py-10 text-center">
-      <div className="text-sm font-bold uppercase tracking-widest text-red-500">Регистрация в лиге</div>
-      <h1 className="mt-2 text-5xl font-black uppercase italic">Discord</h1>
+      <div className="text-sm font-bold text-red-500">Регистрация в лиге</div>
+      <h1 className="mt-2 text-5xl font-bold italic">Discord</h1>
       <p className="mt-5 leading-relaxed text-white/60">
         Жизнь лиги идёт в Discord: там брифинги, решения стюардов и разговоры паддока.
         Подключите аккаунт, и бот сам приведёт вас на сервер, подпишет именем пилота и выдаст роли по данным сайта.

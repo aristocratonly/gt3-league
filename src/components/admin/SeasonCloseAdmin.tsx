@@ -101,7 +101,7 @@ export function SeasonCloseAdmin() {
         </select>
       </Field>
       {!sugg ? <Loading /> : sugg.ranked.length === 0 ? <Empty>В этом сезоне ещё никто не набрал очков</Empty> : (
-        <div className="grid gap-4 rounded-2xl border border-white/10 p-5 sm:grid-cols-2">
+        <div className="grid gap-4 rounded-2xl border border-line p-5 sm:grid-cols-2">
           {driverSelect("champion", "Чемпион", sugg.ranked)}
           {driverSelect("vice", "Вице-чемпион", sugg.ranked)}
           {driverSelect("third", "Бронзовый призёр", sugg.ranked)}

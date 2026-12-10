@@ -55,7 +55,7 @@ function PanelInner({ title, subtitle, roles, tabs, header, note }: {
         <nav className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 pb-1 lg:sticky lg:top-24 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
           {allowed.map((t) => (
             <button key={t.key} onClick={() => setTab(t.key)}
-              className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm font-bold uppercase transition ${active?.key === t.key ? "bg-red-600 shadow-lg shadow-red-600/20" : "text-white/70 hover:bg-white/5"}`}>
+              className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm font-bold transition ${active?.key === t.key ? "bg-red-600 shadow-lg shadow-red-600/20" : "text-white/70 hover:bg-white/5"}`}>
               {t.label}
             </button>
           ))}
@@ -70,6 +70,6 @@ function PanelInner({ title, subtitle, roles, tabs, header, note }: {
 /** Бейдж типа гонки — один вид на всём сайте. */
 export function RaceTypeBadge({ type }: { type: "sprint" | "endurance" }) {
   return type === "endurance"
-    ? <span className="inline-block rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-sky-300 ring-1 ring-sky-400/40">Выносливость</span>
-    : <span className="inline-block rounded bg-red-600/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-red-400 ring-1 ring-red-500/40">Спринт</span>;
+    ? <span className="inline-block rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-sky-300 ring-1 ring-sky-400/40">Выносливость</span>
+    : <span className="inline-block rounded bg-red-600/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-red-400 ring-1 ring-red-500/40">Спринт</span>;
 }

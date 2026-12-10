@@ -19,7 +19,7 @@ export function TeamGoalsPublic({ teamId }: { teamId: string }) {
   if (!data?.length) return null;
   return (
     <section className="mt-14">
-      <h2 className="mb-4 text-2xl font-black italic uppercase">Цели на сезон</h2>
+      <h2 className="mb-4 text-2xl font-display font-bold">Цели на сезон</h2>
       <div className="grid gap-3 md:grid-cols-2">{data.map((g) => <GoalCard key={g.id} g={g} />)}</div>
     </section>
   );
@@ -35,14 +35,14 @@ export function TeamPressFeed({ teamId, color }: { teamId: string; color?: strin
   if (!data?.length) return null;
   return (
     <section className="mt-14">
-      <h2 className="mb-4 text-2xl font-black italic uppercase">Пресс-релизы</h2>
+      <h2 className="mb-4 text-2xl font-display font-bold">Пресс-релизы</h2>
       <div className="space-y-3">
         {data.map((p) => (
-          <article key={p.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]" style={{ borderLeft: `4px solid ${color ?? "#dc2626"}` }}>
+          <article key={p.id} className="overflow-hidden rounded-2xl border border-line bg-white/[0.03]" style={{ borderLeft: `4px solid ${color ?? "#dc2626"}` }}>
             {p.cover_url && <img src={p.cover_url} alt="" className="max-h-64 w-full object-cover" />}
             <button onClick={() => setOpen(open === p.id ? null : p.id)} className="block w-full p-5 text-left">
               <div className="text-xs text-white/40">{new Date(p.created_at).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })}</div>
-              <h3 className="mt-1 text-lg font-black">{p.title}</h3>
+              <h3 className="mt-1 text-lg font-bold">{p.title}</h3>
               <p className={`mt-2 whitespace-pre-line text-sm leading-relaxed text-white/70 ${open === p.id ? "" : "line-clamp-3"}`}>{p.body}</p>
             </button>
           </article>
@@ -63,11 +63,11 @@ export function LeagueFinances() {
   if (!data?.length) return null;
   return (
     <section className="mt-10">
-      <h2 className="mb-1 text-xl font-black uppercase italic">Финансы команд</h2>
+      <h2 className="mb-1 text-xl font-bold italic">Финансы команд</h2>
       <p className="mb-4 text-sm text-white/45">Бюджеты открыты: доходы, расходы и вложения в развитие за сезон</p>
-      <div className="overflow-x-auto rounded-2xl border border-white/10">
+      <div className="overflow-x-auto rounded-2xl border border-line">
         <table className="w-full min-w-[560px] text-sm">
-          <thead className="text-left text-[11px] uppercase tracking-wider text-white/40">
+          <thead className="text-left text-[11px] text-white/40">
             <tr><th className="px-4 py-3">Команда</th><th className="px-4 py-3 text-right">Бюджет</th><th className="px-4 py-3 text-right">Доходы</th><th className="px-4 py-3 text-right">Расходы</th><th className="px-4 py-3 text-right">Развитие</th></tr>
           </thead>
           <tbody>
@@ -102,12 +102,12 @@ export function LatestPress() {
   if (!data?.length) return null;
   return (
     <section className="mt-14">
-      <h2 className="mb-4 text-2xl font-black italic uppercase">Пресс-релизы команд</h2>
+      <h2 className="mb-4 text-2xl font-display font-bold">Пресс-релизы команд</h2>
       <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {data.map((p) => (
-          <Link key={p.id} href={`/teams/view/?id=${p.team_id}`} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-white/25" style={{ borderTop: `3px solid ${p.teams?.color_primary ?? "#dc2626"}` }}>
-            <div className="text-xs font-bold uppercase tracking-wider" style={{ color: p.teams?.color_primary ?? undefined }}>{p.teams?.name}</div>
-            <h3 className="mt-1 font-black">{p.title}</h3>
+          <Link key={p.id} href={`/teams/view/?id=${p.team_id}`} className="rounded-2xl border border-line bg-white/[0.03] p-5 hover:border-white/25" style={{ borderTop: `3px solid ${p.teams?.color_primary ?? "#dc2626"}` }}>
+            <div className="text-xs font-bold" style={{ color: p.teams?.color_primary ?? undefined }}>{p.teams?.name}</div>
+            <h3 className="mt-1 font-bold">{p.title}</h3>
             <p className="mt-2 line-clamp-3 text-sm text-white/60">{p.body}</p>
           </Link>
         ))}

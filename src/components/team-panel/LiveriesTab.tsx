@@ -64,7 +64,7 @@ export function LiveriesTab({ ctx }: { ctx: TeamCtx }) {
     <>
       {canEdit && (
         <Section title="Новая ливрея">
-          <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="space-y-4 rounded-2xl border border-line bg-white/[0.03] p-5">
             <label className="flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/20 bg-black/20 text-center hover:border-white/40">
               {preview ? <img src={preview} alt="" className="max-h-80 w-full object-contain" /> : (
                 <div className="px-4 py-12 text-sm text-white/50">
@@ -90,12 +90,12 @@ export function LiveriesTab({ ctx }: { ctx: TeamCtx }) {
         {error ? <p className="text-red-400">{error}</p> : !data ? <Loading /> : data.length === 0 ? <Empty>Ливрей пока нет.</Empty> : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {data.map((l) => (
-              <div key={l.id} className={`overflow-hidden rounded-2xl border ${l.is_primary ? "border-red-500/60" : "border-white/10"} bg-white/[0.03]`}>
+              <div key={l.id} className={`overflow-hidden rounded-2xl border ${l.is_primary ? "border-red-500/60" : "border-line"} bg-white/[0.03]`}>
                 <button onClick={() => setOpen(l)} className="block w-full"><img src={l.image_url} alt={l.name} className="aspect-video w-full object-cover" /></button>
                 <div className="p-4">
                   <div className="flex items-center gap-2">
-                    <div className="truncate font-black">{l.name}</div>
-                    {l.is_primary && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold uppercase">Основная</span>}
+                    <div className="truncate font-bold">{l.name}</div>
+                    {l.is_primary && <span className="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold">Основная</span>}
                   </div>
                   {l.car && <div className="text-xs text-white/50">{l.car}</div>}
                   {canEdit && (

@@ -25,10 +25,10 @@ export function GoalsAdmin() {
   if (!data) return data === null ? null : <Loading />;
 
   return (
-    <section className="mt-12 rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+    <section className="mt-12 rounded-2xl border border-line bg-white/[0.02] p-5">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex-1">
-          <h2 className="text-xl font-black uppercase italic">Цели команд · {data.season.name}</h2>
+          <h2 className="text-xl font-bold italic">Цели команд · {data.season.name}</h2>
           <p className="text-sm text-white/50">Премия за выполненную цель {eur(data.season.goal_reward)}. Итоги подводятся сами при закрытии сезона.</p>
         </div>
         <button className={btnGhost} onClick={() => confirm("Подвести итоги целей сейчас? Премии выплатятся один раз.") && act(async () => { const n = await rpc<number>("settle_team_goals", { s: data.season.id }); return n; }, "Итоги подведены")}>Подвести итоги сейчас</button>

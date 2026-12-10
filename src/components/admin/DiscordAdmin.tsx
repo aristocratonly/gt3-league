@@ -65,10 +65,10 @@ function HookRow({ meta, hook, onSaved }: { meta: (typeof KINDS)[number]; hook?:
   const on = !!hook?.url && hook.enabled;
 
   return (
-    <div className={`rounded-xl border p-4 ${on ? "border-emerald-500/25 bg-emerald-500/[0.03]" : "border-white/10 bg-white/[0.03]"}`}>
+    <div className={`rounded-xl border p-4 ${on ? "border-emerald-500/25 bg-emerald-500/[0.03]" : "border-line bg-white/[0.03]"}`}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <span className={`h-2.5 w-2.5 rounded-full ${on ? "bg-emerald-400" : "bg-white/20"}`} />
-        <span className="font-black">{meta.channel}</span>
+        <span className="font-bold">{meta.channel}</span>
         <span className="text-sm text-white/50">{meta.what}</span>
         {hook?.url && (
           <label className="ml-auto flex items-center gap-2 text-sm text-white/60">
@@ -93,7 +93,7 @@ function SiteUrl({ value, onSaved }: { value: string; onSaved: () => void }) {
   const [v, setV] = useState(value);
   const [msg, setMsg] = useState<string | null>(null);
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
+    <div className="rounded-xl border border-line bg-white/[0.03] p-4">
       <Field label="Адрес сайта (для ссылок в сообщениях)"><input className={input} value={v} onChange={(e) => setV(e.target.value)} /></Field>
       <div className="mt-3 flex items-center gap-3">
         <button className={btnGhost} disabled={v.trim() === value} onClick={async () => {
@@ -115,7 +115,7 @@ function InfoPublish({ ready }: { ready: boolean }) {
   };
   return (
     <div className="rounded-xl border border-red-500/25 bg-gradient-to-r from-red-600/10 to-transparent p-4">
-      <div className="font-black">📌 Оформление канала «информация»</div>
+      <div className="font-bold">📌 Оформление канала «информация»</div>
       <p className="mt-1 text-sm text-white/60">Одно сообщение из 7 карточек с баннерами: обложка, о лиге, как начать, формат, лицензии, навигация по каналам и ссылки на сайт. Закрепите его в канале.</p>
       <div className="mt-3 flex items-center gap-3">
         <button className={btn} disabled={!ready} onClick={go}>Опубликовать</button>
@@ -142,7 +142,7 @@ export function BotPanel() {
   );
   return (
     <div className="rounded-xl border border-[#5865f2]/30 bg-[#5865f2]/5 p-4">
-      <div className="font-black">Бот лиги</div>
+      <div className="font-bold">Бот лиги</div>
       <p className="mt-1 text-sm text-white/60">
         Бот подписывает участников сервера именем и фамилией пилота и выдаёт роли по данным сайта: команда, лицензия, должность, статус и титулы.
         Пилот подключает Discord при регистрации на сайте, дальше всё обновляется само.

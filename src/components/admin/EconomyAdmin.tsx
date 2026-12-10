@@ -48,8 +48,8 @@ export function EconomyAdmin() {
         onGrant={() => act(async () => { const n = await rpc<number>("grant_start_budgets", { s: data.season!.id }); if (!n) throw new Error("Все команды уже получили стартовый бюджет"); }, "Стартовый бюджет начислен")} />}
 
       <section>
-        <h3 className="mb-3 text-lg font-black uppercase">Бюджеты команд</h3>
-        <div className="divide-y divide-white/5 rounded-xl border border-white/10">
+        <h3 className="mb-3 text-lg font-bold">Бюджеты команд</h3>
+        <div className="divide-y divide-white/5 rounded-xl border border-line">
           {data.teams.map((t) => {
             const b = data.balances.get(t.id);
             const sp = data.signed.filter((x) => x.team_id === t.id).map((x) => data.sponsors.find((s) => s.id === x.sponsor_id)).filter(Boolean) as S[];
@@ -59,7 +59,7 @@ export function EconomyAdmin() {
                 <span className="w-44 font-bold">{t.name}</span>
                 <span className="flex gap-1">{sp.map((s) => <span key={s.id} title={s.name}><SponsorBadge s={s} size={24} /></span>)}</span>
                 <span className="ml-auto text-xs text-white/40">+{eur(b?.income)} / −{eur(b?.spent)}</span>
-                <span className={`w-32 text-right font-black ${Number(b?.balance ?? 0) < 0 ? "text-red-400" : ""}`}>{b ? eur(b.balance) : "—"}</span>
+                <span className={`w-32 text-right font-bold ${Number(b?.balance ?? 0) < 0 ? "text-red-400" : ""}`}>{b ? eur(b.balance) : "—"}</span>
                 <button className={btnGhost} onClick={() => setAdj(t)}>± Изменить</button>
               </div>
             );
@@ -69,12 +69,12 @@ export function EconomyAdmin() {
 
       <section>
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-lg font-black uppercase">Спонсоры</h3>
+          <h3 className="text-lg font-bold">Спонсоры</h3>
           <button className={btn} onClick={() => setEditSp("new")}>+ Спонсор</button>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           {data.sponsors.map((s) => (
-            <button key={s.id} onClick={() => setEditSp(s)} className={`flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-left hover:border-white/25 ${s.is_active ? "" : "opacity-50"}`}>
+            <button key={s.id} onClick={() => setEditSp(s)} className={`flex items-start gap-3 rounded-xl border border-line bg-white/[0.03] p-4 text-left hover:border-white/25 ${s.is_active ? "" : "opacity-50"}`}>
               <SponsorBadge s={s} />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{s.name}{!s.is_active && " · скрыт"}</span>
@@ -102,8 +102,8 @@ function SeasonSettings({ season, onSave, onGrant }: { season: Season; onSave: (
     prize: (season.prize_table ?? []).join(", "), prizeE: (season.prize_table_endurance ?? []).join(", "),
   });
   return (
-    <section className="rounded-xl border border-white/10 bg-white/[0.03] p-5">
-      <h3 className="mb-4 text-lg font-black uppercase">Сезон «{season.name}»</h3>
+    <section className="rounded-xl border border-line bg-white/[0.03] p-5">
+      <h3 className="mb-4 text-lg font-bold">Сезон «{season.name}»</h3>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Стартовый бюджет, €"><input className={input} value={f.start_budget} onChange={(e) => setF({ ...f, start_budget: e.target.value.replace(/\D/g, "") })} /></Field>
         <Field label="Взнос за машину на этап, €"><input className={input} value={f.entry_fee} onChange={(e) => setF({ ...f, entry_fee: e.target.value.replace(/\D/g, "") })} /></Field>
@@ -175,7 +175,7 @@ function SponsorEditor({ sp, onClose, onSaved }: { sp: S | null; onClose: () => 
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={(e) => setF({ ...f, is_active: e.target.checked })} /> Доступен командам</label>
 
         <div>
-          <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/50">Задания и выплаты</div>
+          <div className="mb-2 text-[11px] font-bold text-white/50">Задания и выплаты</div>
           <div className="space-y-2">
             {goals.map((g, i) => {
               const k = GOAL_KINDS.find((x) => x.key === g.kind);
@@ -194,7 +194,7 @@ function SponsorEditor({ sp, onClose, onSaved }: { sp: S | null; onClose: () => 
           <button className="mt-2 text-sm text-white/50 hover:text-white" onClick={() => setGoals([...goals, { kind: "finish", param: "", reward: "3000", race_type: "" }])}>+ Задание</button>
         </div>
 
-        <div className="flex items-center gap-3 border-t border-white/10 pt-4">
+        <div className="flex items-center gap-3 border-t border-line pt-4">
           <button className={btn} disabled={!f.name.trim()} onClick={save}>Сохранить</button>
           {sp && <button className={`${btnGhost} text-red-400`} onClick={remove}>Удалить</button>}
           {err && <span className="text-sm text-red-400">{err}</span>}

@@ -89,10 +89,10 @@ function CrewCard({ crew, members, candidates, teamIds, canEdit, run }: {
   const others = candidates.filter((p) => !teamIds.has(p.id));
 
   return (
-    <div className="rounded-xl border border-white/10 p-5">
+    <div className="rounded-xl border border-line p-5">
       <div className="mb-3 flex items-center gap-3">
-        <span className="rounded bg-sky-500/15 px-2 py-1 text-lg font-black text-sky-300">#{crew.car_number ?? "—"}</span>
-        <span className="text-lg font-black uppercase italic">{crew.name}</span>
+        <span className="rounded bg-sky-500/15 px-2 py-1 text-lg font-bold text-sky-300">#{crew.car_number ?? "—"}</span>
+        <span className="text-lg font-bold italic">{crew.name}</span>
         {canEdit && (
           <button className="ml-auto text-xs text-white/40 hover:text-red-500" onClick={() => {
             if (confirm(`Расформировать экипаж «${crew.name}»?`)) run(async () => { const { error } = await supabase.from("crews").update({ status: "archived" }).eq("id", crew.id); if (error) throw error; });
@@ -105,8 +105,8 @@ function CrewCard({ crew, members, candidates, teamIds, canEdit, run }: {
             <li key={m.profile_id} className="flex items-center gap-2 text-sm">
               <span className="w-10 text-white/40">#{m.profiles.race_number ?? "—"}</span>
               <span className="font-semibold">{driverName(m.profiles)}</span>
-              {m.is_lead && <span className="rounded bg-white/10 px-1.5 text-[10px] font-bold uppercase">Первый пилот</span>}
-              {m.is_guest && <span className="rounded bg-amber-500/15 px-1.5 text-[10px] font-bold uppercase text-amber-300">Гость</span>}
+              {m.is_lead && <span className="rounded bg-white/10 px-1.5 text-[10px] font-bold">Первый пилот</span>}
+              {m.is_guest && <span className="rounded bg-amber-500/15 px-1.5 text-[10px] font-bold text-amber-300">Гость</span>}
               {m.status === "pending" && <span className="text-xs text-white/40">ждёт подтверждения</span>}
               {canEdit && (
                 <span className="ml-auto flex gap-3 text-xs">
@@ -159,10 +159,10 @@ function EventLineups({ ev, crews, members, entries, canEdit, run }: {
 }) {
   const open = ev.status === "scheduled";
   return (
-    <div className="rounded-xl border border-white/10 p-5">
+    <div className="rounded-xl border border-line p-5">
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <RaceTypeBadge type="endurance" />
-        <span className="font-black uppercase">R{ev.round} · {ev.title}</span>
+        <span className="font-bold">R{ev.round} · {ev.title}</span>
         <span className="text-sm text-white/50">{fmtDateTime(ev.starts_at)}{ev.duration_min ? ` · ${Math.round(ev.duration_min / 60 * 10) / 10} ч` : ""}</span>
         <span className="ml-auto text-xs text-white/40">в экипаже {ev.crew_min}–{ev.crew_max} пилота · норма за рулём {ev.min_drive_pct}%</span>
       </div>

@@ -24,13 +24,13 @@ export function EnduranceEntries({ eventId }: { eventId: string }) {
 
   return (
     <section className="mb-10">
-      <h2 className="mb-4 text-2xl font-black uppercase italic">Экипажи · {list.length}</h2>
+      <h2 className="mb-4 text-2xl font-bold italic">Экипажи · {list.length}</h2>
       {list.length === 0 ? <p className="text-white/40">Экипажи ещё не заявлены</p> : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {list.map(({ crew, drivers }) => (
             <div key={crew.id} className="rounded-xl border border-sky-400/20 bg-sky-500/5 p-4">
               <div className="flex items-center gap-2">
-                <span className="text-xl font-black text-sky-300">#{crew.car_number ?? "—"}</span>
+                <span className="text-xl font-bold text-sky-300">#{crew.car_number ?? "—"}</span>
                 <span className="font-bold">{crew.name}</span>
               </div>
               <Link href={`/teams/view/?id=${crew.team_id}`} className="mt-1 flex items-center gap-2 text-sm text-white/60 hover:text-white">

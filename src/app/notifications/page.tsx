@@ -21,8 +21,8 @@ export default function NotificationsPage() {
     <Page>
       <PageHeader title="Уведомления" subtitle="Что отправлять — выбирается в настройках">
         <div className="flex gap-2">
-          {n.unread > 0 && <button onClick={n.markAll} className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">Прочитать все</button>}
-          <Link href="/settings/?tab=notifications" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">Настроить</Link>
+          {n.unread > 0 && <button onClick={n.markAll} className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold hover:bg-white/10">Прочитать все</button>}
+          <Link href="/settings/?tab=notifications" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold hover:bg-white/10">Настроить</Link>
         </div>
       </PageHeader>
       <div className="mb-6 flex flex-wrap gap-2">
@@ -32,7 +32,7 @@ export default function NotificationsPage() {
         ))}
       </div>
       {list.length === 0 ? <Empty>Здесь пусто</Empty> : (
-        <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10">
+        <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-line">
           {list.map((x) => (
             <div key={x.id} className={`group flex items-start gap-4 px-5 py-4 transition hover:bg-white/[0.03] ${x.read_at ? "" : "bg-red-600/[0.04]"}`}>
               <span className="text-2xl leading-none">{KIND_ICON[x.kind] ?? "•"}</span>

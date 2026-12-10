@@ -27,12 +27,12 @@ export function DirectorAppsAdmin() {
 
   return (
     <section className="mb-10">
-      <h3 className="mb-3 font-black uppercase">Заявки на пост директора</h3>
+      <h3 className="mb-3 font-bold">Заявки на пост директора</h3>
       {err && <p className="mb-3 text-sm text-red-400">{err}</p>}
       {data.length === 0 ? <Empty>Новых заявок нет</Empty> : (
         <div className="space-y-3">
           {data.map((a) => (
-            <div key={a.id} className="rounded-xl border border-white/10 p-4">
+            <div key={a.id} className="rounded-xl border border-line p-4">
               <div className="mb-2 flex flex-wrap items-center gap-3">
                 <span className="h-6 w-1.5 rounded" style={{ background: a.teams.color_primary }} />
                 <b>{a.teams.name}</b>

@@ -94,7 +94,7 @@ function EventView() {
 
   return (
     <>
-      <div className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-red-900/50 to-transparent">
+      <div className="relative overflow-hidden border-b border-line bg-gradient-to-br from-red-900/50 to-transparent">
         {ev.tracks?.image_url && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={ev.tracks.image_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
@@ -102,8 +102,8 @@ function EventView() {
         <div className="relative mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-6 py-12">
           <div>
             <Link href="/calendar/" className="text-sm text-white/50 hover:text-white">← Календарь</Link>
-            <div className="mt-3 flex items-center gap-3"><RaceTypeBadge type={ev.race_type} /><span className="text-xs font-bold uppercase tracking-widest text-red-400">Этап {ev.round} · {STATUS_LABEL[ev.status]}</span></div>
-            <h1 className="mt-1 text-5xl font-black italic uppercase">{ev.title}</h1>
+            <div className="mt-3 flex items-center gap-3"><RaceTypeBadge type={ev.race_type} /><span className="text-xs font-bold text-red-400">Этап {ev.round} · {STATUS_LABEL[ev.status]}</span></div>
+            <h1 className="mt-1 text-5xl font-display font-bold">{ev.title}</h1>
             <p className="mt-2 text-white/70">
               {flag(ev.tracks?.country)} {ev.tracks?.name ?? "Трасса не указана"}
               {ev.tracks?.length_km && ` · ${ev.tracks.length_km} км`} · {fmtDateTime(ev.starts_at)}
@@ -114,7 +114,7 @@ function EventView() {
             {open && <Countdown to={ev.starts_at} />}
             <div className="flex gap-3">
               {ev.server_link && myEntry?.status === "confirmed" && (
-                <a href={ev.server_link} target="_blank" rel="noreferrer" className="rounded border border-white/20 px-4 py-2 text-sm font-bold uppercase hover:bg-white/10">Сервер Roblox</a>
+                <a href={ev.server_link} target="_blank" rel="noreferrer" className="rounded border border-white/20 px-4 py-2 text-sm font-bold hover:bg-white/10">Сервер Roblox</a>
               )}
               {open && ev.race_type === "endurance" && (
                 <span className="max-w-xs text-right text-sm text-white/60">Гонка на выносливость: экипаж ({ev.crew_min}–{ev.crew_max} пилота) заявляет владелец команды в кабинете команды.</span>
@@ -126,7 +126,7 @@ function EventView() {
               )}
               {open && ev.race_type !== "endurance" && (!me || me.team_id || registered) && (
                 <button onClick={toggle} disabled={busy || (!registered && full)}
-                  className={`rounded px-5 py-2 text-sm font-bold uppercase disabled:opacity-50 ${registered ? "border border-white/20 hover:bg-white/10" : "bg-red-600 hover:bg-red-500"}`}>
+                  className={`rounded px-5 py-2 text-sm font-bold disabled:opacity-50 ${registered ? "border border-white/20 hover:bg-white/10" : "bg-red-600 hover:bg-red-500"}`}>
                   {!me ? "Войти, чтобы записаться" : registered ? "Отменить запись" : full ? "Мест нет" : "Записаться"}
                 </button>
               )}
@@ -146,8 +146,8 @@ function EventView() {
               ["Допуск", myEntry?.status === "confirmed", myEntry?.status === "confirmed" ? "Директор гонки допустил вас" : myEntry?.status === "rejected" ? "Заявка отклонена" : "Ждём решения директора гонки"],
               ["Сервер", myEntry?.status === "confirmed" && !!ev.server_link, myEntry?.status === "confirmed" ? (ev.server_link ? "Ссылка открыта · напомним за час" : "Ссылку добавят ближе к старту") : "Откроется после допуска"],
             ].map(([t, ok, d], i) => (
-              <div key={t as string} className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${ok ? "border-emerald-500/30 bg-emerald-500/5" : "border-white/10 bg-white/[0.03]"}`}>
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-black ${ok ? "bg-emerald-500 text-black" : "bg-white/10"}`}>{ok ? "✓" : i + 1}</span>
+              <div key={t as string} className={`flex items-center gap-3 rounded-xl border px-4 py-3 ${ok ? "border-emerald-500/30 bg-emerald-500/5" : "border-line bg-white/[0.03]"}`}>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${ok ? "bg-emerald-500 text-black" : "bg-white/10"}`}>{ok ? "✓" : i + 1}</span>
                 <span><span className="block text-sm font-bold">{t as string}</span><span className="block text-xs text-white/50">{d as string}</span></span>
               </div>
             ))}
@@ -166,10 +166,10 @@ function EventView() {
                 <Link key={r.id} href={`/drivers/view/?id=${r.profile_id}`} className="group flex flex-col items-center text-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={r.profiles.avatar_url ?? undefined} alt="" className={`mb-2 rounded-full bg-white/10 transition group-hover:scale-105 ${idx === 0 ? "h-24 w-24" : "h-16 w-16"}`} />
-                  <div className="truncate text-sm font-black uppercase italic">{driverName(r.profiles)}</div>
+                  <div className="truncate text-sm font-bold italic">{driverName(r.profiles)}</div>
                   <div className="mb-2 text-xs text-white/45">{teams.get(r.team_id ?? "")?.name ?? ""} · {Number(r.points)} очк.</div>
                   <div className={`flex w-full items-start justify-center rounded-t-xl bg-gradient-to-b to-transparent pt-3 ring-1 ${c} ${h}`}>
-                    <span className="text-4xl font-black italic">{idx + 1}</span>
+                    <span className="text-4xl font-display font-bold">{idx + 1}</span>
                   </div>
                 </Link>
               );
@@ -186,25 +186,25 @@ function EventView() {
         <div className="mb-6 flex gap-2">
           {hasResults && (["results", "grid"] as const).map((t) => (
             <button key={t} onClick={() => setTab(t)}
-              className={`rounded px-4 py-2 text-sm font-bold uppercase ${activeTab === t ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>
+              className={`rounded px-4 py-2 text-sm font-bold ${activeTab === t ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>
               {t === "results" ? "Результаты" : "Стартовая решётка"}
             </button>
           ))}
           <button onClick={() => setTab("entries")}
-            className={`rounded px-4 py-2 text-sm font-bold uppercase ${activeTab === "entries" ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>
+            className={`rounded px-4 py-2 text-sm font-bold ${activeTab === "entries" ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>
             Участники
           </button>
         </div>
 
         {activeTab === "results" && (
           <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-white/40">
+            <thead className="text-left text-xs text-white/40">
               <tr><th className="w-12 py-2">Поз</th><th>Пилот</th><th>Круги</th><th>Время / отрыв</th><th>Лучший круг</th><th>Старт</th><th>Инц.</th><th className="text-right">Очки</th></tr>
             </thead>
             <tbody>
               {finishers.map((r) => (
                 <tr key={r.id} className="border-t border-white/5 hover:bg-white/5">
-                  <td className="py-2.5 text-lg font-black italic">{r.status === "finished" ? r.finish_position : r.status.toUpperCase()}</td>
+                  <td className="py-2.5 text-lg font-display font-bold">{r.status === "finished" ? r.finish_position : r.status.toUpperCase()}</td>
                   <td>{driverCell(r.profiles, r.team_id)}</td>
                   <td>{r.laps ?? "—"}</td>
                   <td className="font-mono">
@@ -225,8 +225,8 @@ function EventView() {
         {activeTab === "grid" && (
           <div className="grid max-w-3xl grid-cols-2 gap-x-10 gap-y-3">
             {grid.map((r) => (
-              <div key={r.id} className={`flex items-center gap-4 rounded-lg border border-white/10 bg-white/[0.03] p-3 ${r.grid_position! % 2 === 0 ? "mt-8" : ""}`}>
-                <span className="w-8 text-2xl font-black italic">{r.grid_position}</span>
+              <div key={r.id} className={`flex items-center gap-4 rounded-lg border border-line bg-white/[0.03] p-3 ${r.grid_position! % 2 === 0 ? "mt-8" : ""}`}>
+                <span className="w-8 text-2xl font-display font-bold">{r.grid_position}</span>
                 <div className="min-w-0 flex-1">{driverCell(r.profiles, r.team_id)}</div>
                 <span className="font-mono text-xs text-white/50">{fmtLap(r.quali_time_ms)}</span>
               </div>
@@ -237,10 +237,10 @@ function EventView() {
         {activeTab === "entries" && (active.length === 0 ? <Empty>Пока никто не записался</Empty> : (
           <div className="grid gap-2 md:grid-cols-2 lg:grid-cols-3">
             {active.map((e) => (
-              <div key={e.profile_id} className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-3">
+              <div key={e.profile_id} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white/[0.03] p-3">
                 {driverCell(e.profiles)}
                 <span className="flex items-center gap-2">
-                  {e.status === "pending" && <span className="text-[10px] font-bold uppercase text-amber-300">ждёт допуска</span>}
+                  {e.status === "pending" && <span className="text-[10px] font-bold text-amber-300">ждёт допуска</span>}
                   <LicenseBadge license={e.profiles.license} />
                 </span>
               </div>
@@ -250,7 +250,7 @@ function EventView() {
 
         {penalties.length > 0 && (
           <>
-            <h2 className="mt-14 mb-4 text-2xl font-black italic uppercase">Решения стюардов</h2>
+            <h2 className="mt-14 mb-4 text-2xl font-display font-bold">Решения стюардов</h2>
             <div className="space-y-2">
               {penalties.map((p) => (
                 <div key={p.id} className="flex gap-4 rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 text-sm">

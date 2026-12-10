@@ -36,7 +36,7 @@ export function DriversAdmin() {
     <>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск" className={`${input} mb-4 max-w-sm`} />
       <div className="overflow-x-auto"><table className="w-full text-sm">
-        <thead className="text-left text-xs uppercase text-white/40">
+        <thead className="text-left text-xs text-white/40">
           <tr><th className="py-2">Пилот</th><th>№</th><th>Лицензия</th><th>Роли</th><th>Команда</th><th>SR</th><th>Рейтинг</th><th></th></tr>
         </thead>
         <tbody>
@@ -147,7 +147,7 @@ function DriverEditor({ p, teams, onClose, onSaved }: { p: Profile; teams: Team[
             <div className="grid grid-cols-4 gap-2">
               {ATTRS.map(([k, l]) => (
                 <div key={k}>
-                  <div className="text-[10px] uppercase text-white/40">{l}</div>
+                  <div className="text-[10px] text-white/40">{l}</div>
                   <input className={input} value={f.overrides[k]} placeholder="авто"
                     onChange={(e) => set("overrides", { ...f.overrides, [k]: e.target.value.replace(/\D/g, "").slice(0, 2) })} />
                 </div>

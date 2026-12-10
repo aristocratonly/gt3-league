@@ -43,6 +43,7 @@ export function TrackThumb({ slug, color = "#fff" }: { slug?: string | null; col
   return (
     <svg viewBox="0 0 1000 1000" className="h-full w-full">
       <path d={d} fill="none" stroke={color} strokeOpacity=".9" strokeWidth="26" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={d} pathLength={1000} className="thumb-lap" fill="none" stroke="#fff" strokeWidth="34" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }
@@ -69,7 +70,7 @@ export function TrackMap({ layout, accent = "#e10600" }: { layout: TrackLayout; 
     <div className="relative">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
         {([["brakes", "Торможения"], ["corners", "Повороты"], ["car", "Анимация круга"]] as const).map(([k, l]) => (
-          <button key={k} onClick={() => toggle(k)} className={`rounded-full px-3 py-1 font-bold uppercase ring-1 ${show[k] ? "bg-white text-black ring-white" : "text-white/50 ring-white/15 hover:text-white"}`}>{l}</button>
+          <button key={k} onClick={() => toggle(k)} className={`rounded-full px-3 py-1 font-bold ring-1 ${show[k] ? "bg-white text-black ring-white" : "text-white/50 ring-white/15 hover:text-white"}`}>{l}</button>
         ))}
         <span className="ml-auto flex items-center gap-3 text-white/50">
           {[3, 2, 1].map((lv) => (
@@ -116,7 +117,7 @@ export function TrackMap({ layout, accent = "#e10600" }: { layout: TrackLayout; 
         )}
       </svg>
       {hover && (
-        <div className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-full rounded-lg border border-white/15 bg-[#121417]/95 px-3 py-2 text-sm shadow-xl"
+        <div className="pointer-events-none absolute z-10 w-56 -translate-x-1/2 -translate-y-full rounded-lg border border-white/15 bg-panel/95 px-3 py-2 text-sm shadow-xl"
           style={{ left: `${((hover.x + 40) / 1080) * 100}%`, top: `calc(${((hover.y + 40) / 1080) * 100}% + 1.8rem)` }}>
           <div className="font-bold">{hover.title}</div><div className="text-white/60">{hover.text}</div>
         </div>

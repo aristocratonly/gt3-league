@@ -9,7 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { NumberInput } from "@/components/NumberInput";
 import { Loading, Page } from "@/components/ui";
 
-const field = "w-full rounded-lg border border-white/10 bg-white/5 px-4 py-3 outline-none focus:border-red-600";
+const field = "w-full rounded-lg border border-line bg-white/5 px-4 py-3 outline-none focus:border-red-600";
 
 export default function Onboarding() {
   const { profile, loading, refresh } = useAuth();
@@ -63,8 +63,8 @@ export default function Onboarding() {
     <Page>
       <div className="mx-auto max-w-2xl">
         <div className="mb-10">
-          <div className="text-sm font-bold uppercase tracking-widest text-red-500">Регистрация в лиге</div>
-          <h1 className="mt-2 text-5xl font-black italic uppercase">Анкета пилота</h1>
+          <div className="text-sm font-bold text-red-500">Регистрация в лиге</div>
+          <h1 className="mt-2 text-5xl font-display font-bold">Анкета пилота</h1>
           <p className="mt-3 text-white/50">
             Заполните один раз. После отправки имя, национальность и анкету сможет изменить только администрация. Номер можно поменять позже.
           </p>
@@ -122,7 +122,7 @@ export default function Onboarding() {
 
         {err && <p className="mb-4 text-red-400">{err}</p>}
         <button onClick={submit} disabled={!ok || busy}
-          className="w-full rounded-lg bg-red-600 py-4 text-lg font-black uppercase italic tracking-wide hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40">
+          className="w-full rounded-lg bg-red-600 py-4 text-lg font-bold italic tracking-wide hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-40">
           {busy ? "Отправляем…" : "Вступить в лигу"}
         </button>
       </div>
@@ -134,8 +134,8 @@ function Section({ n, title, hint, children }: { n: number; title: string; hint?
   return (
     <section className="mb-10">
       <div className="mb-4 flex items-baseline gap-3">
-        <span className="text-2xl font-black italic text-red-600">{String(n).padStart(2, "0")}</span>
-        <h2 className="text-xl font-black uppercase">{title}</h2>
+        <span className="text-2xl font-display font-bold text-red-600">{String(n).padStart(2, "0")}</span>
+        <h2 className="text-xl font-bold">{title}</h2>
         {hint && <span className="text-sm text-white/40">{hint}</span>}
       </div>
       {children}

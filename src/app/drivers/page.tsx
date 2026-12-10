@@ -53,12 +53,12 @@ export default function DriversPage() {
         : (driverName(a.p)).localeCompare(driverName(b.p)));
   }, [data, q, lic, team, role, sort]);
 
-  const sel = "rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-red-600";
+  const sel = "rounded-lg border border-line bg-white/5 px-3 py-2 text-sm outline-none focus:border-red-600";
 
   return (
     <Page>
       <PageHeader title="Пилоты" subtitle={data ? `${data.profiles.length} с действующим контрактом` : undefined}>
-        <Link href="/drivers/compare/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">⇄ Сравнить пилотов</Link>
+        <Link href="/drivers/compare/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold hover:bg-white/10">⇄ Сравнить пилотов</Link>
       </PageHeader>
       <div className="mb-8 flex flex-wrap gap-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по нику или номеру" className={`${sel} w-72`} />

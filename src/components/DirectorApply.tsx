@@ -38,14 +38,14 @@ export function DirectorApply({ teamId, teamName, color }: { teamId: string; tea
     <div className={box}>
       <p className="text-white/60">Пост директора свободен. Директор собирает состав, ведёт переговоры с пилотами и спонсорами и отвечает за бюджет команды.</p>
       {!open ? (
-        <button onClick={() => setOpen(true)} className="mt-3 rounded-full px-4 py-2 text-xs font-black uppercase tracking-wider text-black" style={{ background: color }}>Стать директором</button>
+        <button onClick={() => setOpen(true)} className="mt-3 rounded-full px-4 py-2 text-xs font-bold text-black" style={{ background: color }}>Стать директором</button>
       ) : (
         <div className="mt-3 space-y-2">
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={1500}
             placeholder="Расскажите о себе: опыт в гонках и лигах, почему именно эта команда, как вы видите её будущее."
-            className="w-full rounded-lg border border-white/10 bg-white/5 p-3 text-sm outline-none focus:border-white/30" />
+            className="w-full rounded-lg border border-line bg-white/5 p-3 text-sm outline-none focus:border-white/30" />
           <div className="flex items-center gap-3">
-            <button className="rounded-full px-4 py-2 text-xs font-black uppercase tracking-wider text-black disabled:opacity-40" style={{ background: color }}
+            <button className="rounded-full px-4 py-2 text-xs font-bold text-black disabled:opacity-40" style={{ background: color }}
               disabled={text.trim().length < 20}
               onClick={async () => { setErr(null); try { await rpc("apply_director", { t: teamId, msg: text }); setOpen(false); reload(); } catch (e) { setErr((e as Error).message); } }}>
               Отправить заявку

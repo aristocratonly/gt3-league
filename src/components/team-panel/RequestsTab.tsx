@@ -47,7 +47,7 @@ export function RequestsTab({ ctx }: { ctx: TeamCtx }) {
         {invites.length === 0 ? <Empty>Нет ожидающих приглашений</Empty> : (
           <div className="space-y-2">
             {invites.map((r) => (
-              <div key={r.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 p-4">
+              <div key={r.id} className="flex flex-wrap items-center gap-4 rounded-xl border border-line p-4">
                 <Link href={`/drivers/view/?id=${r.profile_id}`} className="font-bold hover:text-red-500">{driverName(r.profiles)}</Link>
                 <span className="text-xs text-white/50">{ROLE_RU[r.offer_role]} · {r.offer_can_leave ? "с правом ухода" : "без права ухода"} · {r.offer_ends_at ? `до ${fmtDate(r.offer_ends_at)}` : "бессрочно"}</span>
                 <span className="text-xs text-white/40">{fmtDate(r.created_at)}</span>
@@ -61,7 +61,7 @@ export function RequestsTab({ ctx }: { ctx: TeamCtx }) {
       <Section title="История">
         {history.length === 0 ? <Empty>Пока пусто</Empty> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-white/40"><tr><th className="py-2">Дата</th><th>Пилот</th><th>Тип</th><th>Итог</th></tr></thead>
+            <thead className="text-left text-xs text-white/40"><tr><th className="py-2">Дата</th><th>Пилот</th><th>Тип</th><th>Итог</th></tr></thead>
             <tbody>
               {history.map((r) => (
                 <tr key={r.id} className="border-t border-white/5">
@@ -82,9 +82,9 @@ export function RequestsTab({ ctx }: { ctx: TeamCtx }) {
 function Application({ r, canEdit, run }: { r: Req; canEdit: boolean; run: (fn: () => Promise<unknown>) => void }) {
   const [f, setF] = useState({ role: "driver", can_leave: false, ends_at: "" });
   return (
-    <div className="rounded-xl border border-white/10 p-4">
+    <div className="rounded-xl border border-line p-4">
       <div className="flex flex-wrap items-center gap-4">
-        <span className="w-12 text-2xl font-black text-white/30">#{r.profiles.race_number ?? "—"}</span>
+        <span className="w-12 text-2xl font-bold text-white/30">#{r.profiles.race_number ?? "—"}</span>
         <Link href={`/drivers/view/?id=${r.profile_id}`} className="font-bold hover:text-red-500">{driverName(r.profiles)}</Link>
         <LicenseBadge license={r.profiles.license} />
         <span className="text-sm text-white/50">SR {Number(r.profiles.safety_rating).toFixed(2)} · рейтинг {r.profiles.rating}</span>

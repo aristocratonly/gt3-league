@@ -45,7 +45,7 @@ export function AwardsAdmin() {
   return (
     <div className="max-w-4xl">
       <p className="mb-6 text-sm text-white/55">Достижения (победы, подиумы, поулы, хет-трик…) выдаются автоматически после публикации результатов. Здесь — титулы сезона и особые награды. Чемпион, вице-чемпион, призёр и новичок года вручаются один раз за сезон. Пилот получит уведомление, а титул будет торжественно объявлен в Discord-канале объявлений.</p>
-      <div className="mb-8 grid gap-3 rounded-2xl border border-white/10 p-4 sm:grid-cols-2">
+      <div className="mb-8 grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-2">
         <Field label="Награда">
           <select className={input} value={code} onChange={(e) => setF({ ...f, code: e.target.value })}>
             {manual.map((a) => <option key={a.code} value={a.code}>{a.icon} {a.title}</option>)}
@@ -69,9 +69,9 @@ export function AwardsAdmin() {
           {err && <span className="ml-3 text-sm text-red-400">{err}</span>}
         </div>
       </div>
-      <h3 className="mb-3 font-black uppercase">Последние награды</h3>
+      <h3 className="mb-3 font-bold">Последние награды</h3>
       {data.given.length === 0 ? <Empty>Наград ещё нет</Empty> : (
-        <div className="divide-y divide-white/5 rounded-2xl border border-white/10">
+        <div className="divide-y divide-white/5 rounded-2xl border border-line">
           {data.given.map((g) => {
             const a = byCode.get(g.award_code); const p = prof.get(g.profile_id);
             return (

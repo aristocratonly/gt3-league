@@ -41,8 +41,8 @@ export function MyTeamBlock() {
   };
 
   return (
-    <div className="mt-8 space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-5">
-      <h2 className="text-sm font-black uppercase tracking-wider text-white/60">Команда и контракт</h2>
+    <div className="mt-8 space-y-3 rounded-xl border border-line bg-white/[0.03] p-5">
+      <h2 className="text-sm font-bold text-white/60">Команда и контракт</h2>
       {err && <p className="text-sm text-red-400">{err}</p>}
 
       {contract && (

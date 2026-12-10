@@ -49,16 +49,16 @@ export default function SeasonsPage() {
             const ev = data.events.filter((e) => e.season_id === s.id);
             const done = ev.filter((e) => e.status === "finished").length;
             return (
-              <section key={s.id} className={`overflow-hidden rounded-2xl border ${s.is_active ? "border-red-600/40" : "border-white/10"} bg-white/[0.03]`}>
-                <div className="flex flex-wrap items-center gap-3 border-b border-white/10 px-6 py-4">
-                  <h2 className="text-2xl font-black uppercase italic">{s.name}</h2>
-                  {s.is_active && <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase">Идёт сейчас</span>}
+              <section key={s.id} className={`overflow-hidden rounded-2xl border ${s.is_active ? "border-red-600/40" : "border-line"} bg-white/[0.03]`}>
+                <div className="flex flex-wrap items-center gap-3 border-b border-line px-6 py-4">
+                  <h2 className="text-2xl font-bold italic">{s.name}</h2>
+                  {s.is_active && <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-bold">Идёт сейчас</span>}
                   <span className="text-sm text-white/45">{s.starts_on ? fmtDate(s.starts_on) : ""}{s.ends_on ? ` — ${fmtDate(s.ends_on)}` : ""} · этапов {done}/{ev.length}</span>
                   <Link href="/standings/" className="ml-auto text-sm text-white/50 hover:text-white">Таблицы →</Link>
                 </div>
                 <div className="grid gap-px bg-white/5 md:grid-cols-2">
-                  <div className="bg-[#0d0d10] p-6">
-                    <div className="mb-4 text-xs font-bold uppercase tracking-widest text-white/40">{s.is_active ? "Лидеры" : "Чемпион и призёры"}</div>
+                  <div className="bg-panel p-6">
+                    <div className="mb-4 text-xs font-bold text-white/40">{s.is_active ? "Лидеры" : "Чемпион и призёры"}</div>
                     {drivers.length === 0 ? <p className="text-sm text-white/35">Результатов нет</p> : drivers.map(([pid, t], i) => {
                       const p = data.profiles.get(pid);
                       return p && (
@@ -68,13 +68,13 @@ export default function SeasonsPage() {
                           <img src={p.avatar_url ?? undefined} alt="" className="h-9 w-9 rounded-full bg-white/10" />
                           <span className={`flex-1 font-bold ${i === 0 ? "text-lg" : ""}`}>{driverName(p)}</span>
                           <span className="text-sm text-white/45">{t.wins} поб.</span>
-                          <span className="w-16 text-right font-black">{t.pts}</span>
+                          <span className="w-16 text-right font-bold">{t.pts}</span>
                         </Link>
                       );
                     })}
                   </div>
-                  <div className="bg-[#0d0d10] p-6">
-                    <div className="mb-4 text-xs font-bold uppercase tracking-widest text-white/40">Кубок конструкторов</div>
+                  <div className="bg-panel p-6">
+                    <div className="mb-4 text-xs font-bold text-white/40">Кубок конструкторов</div>
                     {cons.length === 0 ? <p className="text-sm text-white/35">Результатов нет</p> : cons.map((c, i) => {
                       const t = data.teams.get(c.team_id);
                       return t && (
@@ -83,7 +83,7 @@ export default function SeasonsPage() {
                           <TeamEmblem team={t} size={32} />
                           <span className={`flex-1 font-bold ${i === 0 ? "text-lg" : ""}`}>{t.name}</span>
                           <span className="text-sm text-white/45">{c.wins} поб.</span>
-                          <span className="w-16 text-right font-black">{Number(c.total_points)}</span>
+                          <span className="w-16 text-right font-bold">{Number(c.total_points)}</span>
                         </Link>
                       );
                     })}

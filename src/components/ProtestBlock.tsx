@@ -36,14 +36,14 @@ export function ProtestBlock({ ev }: { ev: RaceEvent }) {
   return (
     <section className="mt-14">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-2xl font-black italic uppercase">Протесты</h2>
+        <h2 className="text-2xl font-display font-bold">Протесты</h2>
         {participant && !open && <button className={btnGhost} onClick={() => setOpen(true)}>Подать протест</button>}
       </div>
       {open && <Form ev={ev} people={people.filter((p) => p.id !== profile?.id)} onClose={() => setOpen(false)} onSent={() => { setOpen(false); reload(); }} />}
       {protests.length === 0 ? <p className="text-white/40">Протестов по этапу нет</p> : (
         <div className="space-y-2">
           {protests.map((p) => (
-            <div key={p.id} className="rounded-lg border border-white/10 p-4 text-sm">
+            <div key={p.id} className="rounded-lg border border-line p-4 text-sm">
               <div className="flex flex-wrap gap-3">
                 <span className="font-bold">{driverName(p.author)} → {p.accused ? driverName(p.accused) : "без указания нарушителя"}</span>
                 <span className="text-white/50">{STATUS_RU[p.status]}</span>
@@ -73,7 +73,7 @@ function Form({ ev, people, onClose, onSent }: { ev: RaceEvent; people: Profile[
     onSent();
   };
   return (
-    <div className="mb-6 space-y-3 rounded-xl border border-white/10 p-5">
+    <div className="mb-6 space-y-3 rounded-xl border border-line p-5">
       <div className="grid gap-3 md:grid-cols-[1fr_6rem_8rem]">
         <Field label="Нарушитель"><select className={input} value={f.accused_id} onChange={(e) => setF({ ...f, accused_id: e.target.value })}>
           <option value="">Не указан</option>{people.map((p) => <option key={p.id} value={p.id}>{driverName(p)} #{p.race_number ?? "—"}</option>)}

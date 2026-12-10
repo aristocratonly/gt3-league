@@ -91,9 +91,9 @@ export default function StandingsPage() {
   return (
     <Page>
       <PageHeader title="Таблицы">
-        <Link href="/seasons/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">Архив сезонов</Link>
+        <Link href="/seasons/" className="rounded-full border border-white/15 px-4 py-2 text-xs font-bold hover:bg-white/10">Архив сезонов</Link>
         {base.data && base.data.seasons.length > 1 && tab !== "rating" && (
-          <select value={seasonId ?? ""} onChange={(e) => setSeasonId(e.target.value)} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">
+          <select value={seasonId ?? ""} onChange={(e) => setSeasonId(e.target.value)} className="rounded-lg border border-line bg-white/5 px-3 py-2 text-sm">
             {base.data.seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         )}
@@ -102,12 +102,12 @@ export default function StandingsPage() {
       <div className="mb-6 flex flex-wrap gap-2">
         {([["drivers", "Личный зачёт"], ["teams", "Командный зачёт"], ["rating", "Рейтинг пилотов"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`rounded px-3 py-2 text-xs font-bold uppercase sm:px-4 sm:text-sm ${tab === k ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>{l}</button>
+            className={`rounded px-3 py-2 text-xs font-bold sm:px-4 sm:text-sm ${tab === k ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}>{l}</button>
         ))}
         {tab !== "rating" && (
           <div className="flex gap-1 rounded-lg bg-white/5 p-1 sm:ml-auto">
             {([["all", "Общий"], ["sprint", "Спринт"], ["endurance", "Выносливость"]] as const).map(([k, l]) => (
-              <button key={k} onClick={() => setKind(k)} className={`rounded px-3 py-1 text-xs font-bold uppercase ${kind === k ? (k === "endurance" ? "bg-sky-400 text-black" : k === "sprint" ? "bg-red-600" : "bg-white text-black") : "text-white/60 hover:text-white"}`}>{l}</button>
+              <button key={k} onClick={() => setKind(k)} className={`rounded px-3 py-1 text-xs font-bold ${kind === k ? (k === "endurance" ? "bg-sky-400 text-black" : k === "sprint" ? "bg-red-600" : "bg-white text-black") : "text-white/60 hover:text-white"}`}>{l}</button>
             ))}
           </div>
         )}
@@ -117,7 +117,7 @@ export default function StandingsPage() {
         <div className="overflow-x-auto">
           {tab === "drivers" && (tables.driverRows.length === 0 ? <Empty>В этом сезоне ещё нет результатов</Empty> : (
             <div className="overflow-x-auto"><table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase text-white/40">
+              <thead className="text-left text-xs text-white/40">
                 <tr>
                   <th className="w-12 py-2">#</th><th>Пилот</th><th>Команда</th>
                   {tables.events.map((e) => <th key={e.id} className={`w-12 text-center ${e.race_type === "endurance" ? "text-sky-300" : ""}`} title={`${e.title} · ${e.race_type === "endurance" ? "выносливость" : "спринт"}`}>R{e.round}</th>)}
@@ -129,7 +129,7 @@ export default function StandingsPage() {
                   const t = tables.teamById.get(row.p.team_id ?? "");
                   return (
                     <tr key={row.p.id} className="border-t border-white/5 hover:bg-white/5">
-                      <td className={`py-2.5 text-lg font-black italic ${podiumColor(i)}`}>{i + 1}</td>
+                      <td className={`py-2.5 text-lg font-display font-bold ${podiumColor(i)}`}>{i + 1}</td>
                       <td>
                         <Link href={`/drivers/view/?id=${row.p.id}`} className="flex items-center gap-3 hover:text-red-500">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -149,7 +149,7 @@ export default function StandingsPage() {
                         );
                       })}
                       <td className="text-center">{row.wins}</td>
-                      <td className="text-right text-lg font-black">{row.pts}</td>
+                      <td className="text-right text-lg font-bold">{row.pts}</td>
                     </tr>
                   );
                 })}
@@ -159,7 +159,7 @@ export default function StandingsPage() {
 
           {tab === "teams" && (tables.teamRows.length === 0 ? <Empty>Команд пока нет</Empty> : (
             <div className="overflow-x-auto"><table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase text-white/40">
+              <thead className="text-left text-xs text-white/40">
                 <tr>
                   <th className="w-12 py-2">#</th><th>Команда</th>
                   {tables.events.map((e) => <th key={e.id} className={`w-12 text-center ${e.race_type === "endurance" ? "text-sky-300" : ""}`} title={`${e.title} · ${e.race_type === "endurance" ? "выносливость" : "спринт"}`}>R{e.round}</th>)}
@@ -169,7 +169,7 @@ export default function StandingsPage() {
               <tbody>
                 {tables.teamRows.map((row, i) => (
                   <tr key={row.t.id} className="border-t border-white/5 hover:bg-white/5">
-                    <td className={`py-2.5 text-lg font-black italic ${podiumColor(i)}`}>{i + 1}</td>
+                    <td className={`py-2.5 text-lg font-display font-bold ${podiumColor(i)}`}>{i + 1}</td>
                     <td>
                       <Link href={`/teams/view/?id=${row.t.id}`} className="flex items-center gap-3 font-semibold hover:text-red-500">
                         <span className="h-6 w-1.5 rounded" style={{ background: row.t.color_primary }} />{row.t.name}
@@ -178,7 +178,7 @@ export default function StandingsPage() {
                     </td>
                     {tables.events.map((e) => <td key={e.id} className="text-center text-xs text-white/60">{row.perEvent[e.id] || ""}</td>)}
                     <td className="text-center">{row.wins}</td>
-                    <td className="text-right text-lg font-black">{row.pts}</td>
+                    <td className="text-right text-lg font-bold">{row.pts}</td>
                   </tr>
                 ))}
               </tbody>
@@ -187,13 +187,13 @@ export default function StandingsPage() {
 
           {tab === "rating" && (
             <div className="overflow-x-auto"><table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase text-white/40">
+              <thead className="text-left text-xs text-white/40">
                 <tr><th className="w-12 py-2">#</th><th>Пилот</th><th>Лицензия</th><th>Safety Rating</th><th className="text-right">Рейтинг</th></tr>
               </thead>
               <tbody>
                 {tables.ratingRows.map((p, i) => (
                   <tr key={p.id} className="border-t border-white/5 hover:bg-white/5">
-                    <td className={`py-2.5 text-lg font-black italic ${podiumColor(i)}`}>{i + 1}</td>
+                    <td className={`py-2.5 text-lg font-display font-bold ${podiumColor(i)}`}>{i + 1}</td>
                     <td>
                       <Link href={`/drivers/view/?id=${p.id}`} className="flex items-center gap-3 hover:text-red-500">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -205,7 +205,7 @@ export default function StandingsPage() {
                     <td className={Number(p.safety_rating) < 2 ? "text-red-400" : Number(p.safety_rating) >= 4 ? "text-emerald-400" : ""}>
                       {Number(p.safety_rating).toFixed(2)}
                     </td>
-                    <td className="text-right text-lg font-black">{p.rating}</td>
+                    <td className="text-right text-lg font-bold">{p.rating}</td>
                   </tr>
                 ))}
               </tbody>

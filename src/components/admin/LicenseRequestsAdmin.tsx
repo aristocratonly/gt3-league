@@ -37,7 +37,7 @@ export function LicenseRequestsAdmin({ onChange }: { onChange?: () => void }) {
   return (
     <div className="space-y-3">
       {data.map((r) => (
-        <div key={r.id} className="rounded-xl border border-white/10 p-5">
+        <div key={r.id} className="rounded-xl border border-line p-5">
           <div className="flex flex-wrap items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={r.profiles.avatar_url ?? undefined} alt="" className="h-10 w-10 rounded-full bg-white/10" />

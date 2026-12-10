@@ -102,9 +102,9 @@ function Hotspots() {
               <span className="absolute inset-0 animate-ping rounded-full bg-white/30" />+
             </button>
             {open === i && (
-              <div className="absolute left-9 top-1/2 w-64 -translate-y-1/2 rounded-md border border-white/15 bg-[#121417]/95 p-4 text-left shadow-2xl backdrop-blur">
+              <div className="absolute left-9 top-1/2 w-64 -translate-y-1/2 rounded-md border border-white/15 bg-panel/95 p-4 text-left shadow-2xl backdrop-blur">
                 <p className="font-semibold text-white">{s.title}</p>
-                <p className="mt-1 text-sm leading-relaxed text-[#b9bec6]">{s.text}</p>
+                <p className="mt-1 text-sm leading-relaxed text-dim">{s.text}</p>
               </div>
             )}
           </div>

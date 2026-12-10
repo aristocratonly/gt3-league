@@ -27,11 +27,11 @@ export function DriverSafety({ profileId, sr, license, starts }: { profileId: st
 
   return (
     <section className="mt-14">
-      <h2 className="mb-4 text-xl font-black uppercase italic">Safety Rating</h2>
+      <h2 className="mb-4 text-xl font-bold italic">Safety Rating</h2>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
+        <div className="rounded-2xl border border-line bg-white/[0.03] p-6">
           <div className="flex items-baseline gap-3">
-            <span className="text-6xl font-black tabular-nums" style={{ color: srColor(sr) }}>{Number(sr).toFixed(2)}</span>
+            <span className="text-6xl font-bold tabular-nums" style={{ color: srColor(sr) }}>{Number(sr).toFixed(2)}</span>
             <span className="text-sm text-white/40">из 4.99</span>
           </div>
           <div className="relative mt-5 h-2 rounded-full bg-white/10">
@@ -52,14 +52,14 @@ export function DriverSafety({ profileId, sr, license, starts }: { profileId: st
             </svg>
           )}
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-2">
+        <div className="rounded-2xl border border-line bg-white/[0.03] p-2">
           {!data ? <p className="p-4 text-white/40">Загрузка…</p> : data.length === 0 ? (
             <p className="p-4 text-sm text-white/40">История появится после первого этапа.</p>
           ) : (
             <ul className="max-h-80 divide-y divide-white/5 overflow-y-auto">
               {data.map((h) => (
                 <li key={h.id} className="flex items-center gap-4 px-4 py-3">
-                  <span className={`w-14 shrink-0 text-right font-black tabular-nums ${h.delta >= 0 ? "text-emerald-400" : "text-red-400"}`}>{sign(h.delta)}</span>
+                  <span className={`w-14 shrink-0 text-right font-bold tabular-nums ${h.delta >= 0 ? "text-emerald-400" : "text-red-400"}`}>{sign(h.delta)}</span>
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm">{h.reason}</div>
                     <div className="text-xs text-white/35">{new Date(h.created_at).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} · SR {Number(h.sr_after).toFixed(2)}</div>
@@ -80,8 +80,8 @@ export function TeamSafetyBlock({ teamId }: { teamId: string }) {
   if (!data || !data.drivers) return null;
   const sr = Number(data.avg_sr ?? 0);
   return (
-    <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-      <h2 className="text-xl font-black uppercase italic">Safety Rating команды</h2>
+    <section className="mt-10 rounded-2xl border border-line bg-white/[0.03] p-6">
+      <h2 className="text-xl font-bold italic">Safety Rating команды</h2>
       <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat v={sr.toFixed(2)} l="Средний SR состава" color={srColor(sr)} />
         <Stat v={Number(data.min_sr).toFixed(2)} l="Самый низкий в составе" />
@@ -93,7 +93,7 @@ export function TeamSafetyBlock({ teamId }: { teamId: string }) {
 }
 
 function Stat({ v, l, color }: { v: string; l: string; color?: string }) {
-  return <div><div className="text-3xl font-black tabular-nums" style={{ color }}>{v}</div><div className="mt-1 text-xs uppercase tracking-wider text-white/40">{l}</div></div>;
+  return <div><div className="text-3xl font-bold tabular-nums" style={{ color }}>{v}</div><div className="mt-1 text-xs text-white/40">{l}</div></div>;
 }
 
 /** Рейтинг чистоты команд для страницы статистики. */
@@ -103,19 +103,19 @@ export function TeamSafetyTable() {
   if (!rows.length) return null;
   return (
     <section className="mt-10">
-      <h2 className="mb-1 text-xl font-black uppercase italic">Чистота команд</h2>
+      <h2 className="mb-1 text-xl font-bold italic">Чистота команд</h2>
       <p className="mb-4 text-sm text-white/45">Средний Safety Rating состава и штрафы за сезон</p>
       <div className="space-y-2">
         {rows.map((t, i) => {
           const sr = Number(t.avg_sr ?? 0);
           return (
-            <Link key={t.team_id} href={`/teams/view/?id=${t.team_id}`} className="flex items-center gap-4 rounded-xl border border-white/10 px-4 py-3 hover:border-white/25">
-              <span className="w-5 font-black text-white/30">{i + 1}</span>
+            <Link key={t.team_id} href={`/teams/view/?id=${t.team_id}`} className="flex items-center gap-4 rounded-xl border border-line px-4 py-3 hover:border-white/25">
+              <span className="w-5 font-bold text-white/30">{i + 1}</span>
               <span className="h-8 w-1.5 rounded-full" style={{ background: t.color_primary ?? "#666" }} />
               <span className="min-w-0 flex-1 truncate font-bold">{t.name}</span>
               <span className="hidden text-sm text-white/45 sm:inline">{t.drivers} пил. · штрафов {t.penalties}</span>
               <div className="hidden h-1.5 w-32 rounded-full bg-white/10 md:block"><div className="h-full rounded-full" style={{ width: `${(sr / 5) * 100}%`, background: srColor(sr) }} /></div>
-              <span className="w-12 text-right font-black tabular-nums" style={{ color: srColor(sr) }}>{sr.toFixed(2)}</span>
+              <span className="w-12 text-right font-bold tabular-nums" style={{ color: srColor(sr) }}>{sr.toFixed(2)}</span>
             </Link>
           );
         })}

@@ -1,5 +1,15 @@
 import type { Result } from "./types";
 
+/** Что означает каждая ось радара — показывается при наведении. */
+export const ATTR_HINT: Record<string, string> = {
+  pace: "Средняя позиция на старте: чем выше квалифицируется пилот, тем больше значение",
+  racecraft: "Средняя позиция на финише",
+  consistency: "Разброс результатов и доля сходов: ровные гонки без DNF дают высокое значение",
+  clean: "Safety Rating, пересчитанный в шкалу до 100",
+  overtaking: "Сколько позиций пилот в среднем отыгрывает от старта до финиша",
+  experience: "Число стартов в лиге",
+};
+
 export interface DriverStats {
   starts: number;
   wins: number;
@@ -54,9 +64,9 @@ export function computeStats(
   };
 
   const attrs = [
-    { key: "pace", label: "Темп", value: blend(raw.pace) },
-    { key: "racecraft", label: "Гонка", value: blend(raw.racecraft) },
-    { key: "consistency", label: "Стабильн.", value: blend(raw.consistency) },
+    { key: "pace", label: "Скорость", value: blend(raw.pace) },
+    { key: "racecraft", label: "Финиши", value: blend(raw.racecraft) },
+    { key: "consistency", label: "Стабильность", value: blend(raw.consistency) },
     { key: "clean", label: "Чистота", value: clamp(raw.clean) },
     { key: "overtaking", label: "Обгоны", value: blend(raw.overtaking) },
     { key: "experience", label: "Опыт", value: clamp(raw.experience) },

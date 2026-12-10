@@ -19,7 +19,7 @@ export default function ProfilePage() {
     <Page>
       <div className="py-20 text-center">
         <p className="mb-6 text-white/60">Войдите через Roblox, чтобы увидеть свой профиль.</p>
-        <button onClick={startRobloxLogin} className="rounded bg-red-600 px-5 py-2 font-bold uppercase hover:bg-red-500">Войти через Roblox</button>
+        <button onClick={startRobloxLogin} className="rounded bg-red-600 px-5 py-2 font-bold hover:bg-red-500">Войти через Roblox</button>
       </div>
     </Page>
   );

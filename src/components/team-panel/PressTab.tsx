@@ -34,7 +34,7 @@ export function PressTab({ ctx }: { ctx: TeamCtx }) {
     <div>
       {canEdit && (
         <Section title="Новый пресс-релиз">
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+          <div className="space-y-3 rounded-2xl border border-line bg-white/[0.03] p-5">
             <input className={input} placeholder="Заголовок: например, «Команда продлевает контракт с лидером»" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} />
             <textarea className={`${input} min-h-40`} placeholder="Текст релиза. Пишите от лица команды: новости состава, планы на этап, итоги гонки, слова директора." value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} />
             <input className={input} placeholder="Ссылка на обложку (необязательно, картинка https://…)" value={cover} onChange={(e) => setCover(e.target.value)} />
@@ -50,9 +50,9 @@ export function PressTab({ ctx }: { ctx: TeamCtx }) {
         {!data ? <Loading /> : data.length === 0 ? <Empty>Команда ещё не выпускала релизов</Empty> : (
           <div className="space-y-3">
             {data.map((p) => (
-              <article key={p.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+              <article key={p.id} className="rounded-2xl border border-line bg-white/[0.03] p-5">
                 <div className="text-xs text-white/40">{new Date(p.created_at).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</div>
-                <h3 className="mt-1 text-lg font-black">{p.title}</h3>
+                <h3 className="mt-1 text-lg font-bold">{p.title}</h3>
                 <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-white/70">{p.body}</p>
               </article>
             ))}

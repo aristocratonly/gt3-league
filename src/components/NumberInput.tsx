@@ -42,13 +42,13 @@ export function NumberInput({ value, onChange, onValidity, current }: {
   return (
     <div>
       <div className="flex items-center gap-3">
-        <span className="text-4xl font-black italic text-white/30">#</span>
+        <span className="text-4xl font-display font-bold text-white/30">#</span>
         <input
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 3))}
           inputMode="numeric"
           placeholder="27"
-          className="w-32 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-3xl font-black italic outline-none focus:border-red-600"
+          className="w-32 rounded-lg border border-line bg-white/5 px-4 py-3 text-3xl font-display font-bold outline-none focus:border-red-600"
         />
       </div>
       <p className={`mt-2 h-5 text-sm ${hint[1]}`}>{hint[0]}</p>

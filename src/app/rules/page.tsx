@@ -83,12 +83,12 @@ export default function RulesPage() {
 
   return (
     <>
-      <div className="relative overflow-hidden border-b border-white/10">
+      <div className="relative overflow-hidden border-b border-line">
         <div className="absolute inset-0 bg-[radial-gradient(80%_120%_at_0%_0%,rgba(220,38,38,.25),transparent_60%)]" />
         <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "repeating-linear-gradient(45deg,#fff 0 12px,transparent 12px 24px)" }} />
         <div className="relative mx-auto max-w-7xl px-6 pb-8 pt-14">
-          <div className="text-xs font-bold uppercase tracking-[0.3em] text-red-500">IMF GT3 · {multi ? "Пакет регламентов" : "Регламент"}</div>
-          <h1 className="mt-2 text-[1.65rem] font-black italic uppercase leading-tight sm:text-5xl lg:text-6xl">{cur.title}</h1>
+          <div className="text-xs font-bold text-red-500">IMF GT3 · {multi ? "Пакет регламентов" : "Регламент"}</div>
+          <h1 className="mt-2 text-[1.65rem] font-display font-bold leading-tight sm:text-5xl lg:text-6xl">{cur.title}</h1>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-white/60">
             {edition.map((e) => (
               <span key={e} className={`rounded-full px-3 py-1 font-bold ${/проект/i.test(e) ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30" : "bg-white/10 text-white"}`}>{e}</span>
@@ -105,8 +105,8 @@ export default function RulesPage() {
                 const n = hits.get(d.slug);
                 return (
                   <button key={d.slug} onClick={() => open(d.slug)}
-                    className={`group relative rounded-xl border px-3 py-3 text-left transition ${on ? "border-red-600 bg-red-600/15" : "border-white/10 bg-black/30 hover:border-white/30"} ${hl && !n ? "opacity-40" : ""}`}>
-                    <div className={`font-mono text-[11px] font-black tracking-wider ${on ? "text-red-400" : "text-white/40"}`}>{d.code}</div>
+                    className={`group relative rounded-xl border px-3 py-3 text-left transition ${on ? "border-red-600 bg-red-600/15" : "border-line bg-black/30 hover:border-white/30"} ${hl && !n ? "opacity-40" : ""}`}>
+                    <div className={`font-mono text-[11px] font-bold ${on ? "text-red-400" : "text-white/40"}`}>{d.code}</div>
                     <div className="mt-0.5 text-sm font-bold leading-tight">{d.short}</div>
                     {hl && n ? <span className="absolute right-2 top-2 rounded-full bg-yellow-400/20 px-1.5 text-[10px] font-bold text-yellow-300">{n}</span> : null}
                   </button>
@@ -122,13 +122,13 @@ export default function RulesPage() {
           <div className="grid gap-10 lg:grid-cols-[16rem_1fr]">
             <aside className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по всем документам"
-                className="mb-4 w-full rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm outline-none focus:border-red-600" />
-              <div className="mb-2 hidden px-3 text-[10px] font-bold uppercase tracking-widest text-white/35 lg:block">{cur.code} · Содержание</div>
+                className="mb-4 w-full rounded-full border border-line bg-white/5 px-4 py-2 text-sm outline-none focus:border-red-600" />
+              <div className="mb-2 hidden px-3 text-[10px] font-bold text-white/35 lg:block">{cur.code} · Содержание</div>
               <nav className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
                 {docSections.map((s) => (
                   <a key={s.id} href={`#${sid(s.num)}`}
                     className={`flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${active === s.num ? "bg-red-600/15 font-bold text-white" : "text-white/55 hover:bg-white/5 hover:text-white"} ${shown.includes(s) ? "" : "opacity-30"}`}>
-                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-black ${active === s.num ? "bg-red-600" : "bg-white/10"}`}>{s.num}</span>
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-bold ${active === s.num ? "bg-red-600" : "bg-white/10"}`}>{s.num}</span>
                     <span className="whitespace-nowrap lg:whitespace-normal">{s.title}</span>
                   </a>
                 ))}
@@ -149,9 +149,9 @@ export default function RulesPage() {
               )}
               {shown.map((s) => (
                 <section key={s.id} id={sid(s.num)} data-num={s.num} className="mb-14 scroll-mt-24">
-                  <div className="mb-2 flex items-baseline gap-4 border-b border-white/10 pb-3">
-                    <span className="text-5xl font-black italic leading-none text-red-600/80">{String(s.num).padStart(2, "0")}</span>
-                    <h2 className="text-2xl font-black uppercase italic">{s.title}</h2>
+                  <div className="mb-2 flex items-baseline gap-4 border-b border-line pb-3">
+                    <span className="text-5xl font-display font-bold leading-none text-red-600/80">{String(s.num).padStart(2, "0")}</span>
+                    <h2 className="text-2xl font-bold italic">{s.title}</h2>
                   </div>
                   <RuleBody body={s.body} season={data.season} highlight={q} idPrefix={multi ? cur.slug : ""} refs={multi ? refs : undefined} onRef={open} />
                 </section>
@@ -159,15 +159,15 @@ export default function RulesPage() {
 
               {multi && (
                 <div className="mb-14 grid gap-3 sm:grid-cols-2">
-                  {prev ? <button onClick={() => open(prev.slug)} className="rounded-xl border border-white/10 p-4 text-left hover:border-white/30"><div className="text-xs text-white/40">← Предыдущий документ</div><div className="font-bold">{prev.title}</div></button> : <span />}
-                  {next && <button onClick={() => open(next.slug)} className="rounded-xl border border-white/10 p-4 text-right hover:border-white/30"><div className="text-xs text-white/40">Следующий документ →</div><div className="font-bold">{next.title}</div></button>}
+                  {prev ? <button onClick={() => open(prev.slug)} className="rounded-xl border border-line p-4 text-left hover:border-white/30"><div className="text-xs text-white/40">← Предыдущий документ</div><div className="font-bold">{prev.title}</div></button> : <span />}
+                  {next && <button onClick={() => open(next.slug)} className="rounded-xl border border-line p-4 text-right hover:border-white/30"><div className="text-xs text-white/40">Следующий документ →</div><div className="font-bold">{next.title}</div></button>}
                 </div>
               )}
 
               {data.versions.length > 0 && (
-                <section id="changes" className="scroll-mt-24 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-                  <h2 className="mb-4 text-xl font-black uppercase">История редакций</h2>
-                  <ol className="relative space-y-5 border-l border-white/10 pl-6">
+                <section id="changes" className="scroll-mt-24 rounded-2xl border border-line bg-white/[0.03] p-6">
+                  <h2 className="mb-4 text-xl font-bold">История редакций</h2>
+                  <ol className="relative space-y-5 border-l border-line pl-6">
                     {data.versions.map((v, i) => (
                       <li key={v.id} className="relative">
                         <span className={`absolute -left-[1.85rem] top-1 h-3 w-3 rounded-full ${i === 0 ? "bg-red-600 ring-4 ring-red-600/20" : "bg-white/30"}`} />

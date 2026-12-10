@@ -24,7 +24,7 @@ export default function TracksPage() {
       <PageHeader title="Трассы" subtitle={data ? `${data.length} трасс: дорожные и овалы` : undefined}>
         <div className="flex gap-1 rounded-lg bg-white/5 p-1">
           {([["all", "Все"], ["road", "Дорожные"], ["oval", "Овалы"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setKind(k)} className={`rounded px-3 py-1.5 text-xs font-bold uppercase ${kind === k ? "bg-white text-black" : "text-white/60 hover:text-white"}`}>{l}</button>
+            <button key={k} onClick={() => setKind(k)} className={`rounded px-3 py-1.5 text-xs font-bold ${kind === k ? "bg-white text-black" : "text-white/60 hover:text-white"}`}>{l}</button>
           ))}
         </div>
       </PageHeader>
@@ -32,14 +32,14 @@ export default function TracksPage() {
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           {list.map((t) => (
             <button key={t.id} onClick={() => setOpen(t)}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-left transition hover:-translate-y-1 hover:border-white/25">
+              className="spot group relative overflow-hidden rounded-2xl border border-line bg-panel p-5 text-left transition hover:-translate-y-1 hover:border-chalk/25">
               <div className="mx-auto h-36 w-36 transition duration-500 group-hover:scale-110 group-hover:rotate-[-4deg]">
                 <TrackThumb slug={t.slug} color={t.kind === "oval" ? "#7dd3fc" : "#f87171"} />
               </div>
-              <div className="mt-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-white/40">
+              <div className="mt-4 flex items-center gap-2 text-xs text-dim">
                 {flag(t.country)} {countryName(t.country ?? "") || t.country} · {t.kind === "oval" ? "Овал" : "Дорожная"}
               </div>
-              <div className="mt-1 text-lg font-black uppercase italic leading-tight">{t.name}</div>
+              <div className="mt-1 font-display text-lg font-bold leading-tight">{t.name}</div>
             </button>
           ))}
         </div>
@@ -64,12 +64,12 @@ function TrackDetail({ track, onClose }: { track: Track; onClose: () => void }) 
 
   return (
     <div className="imf-backdrop fixed inset-0 z-[70] overflow-y-auto bg-black/75" onClick={onClose} role="dialog" aria-modal aria-label={track.name}>
-      <div className="imf-rise relative mx-auto my-10 w-full max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-[#0e0e10]" onClick={(e) => e.stopPropagation()}>
+      <div className="imf-rise relative mx-auto my-10 w-full max-w-6xl overflow-hidden rounded-3xl border border-line bg-panel" onClick={(e) => e.stopPropagation()}>
         <div className="relative overflow-hidden px-10 pt-10 pb-6" style={{ background: `linear-gradient(120deg, ${accent}40, transparent 60%)` }}>
           <div className="imf-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3" style={{ background: "linear-gradient(90deg, transparent, #ffffff22, transparent)" }} />
           <button onClick={onClose} className="absolute right-6 top-6 text-2xl text-white/50 hover:text-white" aria-label="Закрыть">✕</button>
-          <div className="imf-fade-up text-xs font-bold uppercase tracking-[.3em] text-white/50">{flag(track.country)} {countryName(track.country ?? "") || track.country} · {track.kind === "oval" ? "Овал" : "Дорожная трасса"}</div>
-          <h2 className="imf-fade-up mt-1 text-5xl font-black italic uppercase leading-none" style={{ animationDelay: ".1s" }}>{track.name}</h2>
+          <div className="imf-fade-up text-xs font-bold tracking-[.3em] text-white/50">{flag(track.country)} {countryName(track.country ?? "") || track.country} · {track.kind === "oval" ? "Овал" : "Дорожная трасса"}</div>
+          <h2 className="imf-fade-up mt-1 text-5xl font-display font-bold leading-none" style={{ animationDelay: ".1s" }}>{track.name}</h2>
           {layout && (
             <div className="imf-fade-up mt-5 flex flex-wrap gap-8" style={{ animationDelay: ".2s" }}>
               {[
@@ -77,7 +77,7 @@ function TrackDetail({ track, onClose }: { track: Track; onClose: () => void }) 
                 [String(layout.corners.length), "поворотов"],
                 [String(layout.braking.filter((b) => b.level === 3).length), "сильных торможений"],
                 [layout.direction === "cw" ? "по часовой" : "против часовой", "направление"],
-              ].map(([v, l]) => <div key={l}><div className="text-2xl font-black">{v}</div><div className="text-[10px] uppercase text-white/40">{l}</div></div>)}
+              ].map(([v, l]) => <div key={l}><div className="text-2xl font-bold">{v}</div><div className="text-[10px] text-white/40">{l}</div></div>)}
             </div>
           )}
         </div>
@@ -90,13 +90,13 @@ function TrackDetail({ track, onClose }: { track: Track; onClose: () => void }) 
           <div className="space-y-8">
             {track.description && (
               <section className="imf-fade-up" style={{ animationDelay: ".35s" }}>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>О трассе</h3>
+                <h3 className="mb-2 text-xs font-bold" style={{ color: accent }}>О трассе</h3>
                 <p className="leading-relaxed text-white/80">{track.description}</p>
               </section>
             )}
             {layout && layout.braking.length > 0 && (
               <section className="imf-fade-up" style={{ animationDelay: ".45s" }}>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Главные торможения</h3>
+                <h3 className="mb-2 text-xs font-bold" style={{ color: accent }}>Главные торможения</h3>
                 <ul className="space-y-1.5 text-sm">
                   {[...layout.braking].sort((a, b) => (b.from_kmh - b.to_kmh) - (a.from_kmh - a.to_kmh)).slice(0, 5).map((b, i) => (
                     <li key={i} className="flex justify-between gap-3 border-b border-white/5 pb-1.5">
@@ -107,7 +107,7 @@ function TrackDetail({ track, onClose }: { track: Track; onClose: () => void }) 
               </section>
             )}
             <section className="imf-fade-up" style={{ animationDelay: ".55s" }}>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: accent }}>Этапы IMF здесь</h3>
+              <h3 className="mb-2 text-xs font-bold" style={{ color: accent }}>Этапы IMF здесь</h3>
               {!events ? <p className="text-white/40">Загрузка…</p> : events.length === 0 ? <p className="text-sm text-white/40">Этапов на этой трассе пока не было</p> : (
                 <ul className="space-y-1.5 text-sm">
                   {events.map((e) => (

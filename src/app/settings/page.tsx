@@ -18,8 +18,8 @@ import { Empty, LICENSE_LABEL, LicenseBadge, Loading, Page, PageHeader } from "@
 const ORDER: License[] = ["bronze", "silver", "gold", "platinum"];
 const STATUS = { pending: ["На рассмотрении", "text-amber-400"], approved: ["Одобрено", "text-emerald-400"], rejected: ["Отклонено", "text-red-400"] } as const;
 const ACCENTS = ["#dc2626", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#ffffff"];
-const field = "w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-sm outline-none transition focus:border-red-600";
-const primary = "rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold uppercase transition hover:bg-red-500 disabled:opacity-40";
+const field = "w-full rounded-lg border border-line bg-white/5 px-4 py-2.5 text-sm outline-none transition focus:border-red-600";
+const primary = "rounded-full bg-red-600 px-6 py-2.5 text-sm font-bold transition hover:bg-red-500 disabled:opacity-40";
 
 const TABS = [
   { key: "profile", label: "Профиль", icon: "👤" },
@@ -76,8 +76,8 @@ function SettingsPage() {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="mb-6 rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-      <h2 className="text-lg font-black uppercase">{title}</h2>
+    <section className="mb-6 rounded-2xl border border-line bg-white/[0.03] p-6">
+      <h2 className="text-lg font-bold">{title}</h2>
       {hint && <p className="mb-4 mt-1 text-sm text-white/50">{hint}</p>}
       {!hint && <div className="mb-4" />}
       {children}
@@ -86,7 +86,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 function Label({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block"><span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/50">{label}</span>{children}</label>;
+  return <label className="block"><span className="mb-1.5 block text-xs font-bold text-white/50">{label}</span>{children}</label>;
 }
 
 /** Сохранение части профиля + сообщение о результате. */
@@ -129,7 +129,7 @@ function ProfileTab({ profile }: { profile: Profile }) {
             <textarea className={field} rows={4} value={f.personality} maxLength={1500} onChange={(e) => set("personality", e.target.value)} placeholder="Стиль пилотирования, опыт, цели в лиге" />
           </Label>
           <div>
-            <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-white/50">Черты пилота · {f.traits.length}/5</span>
+            <span className="mb-2 block text-xs font-bold text-white/50">Черты пилота · {f.traits.length}/5</span>
             <div className="flex flex-wrap gap-2">
               {TRAITS.map((t) => (
                 <button key={t} type="button" onClick={() => toggleTrait(t)}
@@ -210,7 +210,7 @@ function CardTab({ profile }: { profile: Profile }) {
         </div>
       </div>
       <div className="flex flex-col items-center gap-3">
-        <span className="text-xs font-bold uppercase tracking-widest text-white/40">Предпросмотр</span>
+        <span className="text-xs font-bold text-white/40">Предпросмотр</span>
         {data.data
           ? <DriverCard profile={preview} team={data.data.team} stats={computeStats(data.data.results, Number(profile.safety_rating), profile.stat_overrides)} size="lg" link={false} />
           : <div className="h-[30rem] w-80 animate-pulse rounded-3xl bg-white/5" />}
@@ -246,8 +246,8 @@ function LicenseTab({ profile }: { profile: Profile }) {
           ))}
         </div>
         <div className="mb-5 grid grid-cols-2 gap-3 sm:max-w-sm">
-          <div className="rounded-xl bg-white/5 p-4"><div className="text-[11px] uppercase text-white/50">Safety Rating</div><div className="text-2xl font-black">{Number(profile.safety_rating).toFixed(2)}</div></div>
-          <div className="rounded-xl bg-white/5 p-4"><div className="text-[11px] uppercase text-white/50">Рейтинг</div><div className="text-2xl font-black">{profile.rating}</div></div>
+          <div className="rounded-xl bg-white/5 p-4"><div className="text-[11px] text-white/50">Safety Rating</div><div className="text-2xl font-bold">{Number(profile.safety_rating).toFixed(2)}</div></div>
+          <div className="rounded-xl bg-white/5 p-4"><div className="text-[11px] text-white/50">Рейтинг</div><div className="text-2xl font-bold">{profile.rating}</div></div>
         </div>
         {!next ? <p className="text-white/50">У вас максимальная лицензия.</p>
           : pending ? <p className="text-amber-400">Заявка на {LICENSE_LABEL[next]} уже на рассмотрении — придёт уведомление.</p>
@@ -311,7 +311,7 @@ function NotificationsTab({ profile }: { profile: Profile }) {
           return <Toggle key={k.key} icon={k.icon} label={k.label} hint={k.hint} on={prefs[key] !== false} onChange={(v) => set(key, v)} />;
         })}
       </div>
-      <div className="mt-6 border-t border-white/10 pt-4">
+      <div className="mt-6 border-t border-line pt-4">
         <Toggle label="Дублировать важное в Discord" hint="Бот пришлёт в личные сообщения приглашения и заявки в команду, допуск на этап, напоминание о старте, штрафы, протесты и смену лицензии. Нужен привязанный Discord." on={prefs.discord_dm !== false} onChange={(v) => set("discord_dm", v)} />
       </div>
       <div className="mt-3 h-5"><Msg /></div>
@@ -335,7 +335,7 @@ function AccountTab({ profile }: { profile: Profile }) {
             <div className="text-sm text-white/45">Roblox ID {profile.roblox_id}</div>
           </div>
           <a href={`https://www.roblox.com/users/${profile.roblox_id}/profile`} target="_blank" rel="noreferrer"
-            className="ml-auto rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase hover:bg-white/10">Открыть в Roblox ↗</a>
+            className="ml-auto rounded-full border border-white/15 px-4 py-2 text-xs font-bold hover:bg-white/10">Открыть в Roblox ↗</a>
         </div>
       </Section>
       <Section title="Приватность и вид">
@@ -345,7 +345,7 @@ function AccountTab({ profile }: { profile: Profile }) {
         </div>
         <div className="mt-3 h-5"><Msg /></div>
       </Section>
-      <button onClick={signOut} className="rounded-full border border-red-600/50 px-6 py-2.5 text-sm font-bold uppercase text-red-400 hover:bg-red-600/10">Выйти из аккаунта</button>
+      <button onClick={signOut} className="rounded-full border border-red-600/50 px-6 py-2.5 text-sm font-bold text-red-400 hover:bg-red-600/10">Выйти из аккаунта</button>
     </>
   );
 }

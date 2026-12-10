@@ -61,13 +61,13 @@ export function CalendarAdmin() {
           <div className="space-y-2">
             {events.data.map((e) => (
               <button key={e.id} onClick={() => setEditEvent(e)}
-                className="flex w-full items-center gap-4 rounded-xl border border-white/10 p-4 text-left hover:border-white/25">
-                <span className="w-10 text-2xl font-black italic text-white/40">R{e.round}</span>
+                className="flex w-full items-center gap-4 rounded-xl border border-line p-4 text-left hover:border-white/25">
+                <span className="w-10 text-2xl font-display font-bold text-white/40">R{e.round}</span>
                 <RaceTypeBadge type={e.race_type} />
-                <span className="font-bold uppercase">{e.title}</span>
+                <span className="font-bold">{e.title}</span>
                 <span className="text-sm text-white/50">{flag(e.tracks?.country)} {e.tracks?.name ?? "трасса не указана"}</span>
                 <span className="ml-auto text-sm text-white/50">{fmtDateTime(e.starts_at)}</span>
-                <span className="w-32 text-right text-xs uppercase text-white/40">{STATUS_LABEL[e.status]}</span>
+                <span className="w-32 text-right text-xs text-white/40">{STATUS_LABEL[e.status]}</span>
               </button>
             ))}
           </div>
@@ -187,7 +187,7 @@ function EventEditor({ draft, tracks, onClose, onSaved }: { draft: Partial<Ev>; 
         <div className="grid grid-cols-2 gap-2">
           {(["sprint", "endurance"] as RaceType[]).map((t) => (
             <button key={t} onClick={() => set("race_type", t)}
-              className={`rounded-lg border px-4 py-3 text-sm font-bold uppercase ${f.race_type === t ? (t === "endurance" ? "border-sky-400 bg-sky-500/15 text-sky-200" : "border-red-500 bg-red-600/15 text-red-300") : "border-white/10 text-white/50 hover:border-white/25"}`}>
+              className={`rounded-lg border px-4 py-3 text-sm font-bold ${f.race_type === t ? (t === "endurance" ? "border-sky-400 bg-sky-500/15 text-sky-200" : "border-red-500 bg-red-600/15 text-red-300") : "border-line text-white/50 hover:border-white/25"}`}>
               {RACE_TYPE_LABEL[t]}
             </button>
           ))}
@@ -270,8 +270,8 @@ function TracksEditor({ tracks, onClose, onChanged }: { tracks: Track[]; onClose
           </div>
         ))}
       </div>
-      <div className="space-y-3 rounded-xl border border-white/10 p-4">
-        <div className="text-sm font-bold uppercase text-white/60">{f.id ? "Изменить трассу" : "Новая трасса"}</div>
+      <div className="space-y-3 rounded-xl border border-line p-4">
+        <div className="text-sm font-bold text-white/60">{f.id ? "Изменить трассу" : "Новая трасса"}</div>
         <Field label="Название"><input className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Страна">

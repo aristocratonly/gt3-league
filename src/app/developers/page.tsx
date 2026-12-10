@@ -27,7 +27,7 @@ const RESULT_FIELDS: [string, string][] = [
   ["penalty_seconds, penalty_points, penalties", "Штрафы стюардов: секунды, очки и полный список с причинами"],
 ];
 
-const code = "rounded-xl border border-white/10 bg-black/40 p-4 font-mono text-sm text-white/80 overflow-x-auto";
+const code = "rounded-xl border border-line bg-black/40 p-4 font-mono text-sm text-white/80 overflow-x-auto";
 
 export default function DevelopersPage() {
   return (
@@ -35,7 +35,7 @@ export default function DevelopersPage() {
       <PageHeader title="API лиги" subtitle="Открытые данные IMF GT3 в формате JSON: для ботов, оверлеев трансляций, статистики и таблиц" />
       <div className="max-w-4xl space-y-10 text-white/75">
         <section className="space-y-3">
-          <h2 className="text-xl font-black uppercase italic text-white">Адрес</h2>
+          <h2 className="text-xl font-bold italic text-white">Адрес</h2>
           <p>Один адрес, только чтение, ключ не нужен. Сервер загружает из базы только запрошенный раздел, а для одного этапа или страницы — только эти этапы. Готовый ответ хранится минуту в общем кэше. ETag зависит только от данных: если отправить его в заголовке If-None-Match, пока данные не изменились, придёт пустой ответ 304.</p>
           <pre className={code}>GET {BASE}?table=all&amp;season=current</pre>
           <div className="overflow-x-auto">
@@ -51,7 +51,7 @@ export default function DevelopersPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-black uppercase italic text-white">Разделы</h2>
+          <h2 className="text-xl font-bold italic text-white">Разделы</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <tbody className="divide-y divide-white/5">
@@ -62,7 +62,7 @@ export default function DevelopersPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-black uppercase italic text-white">Ответ</h2>
+          <h2 className="text-xl font-bold italic text-white">Ответ</h2>
           <p>Каждый раздел всегда массив, даже пустой, поэтому парсеру не нужно гадать о типе. Время указано в миллисекундах, даты в ISO 8601 по UTC. Пилоты, команды и этапы связаны через постоянные id.</p>
           <pre className={code}>{`{
   "ok": true,
@@ -82,7 +82,7 @@ export default function DevelopersPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-black uppercase italic text-white">Поля результата гонки</h2>
+          <h2 className="text-xl font-bold italic text-white">Поля результата гонки</h2>
           <p>В квалификации отдельные поля: позиция, lap_ms и gap_to_pole_ms, а team_id — команда на момент заезда, а не текущая. Время круга и отставание не смешиваются. В гонках на выносливость вместо driver_id указан экипаж: crew_id, crew_name, car_number и список driver_ids.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -94,7 +94,7 @@ export default function DevelopersPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-black uppercase italic text-white">Пример на Python</h2>
+          <h2 className="text-xl font-bold italic text-white">Пример на Python</h2>
           <pre className={code}>{`import requests
 
 r = requests.get("${BASE}",
@@ -107,7 +107,7 @@ for row in data["standings"][0]["rows"][:10]:
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-black uppercase italic text-white">Пример на JavaScript</h2>
+          <h2 className="text-xl font-bold italic text-white">Пример на JavaScript</h2>
           <pre className={code}>{`const res = await fetch("${BASE}?table=calendar");
 const { calendar } = await res.json();
 const next = calendar.find((e) => e.status === "scheduled");`}</pre>

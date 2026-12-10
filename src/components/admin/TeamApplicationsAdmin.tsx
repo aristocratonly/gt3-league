@@ -49,11 +49,11 @@ export function TeamApplicationsAdmin() {
     <div className="space-y-4">
       {err && <p className="text-sm text-red-400">{err}</p>}
       {data.apps.map((a) => (
-        <div key={a.id} className="rounded-xl border border-white/10 p-5">
+        <div key={a.id} className="rounded-xl border border-line p-5">
           <div className="flex flex-wrap items-center gap-4">
             <span className="h-10 w-2 rounded" style={{ background: a.color_primary }} />
             <div>
-              <div className="text-lg font-black uppercase italic">{a.name} {a.short_name && <span className="text-white/40">· {a.short_name}</span>}</div>
+              <div className="text-lg font-bold italic">{a.name} {a.short_name && <span className="text-white/40">· {a.short_name}</span>}</div>
               <div className="text-sm text-white/50">{a.car_brand ?? "Машина не указана"} · подал <Link href={`/drivers/view/?id=${a.applicant_id}`} className="underline">{driverName(a.profiles)}</Link></div>
             </div>
             <span className="ml-auto text-xs text-white/40">{fmtDate(a.created_at)}</span>

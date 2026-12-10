@@ -40,7 +40,7 @@ function Decide({ status, onSet }: { status: EntryStatus; onSet: (s: EntryStatus
   const [note, setNote] = useState("");
   return (
     <span className="ml-auto flex items-center gap-2">
-      <span className={`w-28 text-right text-xs font-bold uppercase ${STATUS_CLS[status]}`}>{ENTRY_STATUS_LABEL[status]}</span>
+      <span className={`w-28 text-right text-xs font-bold ${STATUS_CLS[status]}`}>{ENTRY_STATUS_LABEL[status]}</span>
       {status !== "confirmed" && <button className={btn} onClick={() => onSet("confirmed")}>Допустить</button>}
       {status !== "rejected" && (
         <>
@@ -83,13 +83,13 @@ function SprintEntries({ eventId }: { eventId: string }) {
       {err && <p className="mb-3 text-sm text-red-400">{err}</p>}
       <div className="space-y-2">
         {data.map((e) => (
-          <div key={e.profile_id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-3">
-            <span className="w-12 text-xl font-black text-white/30">#{e.profiles.race_number ?? "—"}</span>
+          <div key={e.profile_id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-3">
+            <span className="w-12 text-xl font-bold text-white/30">#{e.profiles.race_number ?? "—"}</span>
             <Link href={`/drivers/view/?id=${e.profile_id}`} className="font-bold hover:text-red-500">{driverName(e.profiles)}</Link>
             <LicenseBadge license={e.profiles.license} />
             <span className="text-xs text-white/50">SR {Number(e.profiles.safety_rating).toFixed(2)}</span>
             {e.profiles.teams && <span className="flex items-center gap-1.5 text-xs text-white/60"><TeamDot color={e.profiles.teams.color_primary} />{e.profiles.teams.name}</span>}
-            {e.profiles.is_banned && <span className="text-xs font-bold uppercase text-red-500">Забанен</span>}
+            {e.profiles.is_banned && <span className="text-xs font-bold text-red-500">Забанен</span>}
             <Decide status={e.status} onSet={(s, n) => set(e.profile_id, s, n)} />
           </div>
         ))}
@@ -127,7 +127,7 @@ function CrewEntries({ eventId }: { eventId: string }) {
         {data.entries.map((e) => (
           <div key={e.crew_id} className="rounded-xl border border-sky-400/20 p-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xl font-black text-sky-300">#{e.crews.car_number ?? "—"}</span>
+              <span className="text-xl font-bold text-sky-300">#{e.crews.car_number ?? "—"}</span>
               <span className="font-bold">{e.crews.name}</span>
               <span className="flex items-center gap-1.5 text-xs text-white/60"><TeamDot color={e.crews.teams.color_primary} />{e.crews.teams.name}</span>
               <Decide status={e.status} onSet={(s, n) => set(e.crew_id, s, n)} />

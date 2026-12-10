@@ -106,7 +106,7 @@ export function AuditLog() {
       <div className="mb-6 flex flex-wrap items-center gap-2">
         {[{ key: "all", name: "Всё", color: "#ffffff" }, ...CATS].map((c) => (
           <button key={c.key} onClick={() => setCat(c.key)}
-            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${cat === c.key ? "border-white/40 bg-white/10 font-bold" : "border-white/10 text-white/60 hover:border-white/30"}`}>
+            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${cat === c.key ? "border-white/40 bg-white/10 font-bold" : "border-line text-white/60 hover:border-white/30"}`}>
             <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />{c.name}
           </button>
         ))}
@@ -115,8 +115,8 @@ export function AuditLog() {
 
       {rows.length === 0 ? <Empty>Записей пока нет</Empty> : [...days].map(([day, list]) => (
         <section key={day} className="mb-8">
-          <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-white/40">{day}</h3>
-          <ol className="relative space-y-1 border-l border-white/10 pl-6">
+          <h3 className="mb-3 text-xs font-bold text-white/40">{day}</h3>
+          <ol className="relative space-y-1 border-l border-line pl-6">
             {list.map((r) => {
               const c = catOf(r.entity);
               const op = r.action === "insert" ? 0 : r.action === "delete" ? 2 : 1;
@@ -146,7 +146,7 @@ export function AuditLog() {
                     </div>
                   </button>
                   {open === r.id && (
-                    <div className="mx-4 mb-3 rounded-xl border border-white/10 bg-black/30 p-4 text-sm">
+                    <div className="mx-4 mb-3 rounded-xl border border-line bg-black/30 p-4 text-sm">
                       {diff.length > 0 ? (
                         <table className="w-full">
                           <tbody>
@@ -175,7 +175,7 @@ export function AuditLog() {
         </section>
       ))}
       {more && rows.length > 0 && (
-        <button onClick={() => load(rows.length, false)} className="w-full rounded-xl border border-white/10 py-3 text-sm font-bold uppercase text-white/60 hover:bg-white/5">Показать ещё</button>
+        <button onClick={() => load(rows.length, false)} className="w-full rounded-xl border border-line py-3 text-sm font-bold text-white/60 hover:bg-white/5">Показать ещё</button>
       )}
     </div>
   );

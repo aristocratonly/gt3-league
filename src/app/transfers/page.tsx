@@ -41,14 +41,14 @@ export default function TransfersPage() {
       <TransferBanner />
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <section>
-          <h2 className="mb-4 text-xl font-black uppercase italic">Лента переходов</h2>
+          <h2 className="mb-4 text-xl font-bold italic">Лента переходов</h2>
           {feed.length === 0 ? <Empty>Переходов пока не было</Empty> : (
-            <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/10">
+            <div className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-line">
               {feed.map(({ at, kind, m }) => {
                 const p = prof.get(m.profile_id); const t = team.get(m.team_id);
                 return (
                   <div key={`${m.id}-${kind}`} className="flex items-center gap-3 px-4 py-3">
-                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-black ${kind === "in" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}`}>{kind === "in" ? "→" : "←"}</span>
+                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ${kind === "in" ? "bg-emerald-500/15 text-emerald-400" : "bg-red-500/15 text-red-400"}`}>{kind === "in" ? "→" : "←"}</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {p?.avatar_url ? <img src={p.avatar_url} alt="" className="h-9 w-9 rounded-full bg-white/10" /> : <span className="h-9 w-9 rounded-full bg-white/10" />}
                     <div className="min-w-0 flex-1 text-sm">
@@ -65,14 +65,14 @@ export default function TransfersPage() {
           )}
         </section>
         <aside>
-          <h2 className="mb-4 text-xl font-black uppercase italic">Окна</h2>
+          <h2 className="mb-4 text-xl font-bold italic">Окна</h2>
           {data.windows.length === 0 ? <div className="text-sm text-white/40">Даты окон ещё не объявлены</div> : (
             <div className="space-y-2">
               {data.windows.map((w) => {
                 const live = now >= +new Date(w.opens_at) && now <= +new Date(w.closes_at);
                 const past = now > +new Date(w.closes_at);
                 return (
-                  <div key={w.id} className={`rounded-xl border p-3 ${live ? "border-emerald-500/40 bg-emerald-500/10" : "border-white/10"} ${past ? "opacity-45" : ""}`}>
+                  <div key={w.id} className={`rounded-xl border p-3 ${live ? "border-emerald-500/40 bg-emerald-500/10" : "border-line"} ${past ? "opacity-45" : ""}`}>
                     <div className="font-bold">{w.title}{live && <span className="ml-2 text-xs text-emerald-400">ОТКРЫТО</span>}</div>
                     <div className="text-xs text-white/55">
                       {new Date(w.opens_at).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} — {new Date(w.closes_at).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}

@@ -24,7 +24,7 @@ export function DiscordLinkTab({ profile }: { profile: Profile & { discord_id?: 
   return (
     <div className="max-w-xl space-y-6">
       <div>
-        <h2 className="text-xl font-black uppercase italic">Discord</h2>
+        <h2 className="text-xl font-bold italic">Discord</h2>
         <p className="mt-2 text-sm leading-relaxed text-white/60">
           Бот лиги подписывает вас на сервере именем и фамилией пилота и выдаёт роли по данным сайта:
           команду, лицензию, статус и заслуженные титулы. Когда здесь что-то меняется, роли меняются вслед.
@@ -40,7 +40,7 @@ export function DiscordLinkTab({ profile }: { profile: Profile & { discord_id?: 
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+        <div className="rounded-2xl border border-line bg-white/[0.03] p-5">
           <p className="mb-5 text-sm text-white/65">Discord подтвердит вход, и бот сам добавит вас на сервер лиги, если вас там ещё нет.</p>
           <DiscordConnectButton returnTo="/settings/?tab=discord" />
         </div>

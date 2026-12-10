@@ -131,11 +131,11 @@ export default function StatsPage() {
           <Chart title="Кубок конструкторов" subtitle="Очки команд нарастающим итогом, топ-5" lines={s.teams} events={s.events} />
 
           <section>
-            <h2 className="mb-4 text-xl font-black uppercase italic">Лидеры сезона</h2>
+            <h2 className="mb-4 text-xl font-bold italic">Лидеры сезона</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {s.leaders.map((l) => (
-                <div key={l.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-                  <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/50"><span className="text-base">{l.icon}</span>{l.title}</div>
+                <div key={l.title} className="rounded-2xl border border-line bg-white/[0.03] p-4">
+                  <div className="mb-3 flex items-center gap-2 text-xs font-bold text-white/50"><span className="text-base">{l.icon}</span>{l.title}</div>
                   {l.rows.length === 0 ? <div className="text-sm text-white/30">—</div> : (
                     <ol className="space-y-1.5">
                       {l.rows.map(([id, v], i) => {
@@ -165,9 +165,9 @@ export default function StatsPage() {
 
 function Tile({ value, label }: { value: React.ReactNode; label: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
-      <div className="text-3xl font-black tabular-nums">{value}</div>
-      <div className="mt-1 text-xs font-bold uppercase tracking-wider text-white/45">{label}</div>
+    <div className="rounded-2xl border border-line bg-white/[0.03] p-5">
+      <div className="text-3xl font-bold tabular-nums">{value}</div>
+      <div className="mt-1 text-xs font-bold text-white/45">{label}</div>
     </div>
   );
 }
@@ -190,7 +190,7 @@ function Chart({ title, subtitle, lines, events }: { title: string; subtitle: st
 
   return (
     <section>
-      <h2 className="text-xl font-black uppercase italic">{title}</h2>
+      <h2 className="text-xl font-bold italic">{title}</h2>
       <p className="mb-3 text-sm text-white/45">{subtitle}</p>
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/75">
         {lines.map((l) => (
@@ -199,7 +199,7 @@ function Chart({ title, subtitle, lines, events }: { title: string; subtitle: st
           </Link>
         ))}
       </div>
-      <div className="relative rounded-2xl border border-white/10 bg-[#191919] p-2">
+      <div className="relative rounded-2xl border border-line bg-panel p-2">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full" onMouseLeave={() => setHover(null)} role="img" aria-label={title}>
           {ticks.map((t) => (
             <g key={t}>
@@ -231,7 +231,7 @@ function Chart({ title, subtitle, lines, events }: { title: string; subtitle: st
           ))}
         </svg>
         {hover !== null && (
-          <div className="pointer-events-none absolute top-3 rounded-xl border border-white/10 bg-black/90 px-3 py-2 text-xs shadow-xl"
+          <div className="pointer-events-none absolute top-3 rounded-xl border border-line bg-black/90 px-3 py-2 text-xs shadow-xl"
             style={{ left: `${(x(hover) / W) * 100}%`, transform: hover > n / 2 ? "translateX(calc(-100% - 12px))" : "translateX(12px)" }}>
             <div className="mb-1 font-bold">Этап {events[hover].round} · {events[hover].tracks?.name ?? events[hover].title}</div>
             {[...lines].sort((a, b) => b.values[hover] - a.values[hover]).map((l) => (

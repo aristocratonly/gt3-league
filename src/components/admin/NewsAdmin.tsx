@@ -43,7 +43,7 @@ export function NewsAdmin() {
         <button className={btn} onClick={() => open()}>+ Новость</button>
       </div>
       {edit && (
-        <div className="mb-6 space-y-3 rounded-xl border border-white/10 bg-white/[0.03] p-5">
+        <div className="mb-6 space-y-3 rounded-xl border border-line bg-white/[0.03] p-5">
           <Field label="Заголовок"><input className={input} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <Field label="Текст"><textarea className={input} rows={8} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
           <Field label="Обложка (ссылка на картинку, необязательно)"><input className={input} value={f.cover_url} onChange={(e) => setF({ ...f, cover_url: e.target.value })} placeholder="https://…" /></Field>
@@ -55,10 +55,10 @@ export function NewsAdmin() {
         </div>
       )}
       {data.length === 0 ? <Empty>Новостей пока нет</Empty> : (
-        <div className="divide-y divide-white/5 rounded-xl border border-white/10">
+        <div className="divide-y divide-white/5 rounded-xl border border-line">
           {data.map((n) => (
             <div key={n.id} className="flex items-center gap-4 px-4 py-3">
-              <span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${NEWS_KIND[n.kind]?.cls}`}>{NEWS_KIND[n.kind]?.label}</span>
+              <span className={`rounded px-2 py-0.5 text-[10px] font-bold ${NEWS_KIND[n.kind]?.cls}`}>{NEWS_KIND[n.kind]?.label}</span>
               <span className="flex-1 truncate font-semibold">{n.title}</span>
               <span className="text-xs text-white/40">{fmtDate(n.published_at)}</span>
               <button className="text-sm text-white/50 hover:text-white" onClick={() => open(n)}>Изменить</button>

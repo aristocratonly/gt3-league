@@ -28,17 +28,17 @@ export function AdminTeamCabinet({ team, onBack }: { team: Team; onBack: () => v
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <button onClick={onBack} className="rounded-full border border-white/15 px-3 py-1.5 text-sm font-bold hover:bg-white/10">← Все команды</button>
         <span className="h-6 w-1.5 rounded" style={{ background: team.color_primary }} />
-        <h2 className="text-2xl font-black uppercase italic">{team.name}</h2>
+        <h2 className="text-2xl font-bold italic">{team.name}</h2>
         {seasons.length > 1 && (
           <select className={`${input} ml-auto w-44`} value={season?.id ?? ""} onChange={(e) => setSeasonPick(e.target.value)}>
             {seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         )}
       </div>
-      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-white/10">
+      <div className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`shrink-0 border-b-2 px-3 py-2 text-sm font-bold uppercase transition ${active.key === t.key ? "border-red-600 text-white" : "border-transparent text-white/50 hover:text-white"}`}>
+            className={`shrink-0 border-b-2 px-3 py-2 text-sm font-bold transition ${active.key === t.key ? "border-red-600 text-white" : "border-transparent text-white/50 hover:text-white"}`}>
             {t.label}
           </button>
         ))}

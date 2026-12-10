@@ -22,7 +22,7 @@ function FilterTabs({ value, onChange }: { value: Filter; onChange: (f: Filter) 
   return (
     <div className="flex gap-1 rounded-lg bg-white/5 p-1">
       {opts.map(([k, l]) => (
-        <button key={k} onClick={() => onChange(k)} className={`rounded px-3 py-1 text-xs font-bold uppercase ${value === k ? "bg-white text-black" : "text-white/60 hover:text-white"}`}>{l}</button>
+        <button key={k} onClick={() => onChange(k)} className={`rounded px-3 py-1 text-xs font-bold ${value === k ? "bg-white text-black" : "text-white/60 hover:text-white"}`}>{l}</button>
       ))}
     </div>
   );
@@ -83,7 +83,7 @@ export function StatsTab({ ctx }: { ctx: TeamCtx }) {
       <Section title="Пилоты">
         {byDriver.length === 0 ? <Empty>Результатов пока нет</Empty> : (
           <div className="overflow-x-auto"><table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-white/40">
+            <thead className="text-left text-xs text-white/40">
               <tr><th className="py-2">Пилот</th><th className="text-right">Старты</th><th className="text-right">Победы</th><th className="text-right">Подиумы</th><th className="text-right">Сходы</th><th className="text-right">Ср. финиш</th><th className="text-right">Очки</th></tr>
             </thead>
             <tbody>
@@ -123,7 +123,7 @@ export function ResultsTab({ ctx }: { ctx: TeamCtx }) {
 
   return (
     <div className="overflow-x-auto"><table className="w-full text-sm">
-      <thead className="text-left text-xs uppercase text-white/40">
+      <thead className="text-left text-xs text-white/40">
         <tr><th className="py-2">Дата</th><th>Тип</th><th>Этап</th><th>Лучший финиш</th><th className="text-right">Очки</th></tr>
       </thead>
       <tbody>
@@ -171,7 +171,7 @@ export function ConstructorsTab({ ctx }: { ctx: TeamCtx }) {
       </div>
       {rows.length === 0 ? <Empty>Очков пока нет</Empty> : (
         <div className="overflow-x-auto"><table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-white/40">
+          <thead className="text-left text-xs text-white/40">
             <tr><th className="py-2 w-10">#</th><th>Команда</th><th className="text-right">Спринт</th><th className="text-right">Выносливость</th><th className="text-right">Победы</th><th className="text-right">Очки</th></tr>
           </thead>
           <tbody>
@@ -179,12 +179,12 @@ export function ConstructorsTab({ ctx }: { ctx: TeamCtx }) {
               const t = team(r.team_id);
               return (
                 <tr key={r.team_id} className={`border-t border-white/5 ${r.team_id === ctx.team.id ? "bg-red-600/10" : ""}`}>
-                  <td className="py-2.5 font-black text-white/50">{i + 1}</td>
+                  <td className="py-2.5 font-bold text-white/50">{i + 1}</td>
                   <td><span className="flex items-center gap-2"><TeamDot color={t?.color_primary} />{t?.name ?? "—"}</span></td>
                   <td className="text-right">{Number(r.sprint_points)}</td>
                   <td className="text-right">{Number(r.endurance_points)}</td>
                   <td className="text-right">{r.wins}</td>
-                  <td className="text-right font-black">{pts(r)}</td>
+                  <td className="text-right font-bold">{pts(r)}</td>
                 </tr>
               );
             })}

@@ -1,247 +1,241 @@
 "use client";
 
+import { useState } from "react";
+
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { heroScroll } from "@/components/hero/scroll";
-import { Unbounded } from "next/font/google";
 import { supabase, type Profile } from "@/lib/supabase";
-import type { RaceEvent, Result, Team } from "@/lib/types";
-import { computeStats } from "@/lib/stats";
-import { fmtDateTime, flag } from "@/lib/format";
+import type { ConstructorRow, RaceEvent, Result, Team } from "@/lib/types";
+import { RACE_TYPE_LABEL } from "@/lib/types";
+import { fmtDate, fmtDateTime, fmtLap, flag } from "@/lib/format";
+import { driverName } from "@/lib/name";
 import { must, useQuery } from "@/lib/useQuery";
 import { useAuth } from "@/components/AuthProvider";
 import { startRobloxLogin } from "@/lib/roblox-auth";
 import { Countdown } from "@/components/Countdown";
-import { DriverCard } from "@/components/DriverCard";
-import { NewsCard } from "@/components/NewsCard";
+import { HeroStage, type GridSlot } from "@/components/HeroStage";
+import { driverCode } from "@/components/DriverCard";
 import type { News } from "@/lib/news";
 
-const display = Unbounded({ subsets: ["latin", "cyrillic"], weight: ["500", "800"] });
-const CarScene = dynamic(() => import("@/components/hero/CarScene"), { ssr: false });
-
-const CHAPTERS = [
-  { at: 0.22, title: "Лицензия растёт вместе с\u00a0вами", text: "Все начинают с Bronze. Чистые гонки и результаты открывают Silver, Gold и Platinum." },
-  { at: 0.44, title: "Каждый обгон попадает в\u00a0статистику", text: "Safety Rating, рейтинг и карточка пилота пересчитываются после каждого этапа." },
-  { at: 0.66, title: "Команды, контракты, спонсоры", text: "Подписывайте контракты, выполняйте задания спонсоров и боритесь за кубок конструкторов." },
-];
-
-/** Прогресс прокрутки первого экрана: пишет в общий объект для 3D и в стили слоёв. */
-function useHeroScroll() {
-  const section = useRef<HTMLElement>(null);
-  const intro = useRef<HTMLDivElement>(null);
-  const chapters = useRef<(HTMLDivElement | null)[]>([]);
-  const fade = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const el = section.current;
-      if (!el) return;
-      const total = el.offsetHeight - window.innerHeight;
-      const p = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / Math.max(total, 1)));
-      heroScroll.p = p;
-      if (intro.current) {
-        const o = Math.max(0, 1 - p / 0.1);
-        intro.current.style.opacity = String(o);
-        intro.current.style.transform = `translateY(${-p * 300}px)`;
-        intro.current.style.pointerEvents = o < 0.5 ? "none" : "";
-      }
-      CHAPTERS.forEach((c, i) => {
-        const node = chapters.current[i];
-        if (!node) return;
-        // текст долго держится полностью видимым и только по краям проявляется
-        const off = p - c.at;
-        const edge = Math.max(0, Math.abs(off) - 0.07) / 0.035;
-        const o = Math.max(0, 1 - edge);
-        node.style.opacity = String(o * o * (3 - 2 * o));
-        node.style.transform = `translateY(${Math.sign(off) * edge * -30}px)`;
-      });
-      if (fade.current) fade.current.style.opacity = String(Math.max(0, (p - 0.86) / 0.14));
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); heroScroll.p = 0; };
-  }, []);
-  return { section, intro, chapters, fade };
+/** Порядок на решётке: по Кубку конструкторов, до первых очков по алфавиту. */
+function buildGrid(teams: Team[], cons: { team_id: string; total_points: number | string }[], roster: { role: string; profiles: Profile }[]): GridSlot[] {
+  const pts = new Map(cons.map((c) => [c.team_id, Number(c.total_points)]));
+  return teams.filter((t) => t.status === "active")
+    .map((t) => ({
+      team: t, pts: pts.get(t.id) ?? 0,
+      drivers: roster.filter((r) => r.role === "driver" && r.profiles?.team_id === t.id)
+        .map((r) => ({ id: r.profiles.id, code: driverCode(r.profiles), number: r.profiles.race_number })),
+    }))
+    .sort((a, b) => b.pts - a.pts || a.team.name.localeCompare(b.team.name));
 }
+
+type Row = { p: Profile; team: Team | null; pts: number; wins: number };
 
 export default function Home() {
   const { profile } = useAuth();
-  const [ready, setReady] = useState(false);
-  const { section: heroRef, intro: introRef, chapters: chapterRefs, fade: fadeRef } = useHeroScroll();
-
   const { data } = useQuery(async () => {
-    const [next, season] = await Promise.all([
-      must(supabase.from("events").select("*, tracks(*)").eq("status", "scheduled").gt("starts_at", new Date().toISOString()).order("starts_at").limit(1)),
-      must(supabase.from("seasons").select("id, name").eq("is_active", true).maybeSingle()),
+    const now = new Date().toISOString();
+    const [next, season, last, news, teams, tracks, pilots, roster] = await Promise.all([
+      must(supabase.from("events").select("*, tracks(*)").eq("status", "scheduled").gt("starts_at", now).order("starts_at").limit(1)),
+      must(supabase.from("seasons").select("id, name, starts_on").eq("is_active", true).maybeSingle()),
+      must(supabase.from("events").select("*, tracks(*)").eq("status", "finished").order("starts_at", { ascending: false }).limit(1)),
+      must(supabase.from("news").select("*").order("published_at", { ascending: false }).limit(3)),
+      must(supabase.from("teams").select("*")),
+      must(supabase.from("tracks").select("slug, name, country").eq("kind", "road").not("slug", "is", null)),
+      supabase.from("profiles").select("id", { count: "exact", head: true }).not("team_id", "is", null).then((r) => r.count ?? 0),
+      must(supabase.from("contracts").select("role, profiles!contracts_profile_id_fkey(*)").eq("status", "active")),
     ]);
-    let leaders: { p: Profile; team: Team | null; results: Result[]; pts: number }[] = [];
-    if (season) {
-      const evs = await must(supabase.from("events").select("id").eq("season_id", (season as { id: string }).id)) as { id: string }[];
+    const tm = new Map((teams as Team[]).map((t) => [t.id, t]));
+    const s = season as { id: string; name: string; starts_on: string | null } | null;
+    const tr = tracks as { slug: string; name: string; country: string | null }[];
+    const featured = tr.length ? tr[Math.floor(Date.now() / 86400000) % tr.length] : null;
+    const day = tr.length ? Math.floor(Date.now() / 86400000) % tr.length : 0;
+    let tower: Row[] = [];
+    let cons: (ConstructorRow & { team: Team | undefined })[] = [];
+    let rounds = { done: 0, total: 0 };
+    if (s) {
+      const evs = await must(supabase.from("events").select("id, status").eq("season_id", s.id)) as { id: string; status: string }[];
+      rounds = { done: evs.filter((e) => e.status === "finished").length, total: evs.length };
       if (evs.length) {
-        const [results, profiles, teams] = await Promise.all([
-          must(supabase.from("results").select("*").in("event_id", evs.map((e) => e.id))) as Promise<Result[]>,
-          must(supabase.from("profiles").select("*")) as Promise<Profile[]>,
-          must(supabase.from("teams").select("*")) as Promise<Team[]>,
+        const [results, profiles, cs] = await Promise.all([
+          must(supabase.from("results").select("profile_id, points, finish_position, status").in("event_id", evs.map((e) => e.id))) as Promise<Result[]>,
+          must(supabase.from("profiles").select("*").eq("is_banned", false)) as Promise<Profile[]>,
+          must(supabase.from("constructors_standings").select("*").eq("season_id", s.id).order("total_points", { ascending: false }).limit(5)) as Promise<ConstructorRow[]>,
         ]);
-        leaders = profiles
-          .map((p) => {
-            const rs = results.filter((r) => r.profile_id === p.id);
-            return { p, team: teams.find((t) => t.id === p.team_id) ?? null, results: rs, pts: rs.reduce((s, r) => s + Number(r.points), 0) };
-          })
-          .filter((x) => x.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 3);
+        tower = profiles.map((p) => {
+          const rs = results.filter((r) => r.profile_id === p.id);
+          return { p, team: p.team_id ? tm.get(p.team_id) ?? null : null, pts: rs.reduce((a, r) => a + Number(r.points), 0), wins: rs.filter((r) => r.status === "finished" && r.finish_position === 1).length };
+        }).filter((x) => x.pts > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins).slice(0, 10);
+        cons = cs.map((c) => ({ ...c, team: tm.get(c.team_id) }));
       }
     }
-    return { next: (next as RaceEvent[])[0] ?? null, season: season as { name: string } | null, leaders };
+    const lastEv = (last as RaceEvent[])[0] ?? null;
+    let podium: (Result & { profiles: Profile })[] = [];
+    if (lastEv) {
+      podium = await must(supabase.from("results").select("*, profiles(*)").eq("event_id", lastEv.id).order("finish_position")) as (Result & { profiles: Profile })[];
+    }
+    return { next: (next as RaceEvent[])[0] ?? null, season: s, tower, cons, rounds, last: lastEv, podium, news: news as News[], tm, featured, tracks: tr, day, grid: buildGrid(teams as Team[], cons, roster as unknown as { role: string; profiles: Profile }[]), daysLeft: s?.starts_on ? Math.max(0, Math.ceil((new Date(s.starts_on).getTime() - Date.now()) / 86400000)) : 0, pilots: pilots as number, teamsN: (teams as Team[]).length };
   });
 
+  const next = data?.next;
+  const seasonStart = !next && data?.season?.starts_on && new Date(data.season.starts_on) > new Date() ? data.season.starts_on : null;
+  const [pick, setPick] = useState<number | null>(null);
+  const n = data?.tracks.length ?? 0;
+  const track = n ? data!.tracks[(((pick ?? data!.day) % n) + n) % n] : null;
+  const leader = data?.tower[0]?.pts ?? 0;
+  const fastest = data?.podium.filter((r) => r.best_lap_ms).sort((a, b) => a.best_lap_ms! - b.best_lap_ms!)[0];
+
   return (
-    <main className="flex-1">
-      {/* ===== Первый экран ===== */}
-      <section ref={heroRef} className="relative -mt-16 h-[400vh] bg-[#121417]">
-       <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-hidden">
-        <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`}>
-          <CarScene onReady={() => setReady(true)} />
-        </div>
-        {/* затемнение слева под текст */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#121417] via-[#121417]/60 to-transparent md:via-transparent md:from-[#121417]/85" />
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <HeroStage
+        eyebrow={<>
+          {data?.season ? (next ? `Сезон ${data.season.name} · этап ${next.round}${data.rounds.total ? ` из ${data.rounds.total}` : ""}` : `Сезон ${data.season.name}`) : "IMF GT3"}
+          {next && <span className="ml-2 rounded-full border border-line px-2 py-0.5 text-xs text-chalk">{RACE_TYPE_LABEL[next.race_type]}</span>}
+        </>}
+        title={!data ? <span className="block h-[2.1em] w-4/5 animate-pulse rounded-2xl bg-white/[0.04]" /> : next ? next.title : seasonStart ? "Гонки GT3 по правилам большого автоспорта" : "Гонки GT3 в Roblox"}
+        text={!data ? <span className="block h-12 w-full max-w-md animate-pulse rounded-xl bg-white/[0.03]" /> : next ? <p>{flag(next.tracks?.country)} {next.tracks?.name} · {fmtDateTime(next.starts_at)}</p>
+          : <p>{seasonStart
+            ? `Сезон стартует ${new Date(seasonStart).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(/\s?г\.$/, " года")}. Календарь этапов появится, когда его утвердит администрация, а пока можно собрать команду и заполнить карточку пилота.`
+            : "Следующий этап появится в календаре, как только его утвердит администрация."}</p>}
+        countdown={next ? { to: next.starts_at, label: "До старта этапа" } : seasonStart ? { to: seasonStart, label: "До старта сезона" } : null}
+        actions={<>
+          {next && <Link href={`/events/view/?id=${next.id}`} className="rounded-full bg-red-600 px-6 py-3 font-bold transition hover:bg-red-500">{profile ? "Записаться на этап" : "Страница этапа"}</Link>}
+          {!profile && <button onClick={startRobloxLogin} className={`rounded-full px-6 py-3 font-bold transition ${next ? "border border-line bg-night/60 hover:border-chalk/40" : "bg-red-600 hover:bg-red-500"}`}>Войти через Roblox</button>}
+          {profile && <Link href={`/drivers/view/?id=${profile.id}`} className="rounded-full border border-line bg-night/60 px-6 py-3 font-bold transition hover:border-chalk/40">Моя карточка</Link>}
+          <Link href="/teams/" className="px-2 py-3 font-semibold text-dim transition hover:text-chalk">Паддок →</Link>
+        </>}
+        grid={data?.grid ?? []}
+        gridTitle={data?.cons.length ? "Кубок конструкторов" : "Стартовая решётка сезона"}
+        ranked={!!data?.cons.length}
+        track={next?.tracks?.slug ? { slug: next.tracks.slug, name: next.tracks.name } : track}
+        trackLabel={next ? "Трасса этапа" : "Трасса дня"}
+        onPrev={!next && n > 1 ? () => setPick((x) => (x ?? data!.day) - 1) : undefined}
+        onNext={!next && n > 1 ? () => setPick((x) => (x ?? data!.day) + 1) : undefined}
+        stats={data ? [
+          { label: "команд", value: data.teamsN },
+          { label: "пилотов с контрактом", value: data.pilots },
+          { label: next ? "этапов в сезоне" : "дней до старта", value: next ? data.rounds.total : data.daysLeft },
+        ] : []}
+      />
 
-        <div ref={introRef} className="pointer-events-none relative mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-24 will-change-transform">
-          <h1 className={`${display.className} max-w-2xl text-[clamp(2.2rem,4.4vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.03em] hero-rise`}>
-            Гонки GT3 по&nbsp;правилам большого автоспорта
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-[#b9bec6] hero-rise" style={{ "--d": "1.55s" } as React.CSSProperties}>
-            International Motorsport Federation — лига в Roblox с сезонами, командами, контрактами
-            и лицензиями от Bronze до Platinum.
-          </p>
-          <div className="pointer-events-auto mt-9 flex flex-wrap gap-3 hero-rise" style={{ "--d": "1.7s" } as React.CSSProperties}>
-            {profile ? (
-              <Link href="/profile/" className="rounded-md bg-[#d5001c] px-7 py-3.5 font-semibold transition hover:bg-[#ec1230] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                Моя карточка пилота
-              </Link>
-            ) : (
-              <button onClick={startRobloxLogin} className="rounded-md bg-[#d5001c] px-7 py-3.5 font-semibold transition hover:bg-[#ec1230] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                Войти через Roblox
-              </button>
-            )}
-            <Link href="/calendar/" className="rounded-md border border-white/25 px-7 py-3.5 font-semibold transition hover:border-white/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-              Календарь сезона
-            </Link>
+      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {/* Табло чемпионата */}
+        <section className="spot flex flex-col overflow-hidden rounded-3xl border border-line bg-panel">
+          <div className="flex items-baseline justify-between px-5 pb-3 pt-5">
+            <h2 className="text-base">Личный зачёт</h2>
+            <span className="text-xs text-dim">{data ? `после ${data.rounds.done} эт.` : ""}</span>
           </div>
-        </div>
-
-        <p className="pointer-events-none absolute bottom-8 right-6 hidden text-sm text-[#7c838c] md:block hero-rise" style={{ "--d": "2.6s" } as React.CSSProperties}>
-          Потяните машину, чтобы повернуть. Нажмите на точки, чтобы узнать подробности
-        </p>
-
-        {/* главы, которые появляются при прокрутке */}
-        {CHAPTERS.map((c, i) => (
-          <div key={c.title} ref={(n) => { chapterRefs.current[i] = n; }} className="pointer-events-none absolute inset-0 opacity-0 will-change-transform">
-            <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-6">
-              <p className={`${display.className} text-[#d5001c] text-xl font-extrabold`}>{i + 1}/{CHAPTERS.length}</p>
-              <h2 className={`${display.className} mt-4 max-w-xl text-[clamp(2rem,3.6vw,3.4rem)] font-extrabold leading-[1.02] tracking-[-0.03em]`}>{c.title}</h2>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-[#b9bec6]">{c.text}</p>
-            </div>
-          </div>
-        ))}
-        <div ref={fadeRef} className="pointer-events-none absolute inset-0 bg-[#121417] opacity-0" />
-
-        {/* поребрик — линия старта */}
-        <div className="absolute inset-x-0 bottom-0 h-3" style={{ background: "repeating-linear-gradient(90deg,#d5001c 0 48px,#ededE8 48px 96px)" }} />
-       </div>
-      </section>
-
-      {/* ===== Следующий этап ===== */}
-      {data?.next && (
-        <section className="border-b border-white/10 bg-[#121417]">
-          <Link href={`/events/view/?id=${data.next.id}`} className="group mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-8 px-6 py-10">
-            <div>
-              <p className="text-sm text-[#7c838c]">Следующий старт{data.season ? `, ${data.season.name}` : ""}</p>
-              <p className={`${display.className} mt-2 text-3xl font-extrabold tracking-tight group-hover:text-[#ff3349]`}>
-                {data.next.title}
-              </p>
-              <p className="mt-1 text-[#b9bec6]">
-                {flag(data.next.tracks?.country)} {data.next.tracks?.name}, {fmtDateTime(data.next.starts_at)}
-              </p>
-            </div>
-            <Countdown to={data.next.starts_at} />
-          </Link>
-        </section>
-      )}
-
-      {/* ===== Как выйти на старт ===== */}
-      <section className="mx-auto max-w-7xl px-6 py-24">
-        <h2 className={`${display.className} max-w-xl text-4xl font-extrabold tracking-tight`}>Как выйти на старт</h2>
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-lg bg-white/10 md:grid-cols-3">
-          {[
-            ["Войдите через Roblox", "Заполните анкету пилота: имя, номер, национальность и прошлый опыт. Вы получите лицензию Bronze и свою карточку."],
-            ["Запишитесь на этап", "Выберите гонку в календаре. Можно выступать самостоятельно или подать заявку в команду."],
-            ["Дождитесь подтверждения", "Директор гонки проверит заявку и подтвердит участие. После этого откроется ссылка на сервер."],
-          ].map(([t, d], i) => (
-            <li key={t} className="bg-[#121417] p-8">
-              <span className={`${display.className} text-5xl font-extrabold text-[#d5001c]`}>{i + 1}</span>
-              <h3 className="mt-6 text-xl font-semibold">{t}</h3>
-              <p className="mt-3 leading-relaxed text-[#9aa0a8]">{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* ===== Новости ===== */}
-      <LatestNews font={display.className} />
-
-      {/* ===== Лидеры ===== */}
-      {!!data?.leaders.length && (
-        <section className="border-t border-white/10 bg-[#0f1113]">
-          <div className="mx-auto max-w-7xl px-6 py-24">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className={`${display.className} text-4xl font-extrabold tracking-tight`}>Лидеры сезона</h2>
-              <Link href="/standings/" className="text-[#b9bec6] underline-offset-4 hover:text-white hover:underline">Вся таблица</Link>
-            </div>
-            <div className="mt-12 flex flex-wrap justify-center gap-10 md:justify-start">
-              {data.leaders.map(({ p, team, results, pts }, i) => (
-                <div key={p.id} className="flex flex-col items-center gap-4">
-                  <DriverCard profile={p} team={team} stats={computeStats(results, Number(p.safety_rating), p.stat_overrides)} />
-                  <p className="text-sm text-[#9aa0a8]"><span className="font-semibold text-white">P{i + 1}</span>, {pts} очков</p>
-                </div>
+          <ol className="flex-1">
+            {!data ? Array.from({ length: 8 }, (_, i) => <li key={i} className="mx-5 my-2 h-8 animate-pulse rounded bg-white/[0.03]" />)
+              : data.tower.length === 0 ? <li className="px-5 py-10 text-sm leading-relaxed text-dim">Табло заполнится после первого этапа: здесь будут позиции пилотов и отставание от лидера в очках.</li>
+              : data.tower.map((r, i) => (
+                <li key={r.p.id}>
+                  <Link href={`/drivers/view/?id=${r.p.id}`} title={driverName(r.p)}
+                    className="group flex items-center gap-3 border-t border-line/60 px-5 py-2 transition hover:bg-white/[0.03]">
+                    <span className={`timing w-5 text-right text-sm ${i === 0 ? "text-chalk" : "text-dim"}`}>{i + 1}</span>
+                    <span className="h-5 w-1 rounded-full" style={{ background: r.team?.color_primary ?? "#475569" }} />
+                    <span className="timing w-12 font-bold">{driverCode(r.p)}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-dim group-hover:text-chalk">{driverName(r.p)}</span>
+                    <span className="timing text-sm">{i === 0 ? `${r.pts}` : `+${leader - r.pts}`}</span>
+                  </Link>
+                </li>
               ))}
-            </div>
+          </ol>
+          <Link href="/standings/" className="border-t border-line px-5 py-3 text-sm font-semibold text-dim transition hover:text-chalk">Таблицы чемпионата</Link>
+        </section>
+
+        {/* Последний этап */}
+        <section className="spot rounded-3xl border border-line bg-panel p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-base">Последний этап</h2>
+            {data?.last && <span className="text-xs text-dim">{fmtDate(data.last.starts_at)}</span>}
           </div>
+          {!data?.last ? <p className="mt-6 text-sm text-dim">Результаты появятся после первой гонки.</p> : (
+            <Link href={`/events/view/?id=${data.last.id}`} className="group mt-3 block">
+              <p className="font-semibold group-hover:text-red-400">{data.last.title}</p>
+              <ol className="mt-4 space-y-2">
+                {data.podium.filter((r) => r.status === "finished" && r.finish_position && r.finish_position <= 3).map((r) => {
+                  const t = r.team_id ? data.tm.get(r.team_id) : null;
+                  return (
+                    <li key={r.id} className="flex items-center gap-3">
+                      <span className={`timing grid h-7 w-7 place-items-center rounded-md text-sm font-bold ${r.finish_position === 1 ? "bg-chalk text-night" : "bg-white/5"}`}>{r.finish_position}</span>
+                      <span className="h-4 w-1 rounded-full" style={{ background: t?.color_primary ?? "#475569" }} />
+                      <span className="flex-1 truncate">{driverName(r.profiles)}</span>
+                      <span className="timing text-sm text-dim">{Number(r.points)}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              {fastest && (
+                <p className="mt-4 flex items-center gap-2 border-t border-line pt-3 text-sm text-dim">
+                  <span className="h-2 w-2 rounded-full bg-best" /> Лучший круг: <span className="text-chalk">{driverName(fastest.profiles)}</span>
+                  <span className="timing ml-auto text-best">{fmtLap(fastest.best_lap_ms)}</span>
+                </p>
+              )}
+            </Link>
+          )}
+        </section>
+
+        {/* Кубок конструкторов */}
+        <section className="spot rounded-3xl border border-line bg-panel p-5">
+          <h2 className="text-base">Кубок конструкторов</h2>
+          {!data?.cons.length ? <p className="mt-6 text-sm text-dim">Командные очки появятся после первого этапа.</p> : (
+            <ol className="mt-4 space-y-3">
+              {data.cons.map((c, i) => {
+                const max = Number(data.cons[0].total_points) || 1;
+                return (
+                  <li key={c.team_id}>
+                    <Link href={`/teams/view/?id=${c.team_id}`} className="group block">
+                      <div className="flex items-baseline justify-between text-sm">
+                        <span className="truncate group-hover:text-red-400"><span className="timing mr-2 text-dim">{i + 1}</span>{c.team?.name ?? "Команда"}</span>
+                        <span className="timing">{Number(c.total_points)}</span>
+                      </div>
+                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/5">
+                        <div className="h-full rounded-full" style={{ width: `${(Number(c.total_points) / max) * 100}%`, background: c.team?.color_primary ?? "#64748b" }} />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+
+        {/* Новости */}
+        <section className="spot rounded-3xl border border-line bg-panel p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-base">Новости</h2>
+            <Link href="/news/" className="text-xs text-dim hover:text-chalk">Все новости</Link>
+          </div>
+          {!data?.news.length ? <p className="mt-6 text-sm text-dim">Новостей пока нет.</p> : (
+            <ul className="mt-3 divide-y divide-line/70">
+              {data.news.map((n) => (
+                <li key={n.id}>
+                  <Link href={`/news/view/?id=${n.id}`} className="group block py-3">
+                    <p className="text-xs text-dim">{fmtDate(n.published_at)}</p>
+                    <p className="mt-0.5 font-semibold leading-snug group-hover:text-red-400">{n.title}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {!profile && (
+        <section className="mt-4 grid gap-px overflow-hidden rounded-3xl border border-line bg-line sm:grid-cols-3">
+          {[
+            ["Войдите через Roblox", "Заполните анкету пилота и получите лицензию Bronze и свою карточку."],
+            ["Найдите команду", "Подайте заявку в команду на сайте или оставьте анкету через кнопку в Discord."],
+            ["Выходите на старт", "Запишитесь на этап в календаре, дождитесь допуска и ссылки на сервер."],
+          ].map(([t, d], i) => (
+            <div key={t} className="bg-panel p-6">
+              <p className="timing text-sm text-red-400">Шаг {i + 1}</p>
+              <h3 className="mt-2 font-semibold">{t}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-dim">{d}</p>
+            </div>
+          ))}
         </section>
       )}
-
-      <footer className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-6 py-10 text-sm text-[#7c838c]">
-          <span>International Motorsport Federation</span>
-          <span>Независимая лига в Roblox. Не связана с Roblox Corporation и автопроизводителями.</span>
-          <span className="w-full">
-            3D-модель основана на{" "}
-            <a className="underline hover:text-white" href="https://sketchfab.com/3d-models/2024-porsche-992-gt3-r-b76c9b2ae2d548c3869426eac4ab8a19" target="_blank" rel="noreferrer">«2024 Porsche 992 GT3 R»</a>{" "}
-            от <a className="underline hover:text-white" href="https://sketchfab.com/Tyler_Dave" target="_blank" rel="noreferrer">Dave Love</a>,
-            лицензия <a className="underline hover:text-white" href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
-          </span>
-        </div>
-      </footer>
     </main>
-  );
-}
-
-function LatestNews({ font }: { font: string }) {
-  const { data } = useQuery(async () =>
-    must(supabase.from("news").select("*").order("published_at", { ascending: false }).limit(3)) as Promise<News[]>);
-  if (!data?.length) return null;
-  return (
-    <section className="border-t border-white/10">
-      <div className="mx-auto max-w-7xl px-6 py-24">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className={`${font} text-4xl font-extrabold tracking-tight`}>Новости</h2>
-          <Link href="/news/" className="text-[#b9bec6] underline-offset-4 hover:text-white hover:underline">Все новости</Link>
-        </div>
-        <div className="mt-12 grid gap-5 md:grid-cols-3">{data.map((n) => <NewsCard key={n.id} n={n} />)}</div>
-      </div>
-    </section>
   );
 }

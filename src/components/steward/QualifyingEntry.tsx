@@ -11,7 +11,7 @@ import { btn } from "@/components/admin/common";
 import { EventSelect, useSeasonEvents } from "./EventPicker";
 import { parseTime } from "./ResultsEntry";
 
-const cell = "w-32 rounded border border-white/10 bg-white/5 px-2 py-1 font-mono text-sm outline-none focus:border-red-600";
+const cell = "w-32 rounded border border-line bg-white/5 px-2 py-1 font-mono text-sm outline-none focus:border-red-600";
 
 /** Квалификация спринта: время лучшего круга → стартовая решётка, поул и объявление в Discord. */
 export function QualifyingEntry() {
@@ -27,7 +27,7 @@ export function QualifyingEntry() {
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <EventSelect events={list} value={ev.id} onChange={setPick} />
-        {ev.quali_published_at && <span className="rounded bg-violet-500/15 px-2 py-0.5 text-[11px] font-bold uppercase text-violet-300 ring-1 ring-violet-400/40">Решётка опубликована</span>}
+        {ev.quali_published_at && <span className="rounded bg-violet-500/15 px-2 py-0.5 text-[11px] font-bold text-violet-300 ring-1 ring-violet-400/40">Решётка опубликована</span>}
       </div>
       <Grid key={ev.id} ev={ev} onDone={se.reload} />
     </>
@@ -71,13 +71,13 @@ function Grid({ ev, onDone }: { ev: RaceEvent & { quali_published_at?: string | 
     <div className="max-w-2xl">
       <p className="mb-4 text-sm text-white/55">Впишите лучшее время круга каждого пилота (м:сс.ммм). Порядок решётки сайт выстроит сам, пилоты без времени встанут в конец. При вводе результатов стартовые позиции подставятся автоматически.</p>
       <div className="overflow-x-auto"><table className="w-full text-sm">
-        <thead className="text-left text-xs uppercase text-white/40"><tr><th className="w-12 py-2">Поз.</th><th>Пилот</th><th>Круг</th><th className="text-right">Отставание</th></tr></thead>
+        <thead className="text-left text-xs text-white/40"><tr><th className="w-12 py-2">Поз.</th><th>Пилот</th><th>Круг</th><th className="text-right">Отставание</th></tr></thead>
         <tbody>
           {ranked.map((p, i) => {
             const t = parseTime(times[p.id]);
             return (
               <tr key={p.id} className="border-t border-white/5">
-                <td className="py-2 font-black">{t ? i + 1 : "—"}</td>
+                <td className="py-2 font-bold">{t ? i + 1 : "—"}</td>
                 <td>{driverName(p)}{p.race_number != null && <span className="ml-2 text-white/40">#{p.race_number}</span>}</td>
                 <td>
                   <input className={cell} value={times[p.id]} placeholder="1:23.456" onChange={(e) => setTimes({ ...times, [p.id]: e.target.value })} />

@@ -1,10 +1,71 @@
 @import "tailwindcss";
 
+/* ===== IMF · дизайн-система «пит-волл» =====
+   Ночной асфальт, панели хронометража и цвета тайминга:
+   красный — бренд и действие, фиолетовый — лучшее в сессии, зелёный — личный рекорд, янтарь — внимание. */
 @theme inline {
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display-face);
+  --font-mono: var(--font-timing);
+}
+@theme {
+  --color-night: #0a0f17;
+  --color-panel: #101723;
+  --color-panel-2: #151e2c;
+  --color-line: #1f2a3b;
+  --color-chalk: #e7edf5;
+  --color-dim: #8b98aa;
+  --color-best: #b46cff;
+  --color-pb: #2fd67e;
+  --color-caution: #ffc53d;
+
+  --color-red-300: #ff9ba3;
+  --color-red-400: #ff6874;
+  --color-red-500: #ff3d4f;
+  --color-red-600: #f0263b;
+  --color-red-700: #c41a2e;
+  --color-red-800: #8e1424;
+  --color-red-900: #5c0f19;
 }
 
-html { color-scheme: dark; }
+:root { --panel-base: #101723; --line-base: #1f2a3b; }
+html { color-scheme: dark; background: var(--color-night); }
+body { background:
+  radial-gradient(1200px 600px at 85% -10%, rgb(240 38 59 / 0.07), transparent 60%),
+  radial-gradient(900px 500px at -10% 10%, rgb(80 120 200 / 0.08), transparent 60%),
+  var(--color-night);
+  background-attachment: fixed;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+
+/* Заголовки: широкий техничный гротеск вместо курсивного капса старой версии */
+h1, h2 {
+  font-family: var(--font-display);
+  font-style: normal !important;
+  text-transform: none !important;
+  letter-spacing: -0.02em;
+  font-weight: 700 !important;
+}
+h1 { line-height: 1.05; }
+h3 { letter-spacing: -0.01em; }
+
+/* Числа хронометража */
+.timing { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+/* Тонкая сетка телеметрии — фон для ключевых панелей */
+.grid-bg {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--color-chalk) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-chalk) 4%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Таблицы по всему сайту */
+table thead th { font-weight: 600; color: var(--color-dim); font-size: 0.75rem; letter-spacing: 0.01em; text-transform: none; }
+table tbody tr { border-color: color-mix(in oklab, var(--color-chalk) 6%, transparent); }
+table tbody tr:hover { background: color-mix(in oklab, var(--color-chalk) 3%, transparent); }
+
+:focus-visible { outline: 2px solid var(--color-red-500); outline-offset: 2px; border-radius: 6px; }
 
 @keyframes hero-rise {
   from { opacity: 0; transform: translateY(24px); }
@@ -36,6 +97,121 @@ html { color-scheme: dark; }
 @media (max-width: 640px) {
   h1.text-5xl, h1.text-6xl { font-size: 2.25rem; line-height: 1.05; }
   h1.text-7xl, h1.text-8xl { font-size: 2.75rem; line-height: 1.05; }
-  h1, h2 { overflow-wrap: anywhere; }
+  h1, h2 { overflow-wrap: break-word; hyphens: auto; }
   table { font-size: 0.8125rem; }
 }
+
+@keyframes imf-load { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) { .animate-\[imf-load_1s_ease-in-out_infinite\] { animation: none; } }
+
+/* Радар раскрывается из центрального круга один раз */
+@keyframes radar-grow { from { transform: scale(.25); opacity: 0; } to { transform: none; opacity: 1; } }
+.radar-grow { animation: radar-grow .9s .1s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .radar-grow { animation: none; } }
+
+/* В новой системе курсив не используется: старые классы italic выравниваем */
+.italic { font-style: normal; }
+
+@layer components {
+/* Подсветка панели за курсором и световой край */
+.spot { position: relative; isolation: isolate; }
+.spot::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), color-mix(in oklab, var(--color-chalk) 6%, transparent), transparent 45%);
+  opacity: 0; transition: opacity .25s;
+}
+.spot::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: 0; padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgb(240 38 59 / 0.55), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .25s;
+}
+.spot:hover::before, .spot:hover::after { opacity: 1; }
+.spot > * { position: relative; z-index: 1; }
+
+}
+
+/* Бегущая строка лиги */
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker var(--dur, 40s) linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: none; } }
+
+/* Счётчик и всплывающие превью */
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop-in .18s cubic-bezier(.2,.8,.2,1) both; }
+
+/* Круг по миниатюре трассы при наведении на карточку */
+@keyframes thumb-lap { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+.thumb-lap { opacity: 0; stroke-dasharray: 70 930; transition: opacity .2s; }
+.group:hover .thumb-lap { opacity: 1; animation: thumb-lap 2.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .group:hover .thumb-lap { animation: none; opacity: 0; } }
+
+/* ===== Hero: стартовые огни, бегущий пол, появление ===== */
+@keyframes light-on { 0%, 100% { background: #2a1015; box-shadow: none; } 1%, 99% { background: #ff2a3d; box-shadow: 0 0 14px 2px rgb(255 42 61 / .7); } }
+.start-light { background: #2a1015; animation: light-on var(--on-for) var(--on-at) steps(1, end) both; }
+@keyframes floor-run { from { transform: translateY(0); } to { transform: translateY(56px); } }
+.hero-floor { perspective: 520px; perspective-origin: 50% 0%; }
+.hero-floor > div {
+  position: absolute; inset: -56px -40% 0; transform: rotateX(62deg); transform-origin: 50% 0;
+  background-image: linear-gradient(color-mix(in oklab, var(--color-chalk) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--color-chalk) 7%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.hero-floor > div > i { position: absolute; inset: 0; display: block; background: inherit; animation: floor-run 1.6s linear infinite; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.hero-in { animation: hero-in .8s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0s); }
+@keyframes glow-breathe { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .8; transform: scale(1.06); } }
+.glow-breathe { animation: glow-breathe 6s ease-in-out infinite; }
+.text-shine {
+  background: linear-gradient(100deg, #ff4655 10%, #ff9aa3 45%, #ff2a3d 70%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-light, .hero-floor > div > i, .hero-in, .glow-breathe { animation: none; }
+}
+@keyframes sec-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ===== Переходы между страницами (View Transitions) ===== */
+::view-transition-old(.page-out) { animation: 160ms ease-in both vt-out; }
+::view-transition-new(.page-in) { animation: 380ms cubic-bezier(.2,.8,.2,1) 90ms both vt-in; }
+::view-transition-group(site-header), ::view-transition-group(site-footer) { animation: none; }
+::view-transition-old(site-header), ::view-transition-new(site-header) { animation: none; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); filter: blur(2px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-out), ::view-transition-new(.page-in) { animation: none; }
+}
+
+
+/* ===== Паддоковая тема: светлая, как бумажный протокол гонки ===== */
+html[data-theme="paddock"] {
+  color-scheme: light;
+  --color-night: #f2f0eb;
+  --color-panel: #ffffff;
+  --color-panel-2: #f8f7f3;
+  --color-line: #e2ded5;
+  --color-chalk: #12151b;
+  --color-dim: #5f6673;
+  --color-best: #8a3ffc;
+  --color-pb: #0f9d58;
+  --color-caution: #c98a00;
+  --panel-base: #ffffff;
+  --line-base: #e2ded5;
+  /* полупрозрачные «белые» подложки и тексты становятся чернильными, «чёрные» бумажными */
+  --color-white: #12151b;
+  --color-black: #f2f0eb;
+}
+html[data-theme="paddock"] body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgb(240 38 59 / 0.06), transparent 60%),
+    linear-gradient(color-mix(in oklab, #12151b 3%, transparent) 1px, transparent 1px) 0 0 / 100% 28px,
+    var(--color-night);
+  background-attachment: fixed;
+}
+/* на цветных заливках текст остаётся белым */
+html[data-theme="paddock"] :is(.bg-red-500, .bg-red-600, .bg-red-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-blue-600, .bg-violet-600) { color: #fff; }
+html[data-theme="paddock"] :is(.bg-red-500, .bg-red-600, .bg-red-700, .bg-emerald-600, .bg-emerald-700, .bg-sky-600, .bg-blue-600, .bg-violet-600) .text-white { color: #fff; }
+html[data-theme="paddock"] .bg-red-600.text-night { color: #fff; }
+html[data-theme="paddock"] img[src*="teams/amg"] { filter: brightness(.35) contrast(1.4); }
+/* мягкая смена темы */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }

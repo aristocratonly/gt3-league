@@ -50,7 +50,7 @@ export function TransfersAdmin() {
         До первой гонки сезона рынок открыт сам. После неё пилоты, уже стартовавшие в сезоне, переходят только в окна ниже.
         Новички — в любое время. Админ может подписывать контракты всегда. Анонс, открытие и закрытие окна сами публикуются в Discord-канал трансферов.
       </p>
-      <div className="mb-8 grid gap-3 rounded-2xl border border-white/10 p-4 sm:grid-cols-2">
+      <div className="mb-8 grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-2">
         <Field label="Название"><input className={input} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
         <Field label="Сезон">
           <select className={input} value={season} onChange={(e) => setF({ ...f, season: e.target.value })}>
@@ -69,7 +69,7 @@ export function TransfersAdmin() {
           {data.windows.map((w) => {
             const live = now >= +new Date(w.opens_at) && now <= +new Date(w.closes_at);
             return (
-              <div key={w.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-3">
+              <div key={w.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line p-3">
                 <div className="min-w-0 flex-1">
                   <div className="font-bold">{w.title} {live && <span className="text-xs text-emerald-400">· открыто</span>}</div>
                   <div className="text-xs text-white/50">

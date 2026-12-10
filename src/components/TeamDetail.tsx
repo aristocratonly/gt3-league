@@ -61,7 +61,7 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
 
   return (
     <div className="imf-backdrop fixed inset-0 z-[70] overflow-y-auto bg-black/75" onClick={onClose} role="dialog" aria-modal aria-label={team.name}>
-      <div className="imf-rise relative mx-auto my-10 w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-[#0e0e10]" onClick={(e) => e.stopPropagation()}>
+      <div className="imf-rise relative mx-auto my-10 w-full max-w-5xl overflow-hidden rounded-3xl border border-line bg-panel" onClick={(e) => e.stopPropagation()}>
         {/* шапка */}
         <div className="relative overflow-hidden px-10 pb-10 pt-12" style={{ background: `linear-gradient(120deg, ${c1}55, transparent 65%)` }}>
           <div className="imf-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3" style={{ background: `linear-gradient(90deg, transparent, ${c2}55, transparent)` }} />
@@ -70,13 +70,13 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
           <div className="relative flex flex-wrap items-center gap-8">
             <div className="imf-pop drop-shadow-2xl"><TeamEmblem team={team} size={130} /></div>
             <div className="imf-fade-up min-w-0" style={{ animationDelay: ".35s" }}>
-              <div className="text-xs font-bold uppercase tracking-[.3em] text-white/50">{team.car_brand ?? "GT3"}</div>
-              <h2 className="mt-1 text-5xl font-black italic uppercase leading-none">{team.name}</h2>
+              <div className="text-xs font-bold tracking-[.3em] text-white/50">{team.car_brand ?? "GT3"}</div>
+              <h2 className="mt-1 text-5xl font-display font-bold leading-none">{team.name}</h2>
               <div className="mt-4 flex flex-wrap gap-6 text-sm">
-                <div><div className="text-3xl font-black">{data?.row ? Number(data.row.total_points) : 0}</div><div className="text-[10px] uppercase text-white/40">очков в сезоне</div></div>
-                <div><div className="text-3xl font-black">{data?.place ? `P${data.place}` : "—"}</div><div className="text-[10px] uppercase text-white/40">кубок конструкторов</div></div>
-                <div><div className="text-3xl font-black">{data?.row?.wins ?? 0}</div><div className="text-[10px] uppercase text-white/40">побед</div></div>
-                <div><div className="text-3xl font-black">{data?.roster.length ?? 0}</div><div className="text-[10px] uppercase text-white/40">пилотов</div></div>
+                <div><div className="text-3xl font-bold">{data?.row ? Number(data.row.total_points) : 0}</div><div className="text-[10px] text-white/40">очков в сезоне</div></div>
+                <div><div className="text-3xl font-bold">{data?.place ? `P${data.place}` : "—"}</div><div className="text-[10px] text-white/40">кубок конструкторов</div></div>
+                <div><div className="text-3xl font-bold">{data?.row?.wins ?? 0}</div><div className="text-[10px] text-white/40">побед</div></div>
+                <div><div className="text-3xl font-bold">{data?.roster.length ?? 0}</div><div className="text-[10px] text-white/40">пилотов</div></div>
                 <BudgetStat teamId={team.id} seasonId={data?.season?.id} />
               </div>
             </div>
@@ -87,18 +87,18 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
           <div className="space-y-8">
             {team.history && (
               <section className="imf-fade-up" style={{ animationDelay: ".45s" }}>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: c1 }}>История</h3>
+                <h3 className="mb-2 text-xs font-bold" style={{ color: c1 }}>История</h3>
                 <p className="leading-relaxed text-white/80">{team.history}</p>
               </section>
             )}
             {team.gt3_impact && (
               <section className="imf-fade-up" style={{ animationDelay: ".55s" }}>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-widest" style={{ color: c1 }}>Влияние на GT3</h3>
+                <h3 className="mb-2 text-xs font-bold" style={{ color: c1 }}>Влияние на GT3</h3>
                 <p className="leading-relaxed text-white/80">{team.gt3_impact}</p>
               </section>
             )}
             <section className="imf-fade-up" style={{ animationDelay: ".65s" }}>
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: c1 }}>Результаты{data?.season ? ` · ${data.season.name}` : ""}</h3>
+              <h3 className="mb-3 text-xs font-bold" style={{ color: c1 }}>Результаты{data?.season ? ` · ${data.season.name}` : ""}</h3>
               {!data ? <p className="text-white/40">Загрузка…</p> : byEvent.length === 0 ? <p className="text-white/40">В этом сезоне команда ещё не набирала очков</p> : (
                 <div className="overflow-x-auto"><table className="w-full text-sm">
                   <tbody>
@@ -108,7 +108,7 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
                         <td><RaceTypeBadge type={ev.race_type} /></td>
                         <td><Link href={`/events/view/?id=${ev.id}`} className="hover:text-red-500">{flag(ev.tracks?.country)} {ev.title}</Link></td>
                         <td className="font-bold">{best ? `P${best}` : "—"}</td>
-                        <td className="text-right font-black">{pts}</td>
+                        <td className="text-right font-bold">{pts}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -119,9 +119,9 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
 
           <div className="space-y-8">
             <section className="imf-fade-up" style={{ animationDelay: ".5s" }}>
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: c1 }}>Директор команды</h3>
+              <h3 className="mb-3 text-xs font-bold" style={{ color: c1 }}>Директор команды</h3>
               {data?.owner ? (
-                <Link href={`/drivers/view/?id=${data.owner.id}`} className="flex items-center gap-3 rounded-xl border border-white/10 p-3 hover:border-white/25">
+                <Link href={`/drivers/view/?id=${data.owner.id}`} className="flex items-center gap-3 rounded-xl border border-line p-3 hover:border-white/25">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={data.owner.avatar_url ?? undefined} alt="" className="h-12 w-12 rounded-full bg-white/10" />
                   <div><div className="font-bold">{driverName(data.owner)}</div><div className="text-xs text-white/40">@{data.owner.username}</div></div>
@@ -129,14 +129,14 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
               ) : <DirectorApply teamId={team.id} teamName={team.name} color={c1} />}
             </section>
             <section className="imf-fade-up" style={{ animationDelay: ".6s" }}>
-              <h3 className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: c1 }}>Пилоты</h3>
+              <h3 className="mb-3 text-xs font-bold" style={{ color: c1 }}>Пилоты</h3>
               {!data ? <p className="text-white/40">Загрузка…</p> : data.roster.length === 0 ? <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-white/40">Состав набирается — места открыты</p> : (
                 <div className="space-y-2">
                   {data.roster.map(({ role, profiles: p }, i) => {
                     const pts = data.points.filter((x) => x.profile_id === p.id).reduce((s, x) => s + Number(x.points), 0);
                     return (
-                      <Link key={p.id} href={`/drivers/view/?id=${p.id}`} className="imf-fade-up flex items-center gap-3 rounded-xl border border-white/10 p-3 hover:border-white/25" style={{ animationDelay: `${0.7 + i * 0.07}s` }}>
-                        <span className="w-10 text-xl font-black italic text-white/30">#{p.race_number ?? "—"}</span>
+                      <Link key={p.id} href={`/drivers/view/?id=${p.id}`} className="imf-fade-up flex items-center gap-3 rounded-xl border border-line p-3 hover:border-white/25" style={{ animationDelay: `${0.7 + i * 0.07}s` }}>
+                        <span className="w-10 text-xl font-display font-bold text-white/30">#{p.race_number ?? "—"}</span>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={p.avatar_url ?? undefined} alt="" className="h-9 w-9 rounded-full bg-white/10" />
                         <div className="min-w-0 flex-1">
@@ -144,14 +144,14 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
                           <div className="text-xs text-white/40">{role === "reserve" ? "Резервный пилот" : "Основной пилот"}</div>
                         </div>
                         <LicenseBadge license={p.license} />
-                        <span className="w-10 text-right font-black">{pts}</span>
+                        <span className="w-10 text-right font-bold">{pts}</span>
                       </Link>
                     );
                   })}
                 </div>
               )}
             </section>
-            <Link href={`/teams/view/?id=${team.id}`} className="block rounded-xl py-3 text-center text-sm font-bold uppercase" style={{ background: c1 }}>Страница команды</Link>
+            <Link href={`/teams/view/?id=${team.id}`} className="block rounded-xl py-3 text-center text-sm font-bold" style={{ background: c1 }}>Страница команды</Link>
           </div>
         </div>
       </div>
@@ -166,5 +166,5 @@ function BudgetStat({ teamId, seasonId }: { teamId: string; seasonId?: string })
     return data ? Number((data as { balance: number }).balance) : null;
   }, [teamId, seasonId]);
   if (data == null) return null;
-  return <div><div className={`text-3xl font-black ${data < 0 ? "text-red-400" : "text-emerald-400"}`}>{eur(data)}</div><div className="text-[10px] uppercase text-white/40">бюджет</div></div>;
+  return <div><div className={`text-3xl font-bold ${data < 0 ? "text-red-400" : "text-emerald-400"}`}>{eur(data)}</div><div className="text-[10px] text-white/40">бюджет</div></div>;
 }

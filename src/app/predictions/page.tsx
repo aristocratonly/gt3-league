@@ -45,7 +45,7 @@ export default function PredictionsPage() {
       </p>
       {!q.data ? <Loading /> : rows.length === 0 ? <Empty>В этом сезоне ещё не подведено ни одного прогноза</Empty> : (
         <div className="overflow-x-auto"><table className="w-full max-w-3xl text-sm">
-          <thead className="text-left text-xs uppercase text-white/40">
+          <thead className="text-left text-xs text-white/40">
             <tr><th className="w-12 py-2">#</th><th>Участник</th><th className="text-right">Прогнозов</th><th className="text-right">Точных мест</th><th className="text-right">Очки</th></tr>
           </thead>
           <tbody>
@@ -53,7 +53,7 @@ export default function PredictionsPage() {
               const p = prof.get(r.profile_id);
               return (
                 <tr key={r.profile_id} className="border-t border-white/5 hover:bg-white/5">
-                  <td className={`py-2.5 font-black ${i < 3 ? "text-amber-300" : "text-white/40"}`}>{i + 1}</td>
+                  <td className={`py-2.5 font-bold ${i < 3 ? "text-amber-300" : "text-white/40"}`}>{i + 1}</td>
                   <td>
                     <Link href={`/drivers/view/?id=${r.profile_id}`} className="flex items-center gap-3 hover:underline">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -63,7 +63,7 @@ export default function PredictionsPage() {
                   </td>
                   <td className="text-right text-white/60">{r.made}</td>
                   <td className="text-right text-white/60">{r.exact}</td>
-                  <td className="text-right font-black">{r.points}</td>
+                  <td className="text-right font-bold">{r.points}</td>
                 </tr>
               );
             })}

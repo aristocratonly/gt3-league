@@ -89,7 +89,7 @@ export function RulesAdmin() {
   return (
     <div>
       {/* Публикация редакции */}
-      <div className={`mb-6 flex flex-wrap items-center gap-3 rounded-xl border p-4 ${changedSince.length ? "border-amber-500/30 bg-amber-500/5" : "border-white/10 bg-white/[0.03]"}`}>
+      <div className={`mb-6 flex flex-wrap items-center gap-3 rounded-xl border p-4 ${changedSince.length ? "border-amber-500/30 bg-amber-500/5" : "border-line bg-white/[0.03]"}`}>
         <div className="text-sm">
           <b>Редакция {data.versions[0]?.version ?? "—"}</b>
           <span className="text-white/50"> · {lastPub ? fmtDate(lastPub) : "не публиковалась"}</span>
@@ -106,7 +106,7 @@ export function RulesAdmin() {
         <div className="mb-4 flex flex-wrap gap-1.5">
           {data.docs.map((x) => (
             <button key={x.slug} onClick={() => pickDoc(x.slug)}
-              className={`rounded-lg border px-3 py-1.5 text-sm ${x.slug === doc.slug ? "border-red-600 bg-red-600/15 font-bold" : "border-white/10 text-white/60 hover:border-white/30"}`}>
+              className={`rounded-lg border px-3 py-1.5 text-sm ${x.slug === doc.slug ? "border-red-600 bg-red-600/15 font-bold" : "border-line text-white/60 hover:border-white/30"}`}>
               <span className="mr-1.5 font-mono text-xs text-white/40">{x.code}</span>{x.short}
             </button>
           ))}
@@ -153,9 +153,9 @@ export function RulesAdmin() {
               </div>
               <p className="text-xs text-white/35">«4.2. текст» — пункт со ссылкой · «1. » — нумерованный список · «- » — список · «### » — подзаголовок · «| a | b |» — таблица · «ст. 17.9» становится ссылкой · пустая строка — новый абзац</p>
             </div>
-            <div className="min-w-0 rounded-xl border border-white/10 bg-black/30 p-5">
-              <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-white/35">Предпросмотр</div>
-              <h3 className="mb-2 text-xl font-black uppercase italic"><span className="mr-3 text-red-600">{String(cur.num).padStart(2, "0")}</span>{d.title}</h3>
+            <div className="min-w-0 rounded-xl border border-line bg-black/30 p-5">
+              <div className="mb-3 text-[10px] font-bold text-white/35">Предпросмотр</div>
+              <h3 className="mb-2 text-xl font-bold italic"><span className="mr-3 text-red-600">{String(cur.num).padStart(2, "0")}</span>{d.title}</h3>
               <RuleBody body={d.body} season={data.season} idPrefix={doc.slug} />
             </div>
           </div>
@@ -176,7 +176,7 @@ function PublishForm({ versions, changed, code, onDone }: { versions: RuleVersio
     try { await rpc("publish_rules_version", { ver, summary: sum }); onDone(); } catch (e) { setErr((e as Error).message); }
   };
   return (
-    <div className="w-full space-y-3 border-t border-white/10 pt-4">
+    <div className="w-full space-y-3 border-t border-line pt-4">
       <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
         <Field label="Номер"><input className={input} value={ver} onChange={(e) => setVer(e.target.value)} /></Field>
         <Field label="Что изменилось (увидят пилоты)"><textarea className={input} rows={3} value={sum} onChange={(e) => setSum(e.target.value)} /></Field>

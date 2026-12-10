@@ -14,7 +14,7 @@ export function GoalCard({ g, onDelete }: { g: Goal; onDelete?: () => void }) {
   const done = g.status === "achieved", failed = g.status === "failed";
   const col = done ? "#34d399" : failed ? "#f87171" : g.on_track ? "#34d399" : "#eab308";
   return (
-    <div className={`rounded-2xl border p-4 ${done ? "border-emerald-500/40 bg-emerald-500/[0.06]" : failed ? "border-red-500/30 bg-red-500/[0.04]" : "border-white/10 bg-white/[0.03]"}`}>
+    <div className={`rounded-2xl border p-4 ${done ? "border-emerald-500/40 bg-emerald-500/[0.06]" : failed ? "border-red-500/30 bg-red-500/[0.04]" : "border-line bg-white/[0.03]"}`}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="font-bold">{goalText(g)}</div>
@@ -70,7 +70,7 @@ export function GoalsTab({ ctx }: { ctx: TeamCtx }) {
       </Section>
       {editable && data.goals.length < 5 && (
         <Section title="Новая цель">
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:flex-row sm:flex-wrap sm:items-end">
+          <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white/[0.03] p-5 sm:flex-row sm:flex-wrap sm:items-end">
             <select className={`${input} sm:max-w-sm`} value={kind} onChange={(e) => { const k = e.target.value as GoalKind; setKind(k); setParam(String(GOAL_DEFS.find((d) => d.kind === k)?.def ?? "")); }}>
               {GOAL_DEFS.map((d) => <option key={d.kind} value={d.kind}>{d.label}</option>)}
             </select>
