@@ -8,12 +8,16 @@ import { NEWS_KIND, type News } from "@/lib/news";
 import { Empty, Loading } from "@/components/ui";
 import { btn, btnGhost, Field, input } from "./common";
 
-const blank = { title: "", body: "", cover_url: "" };
+const blank = { title: "", body: "", cover_url: "", source: "" };
 
 /** Новости: свои посты + автоматические итоги этапов (их тоже можно править). */
 export function NewsAdmin() {
   const { data, error, reload } = useQuery(async () =>
-    must(supabase.from("news").select("*").order("published_at", { ascending: false }).limit(100)) as Promise<News[]>);
+    must(supabase.from("news").select("*").order("published_at", { ascending: false }).limit(100)) as Promise<(News & { source_partner_id?: string | null })[]>);
+  const { data: partners } = useQuery(async () => {
+    const { data } = await supabase.from("partners").select("id, name").eq("active", true).order("sort");
+    return (data ?? []) as { id: string; name: string }[];
+  });
   const [edit, setEdit] = useState<string | "new" | null>(null);
   const [f, setF] = useState(blank);
   const [msg, setMsg] = useState<string | null>(null);
@@ -21,9 +25,9 @@ export function NewsAdmin() {
   if (error) return <Empty>Ошибка: {error}</Empty>;
   if (!data) return <Loading />;
 
-  const open = (n?: News) => { setEdit(n?.id ?? "new"); setF(n ? { title: n.title, body: n.body, cover_url: n.cover_url ?? "" } : blank); setMsg(null); };
+  const open = (n?: News) => { setEdit(n?.id ?? "new"); setF(n ? { title: n.title, body: n.body, cover_url: n.cover_url ?? "", source: (n as { source_partner_id?: string | null }).source_partner_id ?? "" } : blank); setMsg(null); };
   const save = async () => {
-    const row = { title: f.title.trim(), body: f.body.trim(), cover_url: f.cover_url.trim() || null };
+    const row = { title: f.title.trim(), body: f.body.trim(), cover_url: f.cover_url.trim() || null, source_partner_id: f.source || null };
     const { data: u } = await supabase.auth.getUser();
     const { error } = edit === "new"
       ? await supabase.from("news").insert({ ...row, author_id: u.user?.id, kind: "post" })
@@ -46,6 +50,15 @@ export function NewsAdmin() {
         <div className="mb-6 space-y-3 rounded-xl border border-line bg-white/[0.03] p-5">
           <Field label="Заголовок"><input className={input} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <Field label="Текст"><textarea className={input} rows={8} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
+          {!!partners?.length && (
+            <Field label="По материалам партнёра">
+              <select className={input} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })}>
+                <option value="">Собственный материал лиги</option>
+                {partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              {f.source && <span className="mt-1 block text-[11px] text-white/40">В конце новости сама появится подпись со ссылкой на партнёра: так требует договор.</span>}
+            </Field>
+          )}
           <Field label="Обложка (ссылка на картинку, необязательно)"><input className={input} value={f.cover_url} onChange={(e) => setF({ ...f, cover_url: e.target.value })} placeholder="https://…" /></Field>
           <div className="flex items-center gap-3">
             <button className={btn} disabled={!f.title.trim() || !f.body.trim()} onClick={save}>{edit === "new" ? "Опубликовать" : "Сохранить"}</button>

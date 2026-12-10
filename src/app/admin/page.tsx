@@ -3,6 +3,7 @@
 import { GoalsAdmin } from "@/components/admin/GoalsAdmin";
 import { AuditLog } from "@/components/admin/AuditLog";
 import { LeagueRulesAdmin } from "@/components/admin/LeagueRulesAdmin";
+import { PartnersAdmin } from "@/components/admin/PartnersAdmin";
 import { DriversAdmin } from "@/components/admin/DriversAdmin";
 import { TeamsAdmin } from "@/components/admin/TeamsAdmin";
 import { LicenseRequestsAdmin } from "@/components/admin/LicenseRequestsAdmin";
@@ -37,6 +38,7 @@ export default function AdminPage() {
         { key: "economy", label: "Экономика", roles: ["admin"], render: () => <><EconomyAdmin /><GoalsAdmin /></> },
         { key: "rules", label: "Регламент", roles: ["admin"], render: () => <RulesAdmin /> },
         { key: "news", label: "Новости", roles: ["admin"], render: () => <NewsAdmin /> },
+        { key: "partners", label: "Партнёры", roles: ["admin"], render: () => <PartnersAdmin /> },
         { key: "discord", label: "Discord", roles: ["admin"], render: () => <DiscordAdmin /> },
         { key: "log", label: "Журнал", roles: ["admin"], render: () => <AuditLog /> },
         { key: "broadcast", label: "Объявления", roles: ["admin"], render: () => <BroadcastAdmin /> },

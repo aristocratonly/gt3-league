@@ -34,7 +34,11 @@ function NewsView() {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt="" className="mt-8 w-full rounded-2xl object-cover" />
         )}
-        <div className="mt-8 whitespace-pre-line text-lg leading-relaxed text-white/80">{data.body}</div>
+        <div className="mt-8 whitespace-pre-line text-lg leading-relaxed text-white/80">
+          {data.body.split(/(https?:\/\/[^\s)]+)/g).map((part, i) => i % 2
+            ? <span key={i}><a href={part.replace(/[.,;]$/, "")} target="_blank" rel="noreferrer" className="text-red-400 underline hover:text-red-300">{part.replace(/[.,;]$/, "")}</a>{/[.,;]$/.test(part) ? part.slice(-1) : ""}</span>
+            : part)}
+        </div>
         {data.event_id && (
           <Link href={`/events/view/?id=${data.event_id}`} className="mt-10 inline-block rounded-full bg-red-600 px-6 py-3 text-sm font-bold hover:bg-red-500">Полные результаты этапа →</Link>
         )}
