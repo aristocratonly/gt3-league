@@ -105,7 +105,7 @@ export interface RuleDoc { slug: string; num: number; code: string; short: strin
 /** Ссылка на пункт: номер «17.9» → якорь в нужном документе. */
 export type RefResolver = (num: string, code?: string) => { doc: string; id: string } | null;
 
-const REF_RE = /((?:ст\.|статьи|статья|СР|DS|JC|FR|TR)\s?)(\d+(?:\.\d+)?)/g;
+const REF_RE = /((?:ст\.|статьи|статья|(?<![а-яё])п\.|СР|DS|JC|FR|TR)\s?)(\d+(?:\.\d+)?)/g;
 
 function Inline({ text, refs, onRef }: { text: string; refs?: RefResolver; onRef?: (doc: string, id: string) => void }) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
