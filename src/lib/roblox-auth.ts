@@ -9,6 +9,15 @@ function base64url(bytes: ArrayBuffer | Uint8Array) {
   return btoa(String.fromCharCode(...arr)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// На телефоне вход часто возвращается в другую вкладку (после подтверждения
+// в приложении Roblox или из встроенного браузера), а sessionStorage живёт
+// только в одной вкладке. Поэтому храним PKCE в localStorage.
+const store = {
+  set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch {} sessionStorage.setItem(k, v); },
+  get: (k: string) => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch { return sessionStorage.getItem(k); } },
+  del: (k: string) => { try { localStorage.removeItem(k); } catch {} sessionStorage.removeItem(k); },
+};
+
 function randomString(len = 48) {
   return base64url(crypto.getRandomValues(new Uint8Array(len)));
 }
@@ -18,8 +27,8 @@ export async function startRobloxLogin() {
   const verifier = randomString();
   const state = randomString(16);
   const challenge = base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
-  sessionStorage.setItem(VERIFIER_KEY, verifier);
-  sessionStorage.setItem(STATE_KEY, state);
+  store.set(VERIFIER_KEY, verifier);
+  store.set(STATE_KEY, state);
 
   const params = new URLSearchParams({
     client_id: process.env.NEXT_PUBLIC_ROBLOX_CLIENT_ID ?? "",
@@ -43,11 +52,11 @@ const ERRORS: Record<string, string> = {
 export async function finishRobloxLogin(search: URLSearchParams) {
   const code = search.get("code");
   const state = search.get("state");
-  const verifier = sessionStorage.getItem(VERIFIER_KEY);
+  const verifier = store.get(VERIFIER_KEY);
   if (search.get("error")) throw new Error("Вход отменён.");
-  if (!code || !verifier || state !== sessionStorage.getItem(STATE_KEY)) throw new Error(ERRORS.state_mismatch);
-  sessionStorage.removeItem(VERIFIER_KEY);
-  sessionStorage.removeItem(STATE_KEY);
+  if (!code || !verifier || state !== store.get(STATE_KEY)) throw new Error(ERRORS.state_mismatch);
+  store.del(VERIFIER_KEY);
+  store.del(STATE_KEY);
 
   const { data, error } = await supabase.functions.invoke(process.env.NEXT_PUBLIC_AUTH_FUNCTION || "roblox-auth", {
     body: { code, code_verifier: verifier, redirect_uri: process.env.NEXT_PUBLIC_ROBLOX_REDIRECT_URI },
