@@ -14,6 +14,8 @@ export function Footer() {
         <nav className="flex flex-wrap gap-x-6 gap-y-2">
           {HUBS.map((h) => <Link key={h.href} href={h.href} className="hover:text-chalk">{h.label}</Link>)}
           <Link href="/developers/" className="hover:text-chalk">API</Link>
+          <Link href="/privacy/" className="hover:text-chalk">Конфиденциальность</Link>
+          <Link href="/terms/" className="hover:text-chalk">Условия</Link>
         </nav>
       </div>
     </footer>
