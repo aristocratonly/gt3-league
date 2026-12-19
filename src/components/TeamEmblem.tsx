@@ -3,10 +3,10 @@ import type { Team } from "@/lib/types";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /** Логотип команды (logo_url: абсолютный URL или путь от корня сайта); без него — щит в цветах команды с монограммой. */
-export function TeamEmblem({ team, size = 64, className = "" }: { team: Pick<Team, "id" | "name" | "short_name" | "color_primary" | "color_secondary" | "logo_url">; size?: number; className?: string }) {
+export function TeamEmblem({ team, size = 64, className = "" }: { team: Pick<Team, "id" | "name" | "short_name" | "color_primary" | "color_secondary" | "logo_url" | "logo_description">; size?: number; className?: string }) {
   if (team.logo_url) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={/^https?:/.test(team.logo_url) ? team.logo_url : `${BASE}/${team.logo_url.replace(/^\//, "")}`} alt={team.name} width={size} height={size} className={`object-contain ${className}`} />;
+    return <img src={/^https?:/.test(team.logo_url) ? team.logo_url : `${BASE}/${team.logo_url.replace(/^\//, "")}`} alt={team.logo_description || team.name} width={size} height={size} className={`object-contain ${className}`} />;
   }
   const code = (team.short_name ?? team.name).slice(0, 3).toUpperCase();
   const id = `em-${team.id}`;

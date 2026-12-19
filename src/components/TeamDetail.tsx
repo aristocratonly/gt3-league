@@ -72,6 +72,7 @@ export function TeamDetail({ team, onClose }: { team: Team; onClose: () => void 
             <div className="imf-fade-up min-w-0" style={{ animationDelay: ".35s" }}>
               <div className="text-xs font-bold tracking-[.3em] text-white/50">{team.car_brand ?? "GT3"}</div>
               <h2 className="mt-1 text-5xl font-display font-bold leading-none">{team.name}</h2>
+              {team.logo_url && team.logo_description && <p className="mt-2 max-w-prose break-words text-sm text-dim">{team.logo_description}</p>}
               <div className="mt-4 flex flex-wrap gap-6 text-sm">
                 <div><div className="text-3xl font-bold">{data?.row ? Number(data.row.total_points) : 0}</div><div className="text-[10px] text-white/40">очков в сезоне</div></div>
                 <div><div className="text-3xl font-bold">{data?.place ? `P${data.place}` : "—"}</div><div className="text-[10px] text-white/40">кубок конструкторов</div></div>

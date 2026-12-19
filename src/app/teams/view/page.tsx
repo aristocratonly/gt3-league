@@ -98,6 +98,7 @@ function TeamView() {
             <div className="min-w-0 flex-1 basis-56">
               <h1 className="break-words text-3xl sm:text-5xl">{t.name}</h1>
               <p className="mt-1 text-dim">{t.car_brand ?? "Машина не указана"}</p>
+              {t.logo_url && t.logo_description && <p className="mt-2 max-w-prose break-words text-sm text-dim">{t.logo_description}</p>}
               {manager && (
                 <Link href={`/drivers/view/?id=${manager.id}`} className="mt-3 inline-flex items-center gap-2 rounded-full border border-line bg-night/50 px-3 py-1.5 text-sm hover:border-chalk/30">
                   <span className="text-dim">Директор</span> {driverName(manager)}

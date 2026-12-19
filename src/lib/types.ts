@@ -8,6 +8,7 @@ export interface Team {
   color_primary: string;
   color_secondary: string;
   logo_url: string | null;
+  logo_description?: string | null;
   owner_id: string | null;
   status?: "active" | "disbanded";
   max_drivers?: number;
